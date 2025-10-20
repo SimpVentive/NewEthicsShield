@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,10 +28,38 @@ interface TrendData {
 export default function AdminDashboard() {
   const router = useRouter();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
+  const [bellAnimation] = useState(new Animated.Value(0));
   
   const { data: newComplaintsData, isLoading: loadingNewComplaints } = trpc.admin.dashboard.newComplaints.useQuery(undefined, {
     refetchInterval: 30000,
   });
+
+  React.useEffect(() => {
+    if (newComplaintsData && newComplaintsData.total > 0) {
+      Animated.sequence([
+        Animated.timing(bellAnimation, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }),
+        Animated.timing(bellAnimation, {
+          toValue: -1,
+          duration: 100,
+          useNativeDriver: true,
+        }),
+        Animated.timing(bellAnimation, {
+          toValue: 1,
+          duration: 100,
+          useNativeDriver: true,
+        }),
+        Animated.timing(bellAnimation, {
+          toValue: 0,
+          duration: 100,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [newComplaintsData?.total]);
   
   const [stats] = useState({
     totalComplaints: 147,
@@ -102,6 +130,27 @@ export default function AdminDashboard() {
           headerStyle: { backgroundColor: '#1e3a8a' },
           headerTintColor: '#ffffff',
           headerTitleStyle: { fontWeight: '600' as any },
+          headerRight: () => (
+            <TouchableOpacity
+              style={styles.headerBellButton}
+              onPress={() => router.push('/(admin)/complaints-detail?filter=new&view=cases' as any)}
+              activeOpacity={0.7}
+            >
+              <Animated.View style={{ transform: [{ rotate: bellAnimation.interpolate({
+                inputRange: [-1, 1],
+                outputRange: ['-20deg', '20deg']
+              })}] }}>
+                <Bell size={24} color="#ffffff" />
+              </Animated.View>
+              {!loadingNewComplaints && newComplaintsData && newComplaintsData.total > 0 && (
+                <View style={styles.headerBellBadge}>
+                  <Text style={styles.headerBellBadgeText}>
+                    {newComplaintsData.total > 99 ? '99+' : newComplaintsData.total}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          ),
         }}
       />
 
@@ -911,5 +960,29 @@ const styles = StyleSheet.create({
   viewAllCardCount: {
     fontSize: 12,
     color: '#6b7280',
+  },
+  headerBellButton: {
+    position: 'relative' as any,
+    marginRight: 16,
+    padding: 8,
+  },
+  headerBellBadge: {
+    position: 'absolute' as any,
+    top: 4,
+    right: 4,
+    backgroundColor: '#ef4444',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    borderWidth: 2,
+    borderColor: '#1e3a8a',
+  },
+  headerBellBadgeText: {
+    fontSize: 11,
+    fontWeight: '700' as any,
+    color: '#ffffff',
   },
 });

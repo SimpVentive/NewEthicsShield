@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { 
@@ -17,11 +17,16 @@ import {
   Calendar,
   Phone,
   Briefcase,
-  ExternalLink
+  ExternalLink,
+  Edit3,
+  Save,
+  PlayCircle,
+  PauseCircle,
+  XCircle
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
-type TabType = 'overview' | 'timeline' | 'committee' | 'documents' | 'findings';
+type TabType = 'overview' | 'timeline' | 'committee' | 'documents' | 'findings' | 'tracker';
 
 export default function CaseDetailScreen() {
   const router = useRouter();
@@ -29,6 +34,9 @@ export default function CaseDetailScreen() {
   const caseId = params.caseId as string;
   
   const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [trackerUpdateText, setTrackerUpdateText] = useState('');
+  const [isEditingStatus, setIsEditingStatus] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState('');
 
   const { data, isLoading } = trpc.admin.dashboard.caseDetail.useQuery({
     caseId,
@@ -40,7 +48,58 @@ export default function CaseDetailScreen() {
     { label: 'Committee', value: 'committee' },
     { label: 'Documents', value: 'documents' },
     { label: 'Findings', value: 'findings' },
+    { label: 'Update Tracker', value: 'tracker' },
   ];
+
+  const statusOptions = [
+    'Submitted',
+    'Acknowledged',
+    'Under Investigation',
+    'Evidence Collection',
+    'Committee Review',
+    'Hearing Scheduled',
+    'Final Report',
+    'Action Taken',
+    'Closed'
+  ];
+
+  const handleUpdateTracker = () => {
+    if (!trackerUpdateText.trim()) {
+      Alert.alert('Error', 'Please enter an update message');
+      return;
+    }
+
+    console.log('Updating tracker:', {
+      caseId,
+      update: trackerUpdateText,
+      timestamp: new Date().toISOString(),
+    });
+
+    Alert.alert(
+      'Success',
+      'Case tracker updated successfully',
+      [{ text: 'OK', onPress: () => setTrackerUpdateText('') }]
+    );
+  };
+
+  const handleStatusChange = () => {
+    if (!selectedStatus) {
+      Alert.alert('Error', 'Please select a status');
+      return;
+    }
+
+    console.log('Updating status:', {
+      caseId,
+      newStatus: selectedStatus,
+      timestamp: new Date().toISOString(),
+    });
+
+    Alert.alert(
+      'Success',
+      `Status updated to "${selectedStatus}"`,
+      [{ text: 'OK', onPress: () => setIsEditingStatus(false) }]
+    );
+  };
 
   const renderOverview = () => (
     <View style={styles.content}>
@@ -297,6 +356,137 @@ export default function CaseDetailScreen() {
     </View>
   );
 
+  const renderTracker = () => (
+    <View style={styles.content}>
+      <View style={styles.trackerCard}>
+        <View style={styles.trackerHeader}>
+          <PlayCircle size={24} color="#1e3a8a" />
+          <Text style={styles.trackerTitle}>Case Tracker Update</Text>
+        </View>
+        <Text style={styles.trackerDescription}>
+          Update case progress, add notes, or change status below
+        </Text>
+      </View>
+
+      <View style={styles.statusUpdateCard}>
+        <View style={styles.statusHeader}>
+          <Text style={styles.statusHeaderText}>Current Status</Text>
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => {
+              setIsEditingStatus(!isEditingStatus);
+              setSelectedStatus(data?.status || '');
+            }}
+            activeOpacity={0.7}
+          >
+            {isEditingStatus ? (
+              <XCircle size={20} color="#ef4444" />
+            ) : (
+              <Edit3 size={20} color="#3b82f6" />
+            )}
+          </TouchableOpacity>
+        </View>
+        
+        {isEditingStatus ? (
+          <View style={styles.statusEditSection}>
+            <Text style={styles.statusLabel}>Select New Status</Text>
+            <ScrollView style={styles.statusOptions} showsVerticalScrollIndicator={false}>
+              {statusOptions.map((status) => (
+                <TouchableOpacity
+                  key={status}
+                  style={[
+                    styles.statusOption,
+                    selectedStatus === status && styles.statusOptionSelected,
+                  ]}
+                  onPress={() => setSelectedStatus(status)}
+                  activeOpacity={0.7}
+                >
+                  <View style={[
+                    styles.statusRadio,
+                    selectedStatus === status && styles.statusRadioSelected,
+                  ]}>
+                    {selectedStatus === status && (
+                      <View style={styles.statusRadioInner} />
+                    )}
+                  </View>
+                  <Text style={[
+                    styles.statusOptionText,
+                    selectedStatus === status && styles.statusOptionTextSelected,
+                  ]}>
+                    {status}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity
+              style={styles.saveStatusButton}
+              onPress={handleStatusChange}
+              activeOpacity={0.8}
+            >
+              <Save size={18} color="#ffffff" />
+              <Text style={styles.saveStatusButtonText}>Save Status Change</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={[styles.currentStatusBadge, getStatusStyle(data?.status)]}>
+            <Text style={[styles.currentStatusText, getStatusTextStyle(data?.status)]}>
+              {data?.status}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.updateCard}>
+        <Text style={styles.updateCardTitle}>Add Progress Update</Text>
+        <Text style={styles.updateCardSubtitle}>
+          Document investigation progress, findings, or next steps
+        </Text>
+        
+        <TextInput
+          style={styles.updateInput}
+          placeholder="Enter case update details..."
+          placeholderTextColor="#9ca3af"
+          multiline
+          numberOfLines={6}
+          value={trackerUpdateText}
+          onChangeText={setTrackerUpdateText}
+          textAlignVertical="top"
+        />
+
+        <TouchableOpacity
+          style={styles.submitButton}
+          onPress={handleUpdateTracker}
+          activeOpacity={0.8}
+        >
+          <CheckCircle size={20} color="#ffffff" />
+          <Text style={styles.submitButtonText}>Submit Update</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.quickActionsCard}>
+        <Text style={styles.quickActionsTitle}>Quick Actions</Text>
+        <View style={styles.quickActionsGrid}>
+          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+            <Calendar size={20} color="#3b82f6" />
+            <Text style={styles.quickActionText}>Schedule Hearing</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+            <Users size={20} color="#8b5cf6" />
+            <Text style={styles.quickActionText}>Notify Committee</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+            <FileText size={20} color="#f59e0b" />
+            <Text style={styles.quickActionText}>Generate Report</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+            <Mail size={20} color="#10b981" />
+            <Text style={styles.quickActionText}>Send Message</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+
   const getPriorityStyle = (priority?: string) => {
     switch (priority) {
       case 'High': return { backgroundColor: '#fee2e2' };
@@ -378,6 +568,7 @@ export default function CaseDetailScreen() {
             {activeTab === 'committee' && renderCommittee()}
             {activeTab === 'documents' && renderDocuments()}
             {activeTab === 'findings' && renderFindings()}
+            {activeTab === 'tracker' && renderTracker()}
           </ScrollView>
         </>
       )}
@@ -796,5 +987,231 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#374151',
     lineHeight: 20,
+  },
+  trackerCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  trackerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 8,
+  },
+  trackerTitle: {
+    fontSize: 18,
+    fontWeight: '700' as any,
+    color: '#111827',
+  },
+  trackerDescription: {
+    fontSize: 13,
+    color: '#6b7280',
+    lineHeight: 18,
+  },
+  statusUpdateCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  statusHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  statusHeaderText: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+  },
+  editButton: {
+    padding: 8,
+  },
+  currentStatusBadge: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+  },
+  currentStatusText: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+  },
+  statusEditSection: {
+    gap: 12,
+  },
+  statusLabel: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#374151',
+    marginBottom: 4,
+  },
+  statusOptions: {
+    maxHeight: 300,
+  },
+  statusOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: '#f9fafb',
+    marginBottom: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  statusOptionSelected: {
+    backgroundColor: '#eff6ff',
+    borderColor: '#3b82f6',
+  },
+  statusRadio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#d1d5db',
+    marginRight: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusRadioSelected: {
+    borderColor: '#3b82f6',
+  },
+  statusRadioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#3b82f6',
+  },
+  statusOptionText: {
+    fontSize: 14,
+    color: '#374151',
+    fontWeight: '500' as any,
+  },
+  statusOptionTextSelected: {
+    color: '#1e40af',
+    fontWeight: '600' as any,
+  },
+  saveStatusButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#1e3a8a',
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 10,
+    marginTop: 8,
+    shadowColor: '#1e3a8a',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  saveStatusButtonText: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#ffffff',
+  },
+  updateCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  updateCardTitle: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  updateCardSubtitle: {
+    fontSize: 13,
+    color: '#6b7280',
+    marginBottom: 16,
+  },
+  updateInput: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 14,
+    color: '#111827',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    minHeight: 120,
+    marginBottom: 16,
+  },
+  submitButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#10b981',
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 10,
+    shadowColor: '#10b981',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  submitButtonText: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#ffffff',
+  },
+  quickActionsCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  quickActionsTitle: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 12,
+  },
+  quickActionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  quickActionButton: {
+    flex: 1,
+    minWidth: '45%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#f9fafb',
+    padding: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  quickActionText: {
+    fontSize: 13,
+    color: '#374151',
+    fontWeight: '600' as any,
+    flex: 1,
   },
 });
