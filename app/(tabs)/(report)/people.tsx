@@ -1,0 +1,272 @@
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, TextInput, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Plus, X } from 'lucide-react-native';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
+import { Button } from '@/components/ui/Button';
+import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
+import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+
+interface Person {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export default function PeopleInvolvedScreen() {
+  const { t } = useLanguage();
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const [people, setPeople] = useState<Person[]>([
+    { id: '1', name: '', role: '' },
+  ]);
+
+  const breadcrumbSteps: BreadcrumbStep[] = [
+    { id: 'type', label: t.report.step1, icon: 'file' },
+    { id: 'details', label: t.report.step2, icon: 'details' },
+    { id: 'people', label: t.report.step3, icon: 'users' },
+    { id: 'evidence', label: t.report.step4, icon: 'paperclip' },
+    { id: 'review', label: t.report.step5, icon: 'check' },
+  ];
+
+  const handleAddPerson = () => {
+    setPeople([...people, { id: Date.now().toString(), name: '', role: '' }]);
+  };
+
+  const handleRemovePerson = (id: string) => {
+    if (people.length > 1) {
+      setPeople(people.filter((p) => p.id !== id));
+    }
+  };
+
+  const handleUpdatePerson = (id: string, field: 'name' | 'role', value: string) => {
+    setPeople(people.map((p) => (p.id === id ? { ...p, [field]: value } : p)));
+  };
+
+  const handleContinue = () => {
+    console.log('People involved:', people);
+    router.push('/evidence');
+  };
+
+  return (
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <Breadcrumbs steps={breadcrumbSteps} currentStep={2} />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + spacing.xl + 80 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={[styles.title, { color: theme.colors.foreground }]}>
+          People Involved
+        </Text>
+        <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
+          Who was involved in this incident?
+        </Text>
+
+        <View style={styles.peopleList}>
+          {people.map((person, index) => (
+            <View
+              key={person.id}
+              style={[
+                styles.personCard,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <View style={styles.personHeader}>
+                <Text style={[styles.personNumber, { color: theme.colors.foreground }]}>
+                  Person {index + 1}
+                </Text>
+                {people.length > 1 && (
+                  <Pressable
+                    onPress={() => handleRemovePerson(person.id)}
+                    style={({ pressed }) => [
+                      styles.removeButton,
+                      { opacity: pressed ? 0.5 : 1 },
+                    ]}
+                    testID={`remove-person-${person.id}`}
+                  >
+                    <X size={20} color="#ef4444" />
+                  </Pressable>
+                )}
+              </View>
+
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                  Name / ID
+                </Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.border,
+                      color: theme.colors.foreground,
+                    },
+                  ]}
+                  placeholder="Name or identification"
+                  placeholderTextColor={theme.colors.mutedForeground}
+                  value={person.name}
+                  onChangeText={(value) => handleUpdatePerson(person.id, 'name', value)}
+                  testID={`name-input-${person.id}`}
+                />
+              </View>
+
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                  Role / Department
+                </Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.border,
+                      color: theme.colors.foreground,
+                    },
+                  ]}
+                  placeholder="Position or department"
+                  placeholderTextColor={theme.colors.mutedForeground}
+                  value={person.role}
+                  onChangeText={(value) => handleUpdatePerson(person.id, 'role', value)}
+                  testID={`role-input-${person.id}`}
+                />
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <Pressable
+          onPress={handleAddPerson}
+          style={({ pressed }) => [
+            styles.addButton,
+            {
+              borderColor: theme.colors.border,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
+          testID="add-person-button"
+        >
+          <Plus size={20} color="#1e3a8a" />
+          <Text style={styles.addButtonText}>Add Another Person</Text>
+        </Pressable>
+      </ScrollView>
+
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: theme.colors.background,
+            borderTopColor: theme.colors.border,
+            paddingBottom: insets.bottom + spacing.md,
+          },
+        ]}
+      >
+        <Button
+          variant="solid"
+          size="lg"
+          fullWidth
+          onPress={handleContinue}
+          testID="continue-button"
+        >
+          <Text style={styles.buttonText}>{t.actions.continue}</Text>
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+  },
+  title: {
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold as any,
+    marginBottom: spacing.xs,
+  },
+  subtitle: {
+    fontSize: fontSize.base,
+    marginBottom: spacing.lg,
+  },
+  peopleList: {
+    gap: spacing.md,
+    marginBottom: spacing.md,
+  },
+  personCard: {
+    padding: spacing.lg,
+    borderRadius: borderRadius.xl,
+    borderWidth: 1,
+    gap: spacing.md,
+  },
+  personHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  personNumber: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold as any,
+  },
+  removeButton: {
+    padding: spacing.xs,
+  },
+  field: {
+    gap: spacing.xs,
+  },
+  label: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium as any,
+  },
+  input: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    fontSize: fontSize.base,
+  },
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    borderWidth: 2,
+    borderStyle: 'dashed' as const,
+  },
+  addButtonText: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.medium as any,
+    color: '#1e3a8a',
+  },
+  footer: {
+    position: 'absolute' as const,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+  },
+  buttonText: {
+    color: '#ffffff',
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.bold as any,
+  },
+});

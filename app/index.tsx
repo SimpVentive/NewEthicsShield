@@ -1,0 +1,361 @@
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { 
+  Shield, 
+  Lock, 
+  Users, 
+  ShoppingBag, 
+  UserX, 
+  Package,
+  CheckCircle,
+  Eye,
+  Clock
+} from 'lucide-react-native';
+import { Card } from '@/components/ui/Card';
+import { useTheme } from '@/contexts/ThemeContext';
+import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { EmployeeAuthModal } from '@/components/auth/EmployeeAuthModal';
+import { OTPAuthModal } from '@/components/auth/OTPAuthModal';
+
+type UserRole = 'employee' | 'contractor' | 'customer' | 'ex-employee' | 'supplier';
+
+const roleConfig = {
+  employee: {
+    title: 'Employee',
+    icon: Users,
+    description: 'Secure password login',
+    color: '#1e3a8a',
+  },
+  contractor: {
+    title: 'Contractor',
+    icon: ShoppingBag,
+    description: 'Quick OTP access',
+    color: '#2563eb',
+  },
+  customer: {
+    title: 'Customer',
+    icon: ShoppingBag,
+    description: 'Quick OTP access',
+    color: '#3b82f6',
+  },
+  'ex-employee': {
+    title: 'Ex-Employee',
+    icon: UserX,
+    description: 'Quick OTP access',
+    color: '#60a5fa',
+  },
+  supplier: {
+    title: 'Supplier',
+    icon: Package,
+    description: 'Quick OTP access',
+    color: '#93c5fd',
+  },
+} as const;
+
+const trustBadges = [
+  { icon: Lock, text: '256-bit Encryption' },
+  { icon: CheckCircle, text: 'ISO 27001 Certified' },
+  { icon: Eye, text: 'Anonymous Reporting' },
+  { icon: Clock, text: '24/7 Support' },
+];
+
+export default function LandingScreen() {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
+  const [employeeModalVisible, setEmployeeModalVisible] = useState(false);
+  const [otpModalVisible, setOtpModalVisible] = useState(false);
+
+  const handleRoleSelect = (role: UserRole) => {
+    console.log('Role selected:', role);
+    setSelectedRole(role);
+    if (role === 'employee') {
+      setEmployeeModalVisible(true);
+    } else {
+      setOtpModalVisible(true);
+    }
+  };
+
+  const handleEmployeeClose = () => {
+    setEmployeeModalVisible(false);
+    setSelectedRole(null);
+  };
+
+  const handleOtpClose = () => {
+    setOtpModalVisible(false);
+    setSelectedRole(null);
+  };
+
+  return (
+    <View style={[styles.container, { backgroundColor: '#1e3a8a' }]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: insets.top, paddingBottom: insets.bottom },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.hero}>
+          <View style={styles.logoContainer}>
+            <View style={styles.logoCircle}>
+              <Shield size={56} color="#ffffff" strokeWidth={2.5} />
+            </View>
+            <Text style={styles.title}>EthicsShield</Text>
+            <Text style={styles.subtitle}>
+              Confidential Ethics Reporting Platform
+            </Text>
+          </View>
+
+          <View style={styles.heroContent}>
+            <Text style={styles.heroTitle}>
+              Your Voice Matters.{'\n'}Your Identity Protected.
+            </Text>
+            <Text style={styles.heroDescription}>
+              Report concerns safely and confidentially. We protect whistleblowers
+              while ensuring every report reaches the right people.
+            </Text>
+          </View>
+
+          <View style={styles.trustBadges}>
+            {trustBadges.map((badge, index) => {
+              const Icon = badge.icon;
+              return (
+                <View key={index} style={styles.badge}>
+                  <Icon size={20} color="#ffffff" />
+                  <Text style={styles.badgeText}>{badge.text}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={styles.authSection}>
+          <Text style={styles.authTitle}>Select Your Role to Continue</Text>
+          <Text style={styles.authDescription}>
+            Choose the option that best describes your relationship with the organization
+          </Text>
+
+          <View style={styles.roleCards}>
+            {(Object.keys(roleConfig) as UserRole[]).map((role) => {
+              const config = roleConfig[role];
+              const Icon = config.icon;
+              return (
+                <Card
+                  key={role}
+                  elevation="lg"
+                  onPress={() => handleRoleSelect(role)}
+                  style={styles.roleCard}
+                  testID={`role-card-${role}`}
+                >
+                  <View style={styles.roleCardContent}>
+                    <View
+                      style={[
+                        styles.roleIconContainer,
+                        { backgroundColor: config.color },
+                      ]}
+                    >
+                      <Icon size={28} color="#ffffff" />
+                    </View>
+                    <View style={styles.roleTextContent}>
+                      <Text
+                        style={[
+                          styles.roleTitle,
+                          {
+                            color: theme.colors.cardForeground,
+                            fontWeight: fontWeight.bold,
+                          },
+                        ]}
+                      >
+                        {config.title}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.roleDescription,
+                          { color: theme.colors.mutedForeground },
+                        ]}
+                      >
+                        {config.description}
+                      </Text>
+                    </View>
+                  </View>
+                </Card>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            © 2025 EthicsShield. All rights reserved.
+          </Text>
+          <Text style={styles.footerText}>
+            Secure · Confidential · Trusted
+          </Text>
+        </View>
+      </ScrollView>
+
+      <EmployeeAuthModal
+        visible={employeeModalVisible}
+        onClose={handleEmployeeClose}
+      />
+
+      {selectedRole && selectedRole !== 'employee' && (
+        <OTPAuthModal
+          visible={otpModalVisible}
+          onClose={handleOtpClose}
+          role={selectedRole}
+          roleTitle={roleConfig[selectedRole].title}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: spacing.xl,
+  },
+  hero: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xxl,
+    alignItems: 'center',
+    gap: spacing.xl,
+  },
+  logoContainer: {
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  logoCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  title: {
+    fontSize: fontSize['4xl'],
+    fontWeight: fontWeight.bold as any,
+    color: '#ffffff',
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: fontSize.base,
+    color: 'rgba(255, 255, 255, 0.9)',
+    fontWeight: fontWeight.medium as any,
+  },
+  heroContent: {
+    alignItems: 'center',
+    gap: spacing.md,
+    maxWidth: 600,
+  },
+  heroTitle: {
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold as any,
+    color: '#ffffff',
+    textAlign: 'center',
+    lineHeight: 32,
+  },
+  heroDescription: {
+    fontSize: fontSize.base,
+    color: 'rgba(255, 255, 255, 0.85)',
+    textAlign: 'center',
+    lineHeight: 24,
+    paddingHorizontal: spacing.md,
+  },
+  trustBadges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  badgeText: {
+    fontSize: fontSize.sm,
+    color: '#ffffff',
+    fontWeight: fontWeight.medium as any,
+  },
+  authSection: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+    backgroundColor: '#ffffff',
+    borderTopLeftRadius: borderRadius.xl * 2,
+    borderTopRightRadius: borderRadius.xl * 2,
+    gap: spacing.md,
+  },
+  authTitle: {
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold as any,
+    color: '#1e3a8a',
+    textAlign: 'center',
+  },
+  authDescription: {
+    fontSize: fontSize.base,
+    color: '#525252',
+    textAlign: 'center',
+    marginBottom: spacing.md,
+  },
+  roleCards: {
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  roleCard: {
+    width: '100%',
+  },
+  roleCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+  },
+  roleIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.lg,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  roleTextContent: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  roleTitle: {
+    fontSize: fontSize.lg,
+  },
+  roleDescription: {
+    fontSize: fontSize.sm,
+  },
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.xs,
+    backgroundColor: '#ffffff',
+  },
+  footerText: {
+    fontSize: fontSize.sm,
+    color: '#737373',
+  },
+});
