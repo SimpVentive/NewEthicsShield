@@ -626,7 +626,7 @@ export default function UserManagement() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Add Employee (Manual)</Text>
+                <Text style={styles.modalTitle}>➕ Add Employee (Manual Entry)</Text>
                 <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                   <X size={24} color="#6b7280" />
                 </TouchableOpacity>
@@ -666,7 +666,7 @@ export default function UserManagement() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Create Investigator</Text>
+                <Text style={styles.modalTitle}>🔍 Create Investigator</Text>
                 <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                   <X size={24} color="#6b7280" />
                 </TouchableOpacity>
@@ -714,7 +714,7 @@ export default function UserManagement() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Create Committee</Text>
+                <Text style={styles.modalTitle}>⚖️ Create Committee</Text>
                 <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                   <X size={24} color="#6b7280" />
                 </TouchableOpacity>
@@ -762,7 +762,7 @@ export default function UserManagement() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Add Committee Member</Text>
+                <Text style={styles.modalTitle}>👥 Add Committee Member</Text>
                 <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                   <X size={24} color="#6b7280" />
                 </TouchableOpacity>
@@ -835,7 +835,7 @@ export default function UserManagement() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Add Auditor</Text>
+                <Text style={styles.modalTitle}>📋 Add Auditor</Text>
                 <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                   <X size={24} color="#6b7280" />
                 </TouchableOpacity>
