@@ -4,7 +4,7 @@ import { Stack, useRouter } from 'expo-router';
 import { Users, Plus, Search, MoreVertical, Mail, Phone, Upload, Gavel, ClipboardList, ChevronLeft, MapPin, Award, Briefcase, Calendar, X, File } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-type TabType = 'employees' | 'investigators' | 'committees' | 'auditors';
+type TabType = 'employees' | 'investigators' | 'committees' | 'committee-members' | 'auditors';
 
 type Employee = {
   id: string;
@@ -135,10 +135,35 @@ export default function UserManagement() {
     email: '',
     phone: '',
   });
+
+  const [newEmployee, setNewEmployee] = useState({
+    employeeId: '',
+    firstName: '',
+    lastName: '',
+    department: '',
+    designation: '',
+    location: '',
+    dateOfJoining: '',
+    email: '',
+    phone: '',
+  });
+
+  const [newCommitteeMember, setNewCommitteeMember] = useState({
+    name: '',
+    type: 'internal' as 'internal' | 'external',
+    education: '',
+    experience: '',
+    specialization: '',
+    email: '',
+    phone: '',
+    photo: '',
+    linkedinProfile: '',
+  });
   
   const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
   const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([]);
   const [selectedCertifications, setSelectedCertifications] = useState<string[]>([]);
+  const [selectedCommittees, setSelectedCommittees] = useState<string[]>([]);
 
   const handleBulkUpload = () => {
     Alert.alert(
@@ -207,10 +232,74 @@ export default function UserManagement() {
     Alert.alert('Success', 'Auditor created successfully');
   };
 
+  const handleCreateEmployee = () => {
+    if (!newEmployee.employeeId || !newEmployee.firstName || !newEmployee.lastName) {
+      Alert.alert('Error', 'Please fill all required fields (Employee ID, First Name, Last Name)');
+      return;
+    }
+    Alert.alert('Success', 'This would create employee in system. In production, this would sync with HRIS API.');
+    setShowCreateModal(false);
+    setNewEmployee({
+      employeeId: '',
+      firstName: '',
+      lastName: '',
+      department: '',
+      designation: '',
+      location: '',
+      dateOfJoining: '',
+      email: '',
+      phone: '',
+    });
+  };
+
+  const handleCreateCommitteeMember = () => {
+    if (!newCommitteeMember.name || !newCommitteeMember.email || !newCommitteeMember.education || selectedCommittees.length === 0) {
+      Alert.alert('Error', 'Please fill all required fields (Name, Email, Education) and select at least one committee');
+      return;
+    }
+    const member: CommitteeMember = {
+      id: `m${Date.now()}`,
+      ...newCommitteeMember,
+      committees: selectedCommittees,
+      status: 'active',
+    };
+    
+    const updatedCommittees = mockCommittees.map(committee => {
+      if (selectedCommittees.includes(committee.name)) {
+        return {
+          ...committee,
+          members: [...committee.members, member],
+        };
+      }
+      return committee;
+    });
+    
+    setMockCommittees(updatedCommittees);
+    setShowCreateModal(false);
+    setNewCommitteeMember({
+      name: '',
+      type: 'internal',
+      education: '',
+      experience: '',
+      specialization: '',
+      email: '',
+      phone: '',
+      photo: '',
+      linkedinProfile: '',
+    });
+    setSelectedCommittees([]);
+    Alert.alert('Success', 'Committee member added successfully');
+  };
+
+  const allMembers = mockCommittees.flatMap(c => c.members).filter((member, index, self) => 
+    self.findIndex(m => m.id === member.id) === index
+  );
+
   const tabs = [
     { id: 'employees' as TabType, label: 'Employees', icon: Users, count: mockEmployees.length },
     { id: 'investigators' as TabType, label: 'Investigators', icon: Search, count: mockInvestigators.length },
     { id: 'committees' as TabType, label: 'Committees', icon: Gavel, count: mockCommittees.length },
+    { id: 'committee-members' as TabType, label: 'Committee Members', icon: Award, count: allMembers.length },
     { id: 'auditors' as TabType, label: 'Auditors', icon: ClipboardList, count: mockAuditors.length },
   ];
 
@@ -228,6 +317,10 @@ export default function UserManagement() {
 
   const filteredAuditors = mockAuditors.filter(aud => 
     aud.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredCommitteeMembers = allMembers.filter(mem => 
+    mem.name.toLowerCase().includes(search.toLowerCase())
   );
 
   const areaOptions = ['POSH', 'Financial Fraud', 'Whistleblower', 'Ethics'];
@@ -467,7 +560,106 @@ export default function UserManagement() {
     </>
   );
 
+  const renderCommitteeMembers = () => (
+    <>
+      {filteredCommitteeMembers.map((member) => (
+        <View key={member.id} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={[styles.avatar, { backgroundColor: '#fef3c7' }]}>
+              <Award size={24} color="#92400e" />
+            </View>
+            <View style={styles.cardInfo}>
+              <Text style={styles.cardName}>{member.name}</Text>
+              <Text style={styles.cardSubtext}>{member.specialization}</Text>
+            </View>
+            <View style={[styles.memberTypeBadge, { backgroundColor: member.type === 'internal' ? '#dbeafe' : '#fef3c7' }]}>
+              <Text style={[styles.memberTypeText, { color: member.type === 'internal' ? '#1e3a8a' : '#92400e' }]}>
+                {member.type}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.memberDetails}>
+            <View style={styles.detailRow}>
+              <Award size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{member.education}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Briefcase size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{member.experience}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Mail size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{member.email}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Phone size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{member.phone}</Text>
+            </View>
+            {member.linkedinProfile && (
+              <View style={styles.detailRow}>
+                <File size={14} color="#0077b5" />
+                <Text style={[styles.detailText, { color: '#0077b5' }]}>LinkedIn Profile</Text>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.areasContainer}>
+            <Text style={styles.areasLabel}>Committees:</Text>
+            <View style={styles.areasChips}>
+              {member.committees.map((committee, idx) => (
+                <View key={idx} style={styles.areaChip}>
+                  <Text style={styles.areaChipText}>{committee}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+      ))}
+    </>
+  );
+
   const renderCreateModal = () => {
+    if (activeTab === 'employees') {
+      return (
+        <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Employee (Manual)</Text>
+                <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                  <X size={24} color="#6b7280" />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                <Text style={styles.helperText}>Use Bulk Upload for multiple employees. This form is for individual entry only.</Text>
+                
+                <TextInput style={styles.input} placeholder="Employee ID*" value={newEmployee.employeeId} onChangeText={(text) => setNewEmployee({ ...newEmployee, employeeId: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="First Name*" value={newEmployee.firstName} onChangeText={(text) => setNewEmployee({ ...newEmployee, firstName: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Last Name*" value={newEmployee.lastName} onChangeText={(text) => setNewEmployee({ ...newEmployee, lastName: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Department" value={newEmployee.department} onChangeText={(text) => setNewEmployee({ ...newEmployee, department: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Designation" value={newEmployee.designation} onChangeText={(text) => setNewEmployee({ ...newEmployee, designation: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Location" value={newEmployee.location} onChangeText={(text) => setNewEmployee({ ...newEmployee, location: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Date of Joining (YYYY-MM-DD)" value={newEmployee.dateOfJoining} onChangeText={(text) => setNewEmployee({ ...newEmployee, dateOfJoining: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Email" value={newEmployee.email} onChangeText={(text) => setNewEmployee({ ...newEmployee, email: text })} keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Phone" value={newEmployee.phone} onChangeText={(text) => setNewEmployee({ ...newEmployee, phone: text })} keyboardType="phone-pad" placeholderTextColor="#9ca3af" />
+              </ScrollView>
+
+              <View style={styles.modalButtons}>
+                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.submitButton} onPress={handleCreateEmployee}>
+                  <Text style={styles.submitButtonText}>Create</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      );
+    }
+
     if (activeTab === 'investigators') {
       return (
         <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
@@ -564,25 +756,98 @@ export default function UserManagement() {
       );
     }
 
-    if (activeTab === 'auditors') {
+    if (activeTab === 'committee-members') {
       return (
         <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
           <View style={styles.modalOverlay}>
             <View style={styles.modalContent}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Create Auditor</Text>
+                <Text style={styles.modalTitle}>Add Committee Member</Text>
                 <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                   <X size={24} color="#6b7280" />
                 </TouchableOpacity>
               </View>
               
               <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
-                <TextInput style={styles.input} placeholder="Auditor/Firm Name" value={newAuditor.name} onChangeText={(text) => setNewAuditor({ ...newAuditor, name: text })} placeholderTextColor="#9ca3af" />
+                <Text style={styles.sectionLabel}>Member Type:</Text>
+                <View style={styles.checkboxContainer}>
+                  {(['internal', 'external'] as const).map((type) => (
+                    <TouchableOpacity
+                      key={type}
+                      style={[styles.checkbox, newCommitteeMember.type === type && styles.checkboxSelected]}
+                      onPress={() => setNewCommitteeMember({ ...newCommitteeMember, type })}
+                    >
+                      <Text style={[styles.checkboxText, newCommitteeMember.type === type && styles.checkboxTextSelected]}>
+                        {type.charAt(0).toUpperCase() + type.slice(1)}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <TextInput style={styles.input} placeholder="Full Name*" value={newCommitteeMember.name} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, name: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Email*" value={newCommitteeMember.email} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, email: text })} keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Phone" value={newCommitteeMember.phone} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, phone: text })} keyboardType="phone-pad" placeholderTextColor="#9ca3af" />
+                
+                <TextInput style={styles.input} placeholder="Education* (e.g., PhD Psychology, LLB)" value={newCommitteeMember.education} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, education: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Experience (e.g., 15 years)" value={newCommitteeMember.experience} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, experience: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Specialization (e.g., Gender Studies, Labour Law)" value={newCommitteeMember.specialization} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, specialization: text })} placeholderTextColor="#9ca3af" />
+                
+                {newCommitteeMember.type === 'external' && (
+                  <>
+                    <TextInput style={styles.input} placeholder="Photo URL (optional)" value={newCommitteeMember.photo} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, photo: text })} placeholderTextColor="#9ca3af" />
+                    <TextInput style={styles.input} placeholder="LinkedIn Profile URL (optional)" value={newCommitteeMember.linkedinProfile} onChangeText={(text) => setNewCommitteeMember({ ...newCommitteeMember, linkedinProfile: text })} autoCapitalize="none" placeholderTextColor="#9ca3af" />
+                  </>
+                )}
+
+                <Text style={styles.sectionLabel}>Assign to Committees (select one or more)*:</Text>
+                <View style={styles.checkboxContainer}>
+                  {mockCommittees.filter(c => c.status === 'active').map((committee) => (
+                    <TouchableOpacity
+                      key={committee.id}
+                      style={[styles.checkbox, selectedCommittees.includes(committee.name) && styles.checkboxSelected]}
+                      onPress={() => toggleSelection(committee.name, selectedCommittees, setSelectedCommittees)}
+                    >
+                      <Text style={[styles.checkboxText, selectedCommittees.includes(committee.name) && styles.checkboxTextSelected]}>
+                        {committee.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
+
+              <View style={styles.modalButtons}>
+                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.submitButton} onPress={handleCreateCommitteeMember}>
+                  <Text style={styles.submitButtonText}>Add Member</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      );
+    }
+
+    if (activeTab === 'auditors') {
+      return (
+        <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Auditor</Text>
+                <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                  <X size={24} color="#6b7280" />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                <TextInput style={styles.input} placeholder="Auditor/Firm Name*" value={newAuditor.name} onChangeText={(text) => setNewAuditor({ ...newAuditor, name: text })} placeholderTextColor="#9ca3af" />
                 <TextInput style={styles.input} placeholder="Firm Name (if individual auditor)" value={newAuditor.firm} onChangeText={(text) => setNewAuditor({ ...newAuditor, firm: text })} placeholderTextColor="#9ca3af" />
-                <TextInput style={styles.input} placeholder="Email" value={newAuditor.email} onChangeText={(text) => setNewAuditor({ ...newAuditor, email: text })} keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Email*" value={newAuditor.email} onChangeText={(text) => setNewAuditor({ ...newAuditor, email: text })} keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#9ca3af" />
                 <TextInput style={styles.input} placeholder="Phone" value={newAuditor.phone} onChangeText={(text) => setNewAuditor({ ...newAuditor, phone: text })} keyboardType="phone-pad" placeholderTextColor="#9ca3af" />
                 
-                <Text style={styles.sectionLabel}>Specialization (select one or more):</Text>
+                <Text style={styles.sectionLabel}>Specialization (select one or more)*:</Text>
                 <View style={styles.checkboxContainer}>
                   {specializationOptions.map((spec) => (
                     <TouchableOpacity
@@ -681,28 +946,37 @@ export default function UserManagement() {
             placeholderTextColor="#9ca3af"
           />
         </View>
-        <TouchableOpacity
-          style={styles.createButton}
-          onPress={() => {
-            if (activeTab === 'employees') {
-              handleBulkUpload();
-            } else {
-              setShowCreateModal(true);
-            }
-          }}
-        >
-          {activeTab === 'employees' ? (
-            <><Upload size={20} color="#ffffff" /><Text style={styles.createButtonText}>Bulk Upload</Text></>
-          ) : (
-            <><Plus size={20} color="#ffffff" /><Text style={styles.createButtonText}>Add New</Text></>
+        <View style={styles.buttonRow}>
+          {activeTab === 'employees' && (
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowCreateModal(true)}>
+              <Plus size={20} color="#1e3a8a" />
+              <Text style={styles.secondaryButtonText}>Add Individual</Text>
+            </TouchableOpacity>
           )}
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.createButton, activeTab === 'employees' && { flex: 1 }]}
+            onPress={() => {
+              if (activeTab === 'employees') {
+                handleBulkUpload();
+              } else {
+                setShowCreateModal(true);
+              }
+            }}
+          >
+            {activeTab === 'employees' ? (
+              <><Upload size={20} color="#ffffff" /><Text style={styles.createButtonText}>Bulk Upload</Text></>
+            ) : (
+              <><Plus size={20} color="#ffffff" /><Text style={styles.createButtonText}>Add New</Text></>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
         {activeTab === 'employees' && renderEmployees()}
         {activeTab === 'investigators' && renderInvestigators()}
         {activeTab === 'committees' && renderCommittees()}
+        {activeTab === 'committee-members' && renderCommitteeMembers()}
         {activeTab === 'auditors' && renderAuditors()}
       </ScrollView>
 
@@ -787,6 +1061,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#1f2937',
   },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
   createButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -796,6 +1074,25 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     gap: 8,
+    flex: 1,
+  },
+  secondaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#1e3a8a',
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 8,
+    flex: 1,
+  },
+  secondaryButtonText: {
+    color: '#1e3a8a',
+    fontSize: 15,
+    fontWeight: '600' as any,
   },
   createButtonText: {
     color: '#ffffff',
