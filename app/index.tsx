@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
   Shield, 
@@ -12,6 +12,7 @@ import {
   Eye,
   Clock
 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -63,6 +64,7 @@ const trustBadges = [
 export default function LandingScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [employeeModalVisible, setEmployeeModalVisible] = useState(false);
   const [otpModalVisible, setOtpModalVisible] = useState(false);
@@ -187,6 +189,15 @@ export default function LandingScreen() {
         </View>
 
         <View style={styles.footer}>
+          <Pressable
+            onPress={() => router.push('/admin-login')}
+            style={styles.adminLink}
+            testID="admin-portal-link"
+          >
+            <Text style={styles.adminLinkText}>
+              Administrator Portal →
+            </Text>
+          </Pressable>
           <Text style={styles.footerText}>
             © 2025 EthicsShield. All rights reserved.
           </Text>
@@ -353,6 +364,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     backgroundColor: '#ffffff',
+  },
+  adminLink: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+    backgroundColor: '#7c3aed10',
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: '#7c3aed30',
+  },
+  adminLinkText: {
+    fontSize: fontSize.base,
+    color: '#7c3aed',
+    fontWeight: fontWeight.semibold as any,
   },
   footerText: {
     fontSize: fontSize.sm,
