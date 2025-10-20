@@ -248,7 +248,10 @@ export default function AdminLoginScreen() {
           <Input
             label="Email Address"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(text) => {
+              setEmail(text);
+              if (error) setError('');
+            }}
             placeholder="admin@company.com"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -260,7 +263,10 @@ export default function AdminLoginScreen() {
             <Input
               label="Password"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(text) => {
+                setPassword(text);
+                if (error) setError('');
+              }}
               placeholder="Enter your password"
               secureTextEntry={!showPassword}
               error={error}
