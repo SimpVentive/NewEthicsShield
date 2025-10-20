@@ -1,10 +1,11 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Calendar, FileText, Image, ChevronRight } from 'lucide-react-native';
+import { FileText } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { trpc } from '@/lib/trpc';
 
 interface Complaint {
   id: string;
@@ -19,29 +20,15 @@ export default function DashboardScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
 
-  const complaints: Complaint[] = [
-    {
-      id: '1',
-      date: '2025-10-15',
-      type: 'Harassment/Discrimination',
-      evidence: '2 files',
-      status: 'investigating',
-    },
-    {
-      id: '2',
-      date: '2025-10-10',
-      type: 'Safety Violations',
-      evidence: '1 file',
-      status: 'pending',
-    },
-  ];
+  const complaintsQuery = trpc.complaints.list.useQuery();
+  const complaints = complaintsQuery.data || [];
 
   const getStatusColor = (status: Complaint['status']) => {
     switch (status) {
       case 'pending':
-        return '#f59e0b';
+        return '#ef4444';
       case 'investigating':
-        return '#3b82f6';
+        return '#f59e0b';
       case 'resolved':
         return '#10b981';
       case 'closed':
@@ -54,9 +41,9 @@ export default function DashboardScreen() {
   const getStatusLabel = (status: Complaint['status']) => {
     switch (status) {
       case 'pending':
-        return t.complaint.pending;
+        return t.complaint.notTakenUp;
       case 'investigating':
-        return t.complaint.investigating;
+        return t.complaint.underInvestigation;
       case 'resolved':
         return t.complaint.resolved;
       case 'closed':
@@ -85,6 +72,12 @@ export default function DashboardScreen() {
           </Text>
         </View>
 
+        {complaintsQuery.isLoading && (
+          <Text style={[styles.loadingText, { color: theme.colors.mutedForeground }]}>
+            Loading complaints...
+          </Text>
+        )}
+
         {complaints.length === 0 ? (
           <View
             style={[
@@ -106,21 +99,49 @@ export default function DashboardScreen() {
             </Text>
           </View>
         ) : (
-          <View style={styles.list}>
-            {complaints.map((complaint) => (
+          <View style={styles.tableContainer}>
+            <View style={[styles.tableHeader, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 50 }]}>
+                {t.dashboard.sNo}
+              </Text>
+              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, flex: 1 }]}>
+                {t.complaint.type}
+              </Text>
+              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 100 }]}>
+                {t.complaint.date}
+              </Text>
+              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 120 }]}>
+                {t.complaint.status}
+              </Text>
+            </View>
+
+            {complaints.map((complaint, index) => (
               <Pressable
                 key={complaint.id}
                 style={({ pressed }) => [
-                  styles.card,
+                  styles.tableRow,
                   {
-                    backgroundColor: theme.colors.card,
+                    backgroundColor: pressed ? theme.colors.card : theme.colors.background,
                     borderColor: theme.colors.border,
-                    opacity: pressed ? 0.7 : 1,
                   },
                 ]}
                 testID={`complaint-${complaint.id}`}
               >
-                <View style={styles.cardHeader}>
+                <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 50 }]}>
+                  {index + 1}
+                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.tableCellText, { color: theme.colors.primary }]} numberOfLines={2}>
+                    {complaint.type}
+                  </Text>
+                  <Text style={[styles.tableCellSubText, { color: theme.colors.mutedForeground }]}>
+                    {t.dashboard.clickToView}
+                  </Text>
+                </View>
+                <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 100 }]} numberOfLines={1}>
+                  {complaint.date}
+                </Text>
+                <View style={{ width: 120, alignItems: 'center' }}>
                   <View
                     style={[
                       styles.statusBadge,
@@ -132,38 +153,9 @@ export default function DashboardScreen() {
                         styles.statusText,
                         { color: getStatusColor(complaint.status) },
                       ]}
+                      numberOfLines={1}
                     >
                       {getStatusLabel(complaint.status)}
-                    </Text>
-                  </View>
-                  <ChevronRight size={20} color={theme.colors.mutedForeground} />
-                </View>
-
-                <Text style={[styles.cardType, { color: theme.colors.cardForeground }]}>
-                  {complaint.type}
-                </Text>
-
-                <View style={styles.cardFooter}>
-                  <View style={styles.infoItem}>
-                    <Calendar size={16} color={theme.colors.mutedForeground} />
-                    <Text
-                      style={[
-                        styles.infoText,
-                        { color: theme.colors.mutedForeground },
-                      ]}
-                    >
-                      {complaint.date}
-                    </Text>
-                  </View>
-                  <View style={styles.infoItem}>
-                    <Image size={16} color={theme.colors.mutedForeground} />
-                    <Text
-                      style={[
-                        styles.infoText,
-                        { color: theme.colors.mutedForeground },
-                      ]}
-                    >
-                      {complaint.evidence}
                     </Text>
                   </View>
                 </View>
@@ -186,6 +178,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
+    paddingBottom: 100,
   },
   header: {
     gap: spacing.xs,
@@ -209,44 +202,52 @@ const styles = StyleSheet.create({
     fontSize: fontSize.base,
     textAlign: 'center',
   },
-  list: {
-    gap: spacing.md,
+  loadingText: {
+    fontSize: fontSize.base,
+    textAlign: 'center',
+    marginTop: spacing.xl,
   },
-  card: {
-    padding: spacing.lg,
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    gap: spacing.md,
+  tableContainer: {
+    gap: 0,
   },
-  cardHeader: {
+  tableHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    marginBottom: spacing.xs,
+    gap: spacing.sm,
   },
+  tableHeaderText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.bold as any,
+  },
+  tableRow: {
+    flexDirection: 'row',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    marginBottom: spacing.xs,
+    gap: spacing.sm,
+    minHeight: 60,
+  },
+  tableCellText: {
+    fontSize: fontSize.sm,
+  },
+  tableCellSubText: {
+    fontSize: fontSize.xs,
+    marginTop: 2,
+  },
+
   statusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 4,
     borderRadius: borderRadius.md,
   },
   statusText: {
-    fontSize: fontSize.xs,
+    fontSize: 10,
     fontWeight: fontWeight.semibold as any,
-    textTransform: 'uppercase' as any,
-  },
-  cardType: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.semibold as any,
-  },
-  cardFooter: {
-    flexDirection: 'row',
-    gap: spacing.lg,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  infoText: {
-    fontSize: fontSize.sm,
   },
 });

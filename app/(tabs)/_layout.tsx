@@ -21,15 +21,20 @@ export default function TabsLayout() {
         tabBarActiveTintColor: '#1e3a8a',
         tabBarInactiveTintColor: '#6b7280',
         tabBarStyle: {
-          paddingBottom: Platform.OS === 'ios' ? 20 : 8,
-          paddingTop: 8,
-          height: Platform.OS === 'ios' ? 88 : 64,
+          paddingBottom: Platform.OS === 'ios' ? 4 : 4,
+          paddingTop: 4,
+          height: Platform.OS === 'ios' ? 68 : 60,
           borderTopWidth: 1,
           borderTopColor: '#e5e7eb',
+          backgroundColor: '#ffffff',
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 10,
           fontWeight: '600' as any,
+          marginBottom: Platform.OS === 'ios' ? 2 : 4,
+        },
+        tabBarIconStyle: {
+          marginTop: 4,
         },
       }}
     >
@@ -37,8 +42,8 @@ export default function TabsLayout() {
         name="(dashboard)"
         options={{
           title: t.tabs.dashboard,
-          tabBarIcon: ({ color, size }) => (
-            <LayoutDashboard size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <LayoutDashboard size={20} color={color} />
           ),
         }}
       />
@@ -46,8 +51,8 @@ export default function TabsLayout() {
         name="(report)"
         options={{
           title: t.tabs.report,
-          tabBarIcon: ({ color, size }) => (
-            <FileText size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <FileText size={20} color={color} />
           ),
         }}
       />
@@ -55,8 +60,8 @@ export default function TabsLayout() {
         name="(learning)"
         options={{
           title: t.tabs.learning,
-          tabBarIcon: ({ color, size }) => (
-            <BookOpen size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <BookOpen size={20} color={color} />
           ),
         }}
       />
@@ -64,8 +69,8 @@ export default function TabsLayout() {
         name="(certification)"
         options={{
           title: t.tabs.certification,
-          tabBarIcon: ({ color, size }) => (
-            <Award size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Award size={20} color={color} />
           ),
         }}
       />
@@ -73,8 +78,8 @@ export default function TabsLayout() {
         name="logout"
         options={{
           title: t.tabs.logout,
-          tabBarIcon: ({ color, size }) => (
-            <LogOut size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <LogOut size={20} color={color} />
           ),
         }}
         listeners={{

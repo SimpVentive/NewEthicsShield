@@ -37,6 +37,8 @@ export interface Translations {
     complaints: string;
     noComplaints: string;
     viewDetails: string;
+    sNo: string;
+    clickToView: string;
   };
   report: {
     title: string;
@@ -58,6 +60,8 @@ export interface Translations {
     investigating: string;
     resolved: string;
     closed: string;
+    notTakenUp: string;
+    underInvestigation: string;
   };
   languages: {
     english: string;
@@ -145,6 +149,8 @@ export const translations: Record<Language, Translations> = {
       complaints: 'Complaints',
       noComplaints: 'No complaints filed yet',
       viewDetails: 'View Details',
+      sNo: 'S.No',
+      clickToView: 'Click to view details',
     },
     report: {
       title: 'File a Report',
@@ -166,6 +172,8 @@ export const translations: Record<Language, Translations> = {
       investigating: 'Investigating',
       resolved: 'Resolved',
       closed: 'Closed',
+      notTakenUp: 'Not Taken Up',
+      underInvestigation: 'Under Investigation',
     },
     languages: {
       english: 'English',
@@ -251,6 +259,8 @@ export const translations: Record<Language, Translations> = {
       complaints: 'शिकायतें',
       noComplaints: 'अभी तक कोई शिकायत दर्ज नहीं',
       viewDetails: 'विवरण देखें',
+      sNo: 'क्र.सं.',
+      clickToView: 'विवरण देखने के लिए क्लिक करें',
     },
     report: {
       title: 'रिपोर्ट दर्ज करें',
@@ -272,6 +282,8 @@ export const translations: Record<Language, Translations> = {
       investigating: 'जांच में',
       resolved: 'हल',
       closed: 'बंद',
+      notTakenUp: 'नहीं लिया गया',
+      underInvestigation: 'जांच के तहत',
     },
     languages: {
       english: 'English',
@@ -357,6 +369,8 @@ export const translations: Record<Language, Translations> = {
       complaints: 'ఫిర్యాదులు',
       noComplaints: 'ఇంకా ఫిర్యాదులు దాఖలు కాలేదు',
       viewDetails: 'వివరాలు చూడండి',
+      sNo: 'స.నం.',
+      clickToView: 'వివరాలు చూడటానికి క్లిక్ చేయండి',
     },
     report: {
       title: 'నివేదిక దాఖలు చేయండి',
@@ -378,6 +392,8 @@ export const translations: Record<Language, Translations> = {
       investigating: 'విచారణలో',
       resolved: 'పరిష్కరించబడింది',
       closed: 'మూసివేయబడింది',
+      notTakenUp: 'తీసుకోబడలేదు',
+      underInvestigation: 'విచారణలో',
     },
     languages: {
       english: 'English',
