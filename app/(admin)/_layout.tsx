@@ -9,6 +9,9 @@ export default function AdminLayout() {
       }}
     >
       <Stack.Screen name="dashboard" />
+      <Stack.Screen name="ceo-dashboard" />
+      <Stack.Screen name="chro-dashboard" />
+      <Stack.Screen name="legal-dashboard" />
       <Stack.Screen name="users" />
       <Stack.Screen name="cases" />
       <Stack.Screen name="communications" />

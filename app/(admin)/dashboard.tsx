@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
-import { Stack } from 'expo-router';
-import { LayoutDashboard, Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle } from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
+import { LayoutDashboard, Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Briefcase, Scale, UserCheck } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const windowWidth = Dimensions.get('window').width;
 const isTablet = windowWidth >= 768;
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const [stats] = useState({
     totalCases: 127,
     openCases: 23,
@@ -18,6 +19,12 @@ export default function AdminDashboard() {
     documentsProcessed: 432,
     avgResolutionTime: 12.5,
   });
+
+  const executiveDashboards = [
+    { icon: Briefcase, label: 'CEO Dashboard', description: 'Executive overview & compliance health', route: '/ceo-dashboard', color: '#1e3a8a' },
+    { icon: UserCheck, label: 'CHRO Dashboard', description: 'HR compliance & case management', route: '/chro-dashboard', color: '#7c3aed' },
+    { icon: Scale, label: 'Legal Dashboard', description: 'Legal & regulatory compliance', route: '/legal-dashboard', color: '#059669' },
+  ];
 
   const menuItems = [
     { icon: Users, label: 'User Management', description: 'Manage users, roles & permissions', route: '/users', color: '#3b82f6' },
@@ -92,13 +99,31 @@ export default function AdminDashboard() {
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Management Modules</Text>
+        <Text style={styles.sectionTitle}>Executive Dashboards</Text>
+        <View style={styles.menuGrid}>
+          {executiveDashboards.map((item, index) => (
+            <TouchableOpacity
+              key={`exec-${index}`}
+              style={[styles.menuCard, isTablet && styles.menuCardTablet]}
+              onPress={() => router.push(item.route as any)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.menuIconContainer, { backgroundColor: `${item.color}15` }]}>  
+                <item.icon size={28} color={item.color} />
+              </View>
+              <Text style={styles.menuLabel}>{item.label}</Text>
+              <Text style={styles.menuDescription}>{item.description}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Management Modules</Text>
         <View style={styles.menuGrid}>
           {menuItems.map((item, index) => (
             <TouchableOpacity
               key={index}
               style={[styles.menuCard, isTablet && styles.menuCardTablet]}
-              onPress={() => console.log('Navigate to:', item.route)}
+              onPress={() => router.push(item.route as any)}
               activeOpacity={0.7}
             >
               <View style={[styles.menuIconContainer, { backgroundColor: `${item.color}15` }]}>

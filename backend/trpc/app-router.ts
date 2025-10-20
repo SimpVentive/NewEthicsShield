@@ -45,6 +45,9 @@ import { startInquiryProcedure } from "./routes/posh/start-inquiry/route";
 import { updateInquiryFindingsProcedure } from "./routes/posh/update-inquiry-findings/route";
 import { takeActionProcedure } from "./routes/posh/take-action/route";
 import { getSLADashboardProcedure } from "./routes/posh/get-sla-dashboard/route";
+import { ceoDashboardProcedure } from "./routes/admin/dashboard/ceo/route";
+import { chroDashboardProcedure } from "./routes/admin/dashboard/chro/route";
+import { legalDashboardProcedure } from "./routes/admin/dashboard/legal/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -110,6 +113,11 @@ export const appRouter = createTRPCRouter({
       list: listCasesProcedure,
       assign: assignCaseProcedure,
       updateStatus: updateCaseStatusProcedure,
+    }),
+    dashboard: createTRPCRouter({
+      ceo: ceoDashboardProcedure,
+      chro: chroDashboardProcedure,
+      legal: legalDashboardProcedure,
     }),
   }),
 });
