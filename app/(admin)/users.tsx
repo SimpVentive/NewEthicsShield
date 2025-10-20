@@ -1,77 +1,634 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, Plus, Search, MoreVertical, Shield, Mail, Phone, Upload, Gavel, ClipboardList, ChevronLeft } from 'lucide-react-native';
+import { Users, Plus, Search, MoreVertical, Mail, Phone, Upload, Gavel, ClipboardList, ChevronLeft, MapPin, Award, Briefcase, Calendar, X, File } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { trpc } from '@/lib/trpc';
 
 type TabType = 'employees' | 'investigators' | 'committees' | 'auditors';
+
+type Employee = {
+  id: string;
+  employeeId: string;
+  firstName: string;
+  lastName: string;
+  department: string;
+  designation: string;
+  location: string;
+  dateOfJoining: string;
+  email: string;
+  phone: string;
+};
+
+type Investigator = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  areas: ('POSH' | 'Financial Fraud' | 'Whistleblower' | 'Ethics')[];
+  casesHandled: number;
+  activeCases: number;
+  experience: string;
+  status: 'active' | 'inactive';
+};
+
+type CommitteeMember = {
+  id: string;
+  name: string;
+  type: 'internal' | 'external';
+  education: string;
+  experience: string;
+  specialization: string;
+  email: string;
+  phone: string;
+  photo?: string;
+  linkedinProfile?: string;
+  committees: string[];
+  status: 'active' | 'inactive';
+};
+
+type Committee = {
+  id: string;
+  name: string;
+  category: 'POSH' | 'Financial Fraud' | 'Whistleblower' | 'Ethics';
+  members: CommitteeMember[];
+  chairperson: string;
+  formed: string;
+  status: 'active' | 'inactive';
+};
+
+type Auditor = {
+  id: string;
+  name: string;
+  firm: string;
+  email: string;
+  phone: string;
+  specialization: string[];
+  certifications: string[];
+  lastAudit: string;
+  status: 'active' | 'inactive';
+};
 
 export default function UserManagement() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>('employees');
   const [search, setSearch] = useState('');
-  const [filterRole, setFilterRole] = useState<string | undefined>();
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [newUser, setNewUser] = useState({
+  
+  const [mockEmployees] = useState<Employee[]>([
+    { id: '1', employeeId: 'EMP001', firstName: 'Rahul', lastName: 'Sharma', department: 'HR', designation: 'Manager', location: 'Mumbai', dateOfJoining: '2020-01-15', email: 'rahul.sharma@company.com', phone: '+91 98765 43210' },
+    { id: '2', employeeId: 'EMP002', firstName: 'Priya', lastName: 'Kumar', department: 'Finance', designation: 'Executive', location: 'Delhi', dateOfJoining: '2021-03-20', email: 'priya.kumar@company.com', phone: '+91 98765 43211' },
+    { id: '3', employeeId: 'EMP003', firstName: 'Amit', lastName: 'Patel', department: 'IT', designation: 'Developer', location: 'Bangalore', dateOfJoining: '2019-07-10', email: 'amit.patel@company.com', phone: '+91 98765 43212' },
+  ]);
+  
+  const [mockInvestigators, setMockInvestigators] = useState<Investigator[]>([
+    { id: '1', name: 'Ramesh Kumar', email: 'investigator1@gmail.com', phone: '+91 98765 43210', areas: ['POSH', 'Ethics'], casesHandled: 25, activeCases: 3, experience: '8 years', status: 'active' },
+    { id: '2', name: 'Anita Desai', email: 'investigator2@gmail.com', phone: '+91 98765 43211', areas: ['Financial Fraud', 'Whistleblower'], casesHandled: 18, activeCases: 2, experience: '5 years', status: 'active' },
+  ]);
+  
+  const [mockCommittees, setMockCommittees] = useState<Committee[]>([
+    {
+      id: '1',
+      name: 'POSH Committee - Mumbai',
+      category: 'POSH',
+      chairperson: 'Dr. Sunita Verma',
+      formed: '2022-01-01',
+      status: 'active',
+      members: [
+        { id: 'm1', name: 'Dr. Sunita Verma', type: 'internal', education: 'PhD Psychology', experience: '15 years', specialization: 'Gender Studies', email: 'sunita.v@company.com', phone: '+91 98765 43212', committees: ['POSH Committee - Mumbai'], status: 'active' },
+        { id: 'm2', name: 'Adv. Meera Patel', type: 'external', education: 'LLB, LLM', experience: '12 years', specialization: 'Labour Law', email: 'meera.patel@legal.com', phone: '+91 98765 43213', linkedinProfile: 'https://linkedin.com/in/meerapatel', committees: ['POSH Committee - Mumbai'], status: 'active' },
+      ]
+    },
+    {
+      id: '2',
+      name: 'Financial Fraud Committee',
+      category: 'Financial Fraud',
+      chairperson: 'CA. Rajesh Gupta',
+      formed: '2021-06-15',
+      status: 'active',
+      members: [
+        { id: 'm3', name: 'CA. Rajesh Gupta', type: 'internal', education: 'CA, MBA Finance', experience: '20 years', specialization: 'Forensic Accounting', email: 'rajesh.g@company.com', phone: '+91 98765 43214', committees: ['Financial Fraud Committee'], status: 'active' },
+      ]
+    },
+  ]);
+  
+  const [mockAuditors, setMockAuditors] = useState<Auditor[]>([
+    { id: '1', name: 'Ernst & Young India', firm: 'EY', email: 'ey.india@ey.com', phone: '+91 22 6192 0000', specialization: ['POSH Compliance', 'Ethics Audit'], certifications: ['ISO 9001', 'POSH Auditor Certified'], lastAudit: '2024-09-15', status: 'active' },
+    { id: '2', name: 'KPMG India', firm: 'KPMG', email: 'contact@kpmg.com', phone: '+91 22 3090 0000', specialization: ['Financial Fraud', 'Compliance'], certifications: ['ISO 27001', 'CIA'], lastAudit: '2024-08-20', status: 'active' },
+  ]);
+  
+  const [newInvestigator, setNewInvestigator] = useState({
     name: '',
     email: '',
-    role: 'investigator' as const,
-    department: '',
     phone: '',
-    mfaEnabled: false,
+    experience: '',
   });
-
-  const usersQuery = trpc.admin.users.list.useQuery({
-    role: filterRole as any,
-    search: search || undefined,
-    page: 1,
-    limit: 20,
+  
+  const [newCommittee, setNewCommittee] = useState({
+    name: '',
+    category: 'POSH' as 'POSH' | 'Financial Fraud' | 'Whistleblower' | 'Ethics',
+    chairperson: '',
   });
-
-  const createUserMutation = trpc.admin.users.create.useMutation({
-    onSuccess: () => {
-      setShowCreateModal(false);
-      setNewUser({
-        name: '',
-        email: '',
-        role: 'investigator',
-        department: '',
-        phone: '',
-        mfaEnabled: false,
-      });
-      usersQuery.refetch();
-    },
+  
+  const [newAuditor, setNewAuditor] = useState({
+    name: '',
+    firm: '',
+    email: '',
+    phone: '',
   });
+  
+  const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
+  const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([]);
+  const [selectedCertifications, setSelectedCertifications] = useState<string[]>([]);
 
-  const handleCreateUser = () => {
-    createUserMutation.mutate(newUser);
+  const handleBulkUpload = () => {
+    Alert.alert(
+      'Bulk Upload',
+      'Upload CSV/Excel file with columns: S.No, Employee ID, First Name, Last Name, Department, Designation, Location, Date of Joining\n\nThis would integrate with HRIS API for real-time sync.',
+      [{ text: 'OK' }]
+    );
   };
 
-  const roleColors: Record<string, string> = {
-    admin: '#ef4444',
-    investigator: '#3b82f6',
-    committee_member: '#8b5cf6',
-    auditor: '#10b981',
-    complainant: '#6b7280',
-    respondent: '#f59e0b',
+  const handleCreateInvestigator = () => {
+    if (!newInvestigator.name || !newInvestigator.email || selectedAreas.length === 0) {
+      Alert.alert('Error', 'Please fill all required fields and select at least one area');
+      return;
+    }
+    const investigator: Investigator = {
+      id: String(mockInvestigators.length + 1),
+      ...newInvestigator,
+      areas: selectedAreas as any,
+      casesHandled: 0,
+      activeCases: 0,
+      status: 'active',
+    };
+    setMockInvestigators([...mockInvestigators, investigator]);
+    setShowCreateModal(false);
+    setNewInvestigator({ name: '', email: '', phone: '', experience: '' });
+    setSelectedAreas([]);
+    Alert.alert('Success', 'Investigator created successfully');
   };
 
-  const roleLabels: Record<string, string> = {
-    admin: 'Admin',
-    investigator: 'Investigator',
-    committee_member: 'Committee',
-    auditor: 'Auditor',
-    complainant: 'Complainant',
-    respondent: 'Respondent',
+  const handleCreateCommittee = () => {
+    if (!newCommittee.name || !newCommittee.chairperson) {
+      Alert.alert('Error', 'Please fill all required fields');
+      return;
+    }
+    const committee: Committee = {
+      id: String(mockCommittees.length + 1),
+      ...newCommittee,
+      formed: new Date().toISOString().split('T')[0],
+      status: 'active',
+      members: [],
+    };
+    setMockCommittees([...mockCommittees, committee]);
+    setShowCreateModal(false);
+    setNewCommittee({ name: '', category: 'POSH', chairperson: '' });
+    Alert.alert('Success', 'Committee created successfully');
+  };
+
+  const handleCreateAuditor = () => {
+    if (!newAuditor.name || !newAuditor.email || selectedSpecializations.length === 0) {
+      Alert.alert('Error', 'Please fill all required fields and select specializations');
+      return;
+    }
+    const auditor: Auditor = {
+      id: String(mockAuditors.length + 1),
+      ...newAuditor,
+      specialization: selectedSpecializations,
+      certifications: selectedCertifications,
+      lastAudit: 'N/A',
+      status: 'active',
+    };
+    setMockAuditors([...mockAuditors, auditor]);
+    setShowCreateModal(false);
+    setNewAuditor({ name: '', firm: '', email: '', phone: '' });
+    setSelectedSpecializations([]);
+    setSelectedCertifications([]);
+    Alert.alert('Success', 'Auditor created successfully');
   };
 
   const tabs = [
-    { id: 'employees' as TabType, label: 'Employees', icon: Users, count: 1247 },
-    { id: 'investigators' as TabType, label: 'Investigators', icon: Search, count: 15 },
-    { id: 'committees' as TabType, label: 'Committees', icon: Gavel, count: 8 },
-    { id: 'auditors' as TabType, label: 'Auditors', icon: ClipboardList, count: 5 },
+    { id: 'employees' as TabType, label: 'Employees', icon: Users, count: mockEmployees.length },
+    { id: 'investigators' as TabType, label: 'Investigators', icon: Search, count: mockInvestigators.length },
+    { id: 'committees' as TabType, label: 'Committees', icon: Gavel, count: mockCommittees.length },
+    { id: 'auditors' as TabType, label: 'Auditors', icon: ClipboardList, count: mockAuditors.length },
   ];
+
+  const filteredEmployees = mockEmployees.filter(emp => 
+    `${emp.firstName} ${emp.lastName} ${emp.employeeId} ${emp.department}`.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredInvestigators = mockInvestigators.filter(inv => 
+    inv.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredCommittees = mockCommittees.filter(com => 
+    com.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredAuditors = mockAuditors.filter(aud => 
+    aud.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const areaOptions = ['POSH', 'Financial Fraud', 'Whistleblower', 'Ethics'];
+  const specializationOptions = ['POSH Compliance', 'Financial Fraud Detection', 'Ethics Audit', 'Compliance Audit', 'Internal Audit'];
+  const certificationOptions = ['ISO 9001', 'ISO 27001', 'POSH Auditor Certified', 'CIA', 'CFE', 'CISA'];
+
+  const toggleSelection = (item: string, selectedList: string[], setSelectedList: (list: string[]) => void) => {
+    if (selectedList.includes(item)) {
+      setSelectedList(selectedList.filter(i => i !== item));
+    } else {
+      setSelectedList([...selectedList, item]);
+    }
+  };
+
+  const renderEmployees = () => (
+    <>
+      {filteredEmployees.map((employee) => (
+        <View key={employee.id} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={styles.avatar}>
+              <Users size={24} color="#1e3a8a" />
+            </View>
+            <View style={styles.cardInfo}>
+              <Text style={styles.cardName}>{employee.firstName} {employee.lastName}</Text>
+              <Text style={styles.cardSubtext}>{employee.employeeId}</Text>
+            </View>
+            <TouchableOpacity style={styles.menuButton}>
+              <MoreVertical size={20} color="#6b7280" />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.cardDetails}>
+            <View style={styles.detailRow}>
+              <Briefcase size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{employee.designation} - {employee.department}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <MapPin size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{employee.location}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Calendar size={14} color="#6b7280" />
+              <Text style={styles.detailText}>Joined: {new Date(employee.dateOfJoining).toLocaleDateString('en-IN')}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Mail size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{employee.email}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Phone size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{employee.phone}</Text>
+            </View>
+          </View>
+        </View>
+      ))}
+    </>
+  );
+
+  const renderInvestigators = () => (
+    <>
+      {filteredInvestigators.map((investigator) => (
+        <View key={investigator.id} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={[styles.avatar, { backgroundColor: '#dbeafe' }]}>
+              <Search size={24} color="#1e3a8a" />
+            </View>
+            <View style={styles.cardInfo}>
+              <Text style={styles.cardName}>{investigator.name}</Text>
+              <Text style={styles.cardSubtext}>{investigator.experience} experience</Text>
+            </View>
+            <View style={[styles.statusBadge, { backgroundColor: investigator.status === 'active' ? '#d1fae5' : '#fee2e2' }]}>
+              <View style={[styles.statusDot, { backgroundColor: investigator.status === 'active' ? '#10b981' : '#ef4444' }]} />
+              <Text style={[styles.statusText, { color: investigator.status === 'active' ? '#10b981' : '#ef4444' }]}>
+                {investigator.status}
+              </Text>
+            </View>
+          </View>
+          
+          <View style={styles.areasContainer}>
+            <Text style={styles.areasLabel}>Mapped Areas:</Text>
+            <View style={styles.areasChips}>
+              {investigator.areas.map((area, idx) => (
+                <View key={idx} style={styles.areaChip}>
+                  <Text style={styles.areaChipText}>{area}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{investigator.casesHandled}</Text>
+              <Text style={styles.statLabel}>Cases Handled</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{investigator.activeCases}</Text>
+              <Text style={styles.statLabel}>Active Cases</Text>
+            </View>
+          </View>
+          
+          <View style={styles.cardDetails}>
+            <View style={styles.detailRow}>
+              <Mail size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{investigator.email}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Phone size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{investigator.phone}</Text>
+            </View>
+          </View>
+        </View>
+      ))}
+    </>
+  );
+
+  const renderCommittees = () => (
+    <>
+      {filteredCommittees.map((committee) => (
+        <View key={committee.id} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={[styles.avatar, { backgroundColor: '#f3e8ff' }]}>
+              <Gavel size={24} color="#7c3aed" />
+            </View>
+            <View style={styles.cardInfo}>
+              <Text style={styles.cardName}>{committee.name}</Text>
+              <Text style={styles.cardSubtext}>Chair: {committee.chairperson}</Text>
+            </View>
+            <View style={[styles.categoryBadge]}>
+              <Text style={styles.categoryBadgeText}>{committee.category}</Text>
+            </View>
+          </View>
+          
+          <View style={styles.committeeInfo}>
+            <Text style={styles.committeeLabel}>Formed: {new Date(committee.formed).toLocaleDateString('en-IN')}</Text>
+            <Text style={styles.committeeLabel}>Members: {committee.members.length}</Text>
+          </View>
+
+          <View style={styles.membersContainer}>
+            <Text style={styles.membersTitle}>Committee Members:</Text>
+            {committee.members.map((member) => (
+              <View key={member.id} style={styles.memberCard}>
+                <View style={styles.memberHeader}>
+                  <Text style={styles.memberName}>{member.name}</Text>
+                  <View style={[styles.memberTypeBadge, { backgroundColor: member.type === 'internal' ? '#dbeafe' : '#fef3c7' }]}>
+                    <Text style={[styles.memberTypeText, { color: member.type === 'internal' ? '#1e3a8a' : '#92400e' }]}>
+                      {member.type}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.memberDetails}>
+                  <View style={styles.detailRow}>
+                    <Award size={12} color="#6b7280" />
+                    <Text style={styles.detailTextSmall}>{member.education}</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Briefcase size={12} color="#6b7280" />
+                    <Text style={styles.detailTextSmall}>{member.experience} - {member.specialization}</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Mail size={12} color="#6b7280" />
+                    <Text style={styles.detailTextSmall}>{member.email}</Text>
+                  </View>
+                  {member.linkedinProfile && (
+                    <View style={styles.detailRow}>
+                      <File size={12} color="#0077b5" />
+                      <Text style={[styles.detailTextSmall, { color: '#0077b5' }]}>LinkedIn Profile</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+    </>
+  );
+
+  const renderAuditors = () => (
+    <>
+      {filteredAuditors.map((auditor) => (
+        <View key={auditor.id} style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={[styles.avatar, { backgroundColor: '#d1fae5' }]}>
+              <ClipboardList size={24} color="#059669" />
+            </View>
+            <View style={styles.cardInfo}>
+              <Text style={styles.cardName}>{auditor.name}</Text>
+              <Text style={styles.cardSubtext}>{auditor.firm}</Text>
+            </View>
+            <View style={[styles.statusBadge, { backgroundColor: auditor.status === 'active' ? '#d1fae5' : '#fee2e2' }]}>
+              <View style={[styles.statusDot, { backgroundColor: auditor.status === 'active' ? '#10b981' : '#ef4444' }]} />
+              <Text style={[styles.statusText, { color: auditor.status === 'active' ? '#10b981' : '#ef4444' }]}>
+                {auditor.status}
+              </Text>
+            </View>
+          </View>
+          
+          <View style={styles.areasContainer}>
+            <Text style={styles.areasLabel}>Specialization:</Text>
+            <View style={styles.areasChips}>
+              {auditor.specialization.map((spec, idx) => (
+                <View key={idx} style={[styles.areaChip, { backgroundColor: '#d1fae5' }]}>
+                  <Text style={[styles.areaChipText, { color: '#059669' }]}>{spec}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.areasContainer}>
+            <Text style={styles.areasLabel}>Certifications:</Text>
+            <View style={styles.areasChips}>
+              {auditor.certifications.map((cert, idx) => (
+                <View key={idx} style={[styles.areaChip, { backgroundColor: '#fef3c7' }]}>
+                  <Text style={[styles.areaChipText, { color: '#92400e' }]}>{cert}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+          
+          <View style={styles.cardDetails}>
+            <View style={styles.detailRow}>
+              <Calendar size={14} color="#6b7280" />
+              <Text style={styles.detailText}>Last Audit: {auditor.lastAudit}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Mail size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{auditor.email}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Phone size={14} color="#6b7280" />
+              <Text style={styles.detailText}>{auditor.phone}</Text>
+            </View>
+          </View>
+        </View>
+      ))}
+    </>
+  );
+
+  const renderCreateModal = () => {
+    if (activeTab === 'investigators') {
+      return (
+        <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Create Investigator</Text>
+                <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                  <X size={24} color="#6b7280" />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                <TextInput style={styles.input} placeholder="Full Name" value={newInvestigator.name} onChangeText={(text) => setNewInvestigator({ ...newInvestigator, name: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Email" value={newInvestigator.email} onChangeText={(text) => setNewInvestigator({ ...newInvestigator, email: text })} keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Phone" value={newInvestigator.phone} onChangeText={(text) => setNewInvestigator({ ...newInvestigator, phone: text })} keyboardType="phone-pad" placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Experience (e.g., 8 years)" value={newInvestigator.experience} onChangeText={(text) => setNewInvestigator({ ...newInvestigator, experience: text })} placeholderTextColor="#9ca3af" />
+                
+                <Text style={styles.sectionLabel}>Mapped Areas (select one or more):</Text>
+                <View style={styles.checkboxContainer}>
+                  {areaOptions.map((area) => (
+                    <TouchableOpacity
+                      key={area}
+                      style={[styles.checkbox, selectedAreas.includes(area) && styles.checkboxSelected]}
+                      onPress={() => toggleSelection(area, selectedAreas, setSelectedAreas)}
+                    >
+                      <Text style={[styles.checkboxText, selectedAreas.includes(area) && styles.checkboxTextSelected]}>
+                        {area}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
+
+              <View style={styles.modalButtons}>
+                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.submitButton} onPress={handleCreateInvestigator}>
+                  <Text style={styles.submitButtonText}>Create</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      );
+    }
+
+    if (activeTab === 'committees') {
+      return (
+        <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Create Committee</Text>
+                <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                  <X size={24} color="#6b7280" />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                <TextInput style={styles.input} placeholder="Committee Name" value={newCommittee.name} onChangeText={(text) => setNewCommittee({ ...newCommittee, name: text })} placeholderTextColor="#9ca3af" />
+                
+                <Text style={styles.sectionLabel}>Category:</Text>
+                <View style={styles.checkboxContainer}>
+                  {(['POSH', 'Financial Fraud', 'Whistleblower', 'Ethics'] as const).map((category) => (
+                    <TouchableOpacity
+                      key={category}
+                      style={[styles.checkbox, newCommittee.category === category && styles.checkboxSelected]}
+                      onPress={() => setNewCommittee({ ...newCommittee, category })}
+                    >
+                      <Text style={[styles.checkboxText, newCommittee.category === category && styles.checkboxTextSelected]}>
+                        {category}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <TextInput style={styles.input} placeholder="Chairperson Name" value={newCommittee.chairperson} onChangeText={(text) => setNewCommittee({ ...newCommittee, chairperson: text })} placeholderTextColor="#9ca3af" />
+                <Text style={styles.helperText}>Note: You can add members to this committee after creation</Text>
+              </ScrollView>
+
+              <View style={styles.modalButtons}>
+                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.submitButton} onPress={handleCreateCommittee}>
+                  <Text style={styles.submitButtonText}>Create</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      );
+    }
+
+    if (activeTab === 'auditors') {
+      return (
+        <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Create Auditor</Text>
+                <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                  <X size={24} color="#6b7280" />
+                </TouchableOpacity>
+              </View>
+              
+              <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                <TextInput style={styles.input} placeholder="Auditor/Firm Name" value={newAuditor.name} onChangeText={(text) => setNewAuditor({ ...newAuditor, name: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Firm Name (if individual auditor)" value={newAuditor.firm} onChangeText={(text) => setNewAuditor({ ...newAuditor, firm: text })} placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Email" value={newAuditor.email} onChangeText={(text) => setNewAuditor({ ...newAuditor, email: text })} keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#9ca3af" />
+                <TextInput style={styles.input} placeholder="Phone" value={newAuditor.phone} onChangeText={(text) => setNewAuditor({ ...newAuditor, phone: text })} keyboardType="phone-pad" placeholderTextColor="#9ca3af" />
+                
+                <Text style={styles.sectionLabel}>Specialization (select one or more):</Text>
+                <View style={styles.checkboxContainer}>
+                  {specializationOptions.map((spec) => (
+                    <TouchableOpacity
+                      key={spec}
+                      style={[styles.checkbox, selectedSpecializations.includes(spec) && styles.checkboxSelected]}
+                      onPress={() => toggleSelection(spec, selectedSpecializations, setSelectedSpecializations)}
+                    >
+                      <Text style={[styles.checkboxText, selectedSpecializations.includes(spec) && styles.checkboxTextSelected]}>
+                        {spec}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.sectionLabel}>Certifications (optional):</Text>
+                <View style={styles.checkboxContainer}>
+                  {certificationOptions.map((cert) => (
+                    <TouchableOpacity
+                      key={cert}
+                      style={[styles.checkbox, selectedCertifications.includes(cert) && styles.checkboxSelected]}
+                      onPress={() => toggleSelection(cert, selectedCertifications, setSelectedCertifications)}
+                    >
+                      <Text style={[styles.checkboxText, selectedCertifications.includes(cert) && styles.checkboxTextSelected]}>
+                        {cert}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
+
+              <View style={styles.modalButtons}>
+                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.submitButton} onPress={handleCreateAuditor}>
+                  <Text style={styles.submitButtonText}>Create</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -128,7 +685,7 @@ export default function UserManagement() {
           style={styles.createButton}
           onPress={() => {
             if (activeTab === 'employees') {
-              Alert.alert('Bulk Upload', 'This would open bulk upload interface');
+              handleBulkUpload();
             } else {
               setShowCreateModal(true);
             }
@@ -142,163 +699,14 @@ export default function UserManagement() {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.filterContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScroll}>
-          <TouchableOpacity
-            style={[styles.filterChip, !filterRole && styles.filterChipActive]}
-            onPress={() => setFilterRole(undefined)}
-          >
-            <Text style={[styles.filterChipText, !filterRole && styles.filterChipTextActive]}>All</Text>
-          </TouchableOpacity>
-          {Object.keys(roleLabels).map((role) => (
-            <TouchableOpacity
-              key={role}
-              style={[styles.filterChip, filterRole === role && styles.filterChipActive]}
-              onPress={() => setFilterRole(role)}
-            >
-              <Text style={[styles.filterChipText, filterRole === role && styles.filterChipTextActive]}>
-                {roleLabels[role]}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        {usersQuery.isLoading && (
-          <Text style={styles.loadingText}>Loading users...</Text>
-        )}
-
-        {usersQuery.data?.users.map((user) => (
-          <View key={user.id} style={styles.userCard}>
-            <View style={styles.userHeader}>
-              <View style={styles.userAvatar}>
-                <Users size={24} color="#1e3a8a" />
-              </View>
-              <View style={styles.userInfo}>
-                <Text style={styles.userName}>{user.name}</Text>
-                <View style={styles.userMeta}>
-                  <Mail size={12} color="#6b7280" />
-                  <Text style={styles.userEmail}>{user.email}</Text>
-                </View>
-                {user.phone && (
-                  <View style={styles.userMeta}>
-                    <Phone size={12} color="#6b7280" />
-                    <Text style={styles.userPhone}>{user.phone}</Text>
-                  </View>
-                )}
-              </View>
-              <TouchableOpacity style={styles.menuButton}>
-                <MoreVertical size={20} color="#6b7280" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.userDetails}>
-              <View style={[styles.roleBadge, { backgroundColor: `${roleColors[user.role]}15` }]}>
-                <Shield size={14} color={roleColors[user.role]} />
-                <Text style={[styles.roleText, { color: roleColors[user.role] }]}>
-                  {roleLabels[user.role]}
-                </Text>
-              </View>
-
-              {user.department && (
-                <Text style={styles.departmentText}>{user.department}</Text>
-              )}
-
-              <View style={styles.statusContainer}>
-                <View style={[styles.statusDot, { backgroundColor: user.status === 'active' ? '#10b981' : '#ef4444' }]} />
-                <Text style={styles.statusText}>{user.status}</Text>
-              </View>
-
-              {user.mfaEnabled && (
-                <View style={styles.mfaBadge}>
-                  <Shield size={12} color="#10b981" />
-                  <Text style={styles.mfaText}>MFA</Text>
-                </View>
-              )}
-            </View>
-
-            {user.lastLogin && (
-              <Text style={styles.lastLoginText}>
-                Last login: {new Date(user.lastLogin).toLocaleDateString()}
-              </Text>
-            )}
-          </View>
-        ))}
-
-        {usersQuery.data && usersQuery.data.users.length === 0 && (
-          <View style={styles.emptyState}>
-            <Users size={48} color="#d1d5db" />
-            <Text style={styles.emptyStateText}>No users found</Text>
-          </View>
-        )}
+        {activeTab === 'employees' && renderEmployees()}
+        {activeTab === 'investigators' && renderInvestigators()}
+        {activeTab === 'committees' && renderCommittees()}
+        {activeTab === 'auditors' && renderAuditors()}
       </ScrollView>
 
-      <Modal
-        visible={showCreateModal}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setShowCreateModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Create New User</Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Full Name"
-              value={newUser.name}
-              onChangeText={(text) => setNewUser({ ...newUser, name: text })}
-              placeholderTextColor="#9ca3af"
-            />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Email"
-              value={newUser.email}
-              onChangeText={(text) => setNewUser({ ...newUser, email: text })}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Department (optional)"
-              value={newUser.department}
-              onChangeText={(text) => setNewUser({ ...newUser, department: text })}
-              placeholderTextColor="#9ca3af"
-            />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Phone (optional)"
-              value={newUser.phone}
-              onChangeText={(text) => setNewUser({ ...newUser, phone: text })}
-              keyboardType="phone-pad"
-              placeholderTextColor="#9ca3af"
-            />
-
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => setShowCreateModal(false)}
-              >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.submitButton}
-                onPress={handleCreateUser}
-                disabled={createUserMutation.isPending || !newUser.name || !newUser.email}
-              >
-                <Text style={styles.submitButtonText}>
-                  {createUserMutation.isPending ? 'Creating...' : 'Create User'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      {renderCreateModal()}
     </SafeAreaView>
   );
 }
@@ -394,41 +802,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600' as any,
   },
-  filterContainer: {
-    backgroundColor: '#ffffff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-  },
-  filterScroll: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  filterChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#f3f4f6',
-    marginRight: 8,
-  },
-  filterChipActive: {
-    backgroundColor: '#1e3a8a',
-  },
-  filterChipText: {
-    fontSize: 14,
-    fontWeight: '500' as any,
-    color: '#6b7280',
-  },
-  filterChipTextActive: {
-    color: '#ffffff',
-  },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     padding: 16,
   },
-  userCard: {
+  card: {
     backgroundColor: '#ffffff',
     borderRadius: 12,
     padding: 16,
@@ -439,11 +819,12 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 2,
   },
-  userHeader: {
+  cardHeader: {
     flexDirection: 'row',
     marginBottom: 12,
+    alignItems: 'center',
   },
-  userAvatar: {
+  avatar: {
     width: 48,
     height: 48,
     borderRadius: 24,
@@ -452,110 +833,169 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 12,
   },
-  userInfo: {
+  cardInfo: {
     flex: 1,
   },
-  userName: {
+  cardName: {
     fontSize: 16,
     fontWeight: '600' as any,
     color: '#1e3a8a',
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  userMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
-  },
-  userEmail: {
-    fontSize: 13,
-    color: '#6b7280',
-  },
-  userPhone: {
+  cardSubtext: {
     fontSize: 13,
     color: '#6b7280',
   },
   menuButton: {
     padding: 4,
   },
-  userDetails: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
-  },
-  roleBadge: {
+  statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 6,
-    gap: 4,
-  },
-  roleText: {
-    fontSize: 12,
-    fontWeight: '600' as any,
-  },
-  departmentText: {
-    fontSize: 12,
-    color: '#6b7280',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: '#f3f4f6',
-    borderRadius: 6,
-  },
-  statusContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderRadius: 12,
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: '#f3f4f6',
-    borderRadius: 6,
   },
   statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   statusText: {
     fontSize: 12,
-    color: '#6b7280',
+    fontWeight: '600' as any,
     textTransform: 'capitalize',
   },
-  mfaBadge: {
+  cardDetails: {
+    gap: 8,
+  },
+  detailRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: '#d1fae5',
-    borderRadius: 6,
-    gap: 4,
+    gap: 8,
   },
-  mfaText: {
+  detailText: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  detailTextSmall: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  areasContainer: {
+    marginBottom: 12,
+  },
+  areasLabel: {
+    fontSize: 13,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+    marginBottom: 8,
+  },
+  areasChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  areaChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: '#dbeafe',
+  },
+  areaChipText: {
     fontSize: 12,
     fontWeight: '600' as any,
-    color: '#10b981',
+    color: '#1e3a8a',
   },
-  lastLoginText: {
-    fontSize: 12,
-    color: '#9ca3af',
+  statsContainer: {
+    flexDirection: 'row',
+    marginBottom: 12,
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 12,
   },
-  loadingText: {
-    textAlign: 'center',
-    color: '#6b7280',
-    fontSize: 15,
-    marginTop: 32,
-  },
-  emptyState: {
+  statItem: {
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 64,
   },
-  emptyStateText: {
-    fontSize: 16,
-    color: '#9ca3af',
-    marginTop: 12,
+  statValue: {
+    fontSize: 24,
+    fontWeight: '700' as any,
+    color: '#1e3a8a',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+    textAlign: 'center',
+  },
+  statDivider: {
+    width: 1,
+    backgroundColor: '#e5e7eb',
+    marginHorizontal: 12,
+  },
+  categoryBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: '#f3e8ff',
+  },
+  categoryBadgeText: {
+    fontSize: 12,
+    fontWeight: '600' as any,
+    color: '#7c3aed',
+  },
+  committeeInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  committeeLabel: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  membersContainer: {
+    marginTop: 8,
+  },
+  membersTitle: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+    marginBottom: 8,
+  },
+  memberCard: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 8,
+  },
+  memberHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  memberName: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+  },
+  memberTypeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  memberTypeText: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+    textTransform: 'uppercase',
+  },
+  memberDetails: {
+    gap: 6,
   },
   modalOverlay: {
     flex: 1,
@@ -567,11 +1007,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 24,
+    maxHeight: '85%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: '700' as any,
     color: '#1e3a8a',
+  },
+  modalScroll: {
     marginBottom: 20,
   },
   input: {
@@ -584,10 +1033,48 @@ const styles = StyleSheet.create({
     color: '#1f2937',
     marginBottom: 12,
   },
+  sectionLabel: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  checkboxContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 16,
+  },
+  checkbox: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#f9fafb',
+  },
+  checkboxSelected: {
+    backgroundColor: '#1e3a8a',
+    borderColor: '#1e3a8a',
+  },
+  checkboxText: {
+    fontSize: 14,
+    color: '#6b7280',
+    fontWeight: '500' as any,
+  },
+  checkboxTextSelected: {
+    color: '#ffffff',
+  },
+  helperText: {
+    fontSize: 13,
+    color: '#6b7280',
+    fontStyle: 'italic',
+    marginTop: 8,
+  },
   modalButtons: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 8,
   },
   cancelButton: {
     flex: 1,
