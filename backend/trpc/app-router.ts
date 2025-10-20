@@ -30,6 +30,13 @@ import {
   getLearningSettingsProcedure,
   updateLearningSettingsProcedure,
 } from "./routes/learning/admin/settings/route";
+import { createUserProcedure } from "./routes/admin/users/create/route";
+import { listUsersProcedure } from "./routes/admin/users/list/route";
+import { updateUserProcedure } from "./routes/admin/users/update/route";
+import { logAuditEventProcedure, getAuditLogsProcedure } from "./routes/admin/audit/log/route";
+import { listCasesProcedure } from "./routes/admin/cases/list/route";
+import { assignCaseProcedure } from "./routes/admin/cases/assign/route";
+import { updateCaseStatusProcedure } from "./routes/admin/cases/update-status/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -69,6 +76,22 @@ export const appRouter = createTRPCRouter({
       getQuestionBank: getQuestionBankProcedure,
       getSettings: getLearningSettingsProcedure,
       updateSettings: updateLearningSettingsProcedure,
+    }),
+  }),
+  admin: createTRPCRouter({
+    users: createTRPCRouter({
+      create: createUserProcedure,
+      list: listUsersProcedure,
+      update: updateUserProcedure,
+    }),
+    audit: createTRPCRouter({
+      logEvent: logAuditEventProcedure,
+      getLogs: getAuditLogsProcedure,
+    }),
+    cases: createTRPCRouter({
+      list: listCasesProcedure,
+      assign: assignCaseProcedure,
+      updateStatus: updateCaseStatusProcedure,
     }),
   }),
 });

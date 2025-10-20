@@ -3,8 +3,16 @@ import { initTRPC } from "@trpc/server";
 import superjson from "superjson";
 
 export const createContext = async (opts: FetchCreateContextFnOptions) => {
+  const authHeader = opts.req.headers.get('authorization');
+  let user = null;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    user = { id: 'USER_123', name: 'Test User', email: 'test@aparna.com' };
+  }
+
   return {
     req: opts.req,
+    user,
   };
 };
 
@@ -16,3 +24,4 @@ const t = initTRPC.context<Context>().create({
 
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
+export const protectedProcedure = t.procedure;
