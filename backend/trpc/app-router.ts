@@ -8,6 +8,7 @@ import { forgotPasswordProcedure } from "./routes/auth/forgot-password/route";
 import { createComplaintProcedure } from "./routes/complaints/create/route";
 import { listComplaintsProcedure } from "./routes/complaints/list/route";
 import { getComplaintProcedure } from "./routes/complaints/get/route";
+import { uploadFileProcedure } from "./routes/files/upload/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -24,6 +25,9 @@ export const appRouter = createTRPCRouter({
     create: createComplaintProcedure,
     list: listComplaintsProcedure,
     get: getComplaintProcedure,
+  }),
+  files: createTRPCRouter({
+    upload: uploadFileProcedure,
   }),
 });
 
