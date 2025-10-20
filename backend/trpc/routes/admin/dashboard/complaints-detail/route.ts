@@ -152,6 +152,8 @@ export const complaintsDetailProcedure = protectedProcedure
     ];
 
     const filteredCases = mockCases.filter(c => {
+      if (category && c.category !== category) return false;
+      if (location && c.location !== location) return false;
       if (filter === 'active') return c.daysOpen > 0;
       if (filter === 'resolved') return c.status === 'Closed';
       if (filter === 'overdue') return c.priority === 'High' && c.daysOpen > 30;

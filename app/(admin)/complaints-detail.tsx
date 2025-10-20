@@ -13,13 +13,16 @@ export default function ComplaintsDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const filterParam = (params.filter as FilterType) || 'all';
+  const viewParam = (params.view as ViewMode) || 'category';
+  const categoryParam = params.category as string | undefined;
   
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
-  const [viewMode, setViewMode] = useState<ViewMode>('category');
+  const [viewMode, setViewMode] = useState<ViewMode>(viewParam);
 
   const { data, isLoading } = trpc.admin.dashboard.complaintsDetail.useQuery({
     filter: filterParam,
     timeFilter,
+    category: categoryParam,
   });
 
   const getTitle = () => {

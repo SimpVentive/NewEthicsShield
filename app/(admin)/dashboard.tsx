@@ -73,11 +73,11 @@ export default function AdminDashboard() {
   ];
 
   const handleDrillDown = (filter: 'all' | 'active' | 'resolved' | 'overdue') => {
-    router.push(`/(admin)/complaints-detail?filter=${filter}` as any);
+    router.push(`/(admin)/complaints-detail?filter=${filter}&view=cases` as any);
   };
 
   const handleCategoryDrillDown = (category: string) => {
-    router.push(`/(admin)/complaints-detail?filter=all&category=${category}` as any);
+    router.push(`/(admin)/complaints-detail?filter=all&category=${category}&view=cases` as any);
   };
 
   return (
