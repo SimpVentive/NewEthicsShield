@@ -1,0 +1,800 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { 
+  ArrowLeft, 
+  Clock, 
+  MapPin, 
+  Building2, 
+  AlertCircle, 
+  User, 
+  Users, 
+  FileText, 
+  Mail, 
+  CheckCircle,
+  Shield,
+  Calendar,
+  Phone,
+  Briefcase,
+  ExternalLink
+} from 'lucide-react-native';
+import { trpc } from '@/lib/trpc';
+
+type TabType = 'overview' | 'timeline' | 'committee' | 'documents' | 'findings';
+
+export default function CaseDetailScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams();
+  const caseId = params.caseId as string;
+  
+  const [activeTab, setActiveTab] = useState<TabType>('overview');
+
+  const { data, isLoading } = trpc.admin.dashboard.caseDetail.useQuery({
+    caseId,
+  });
+
+  const tabs: { label: string; value: TabType }[] = [
+    { label: 'Overview', value: 'overview' },
+    { label: 'Timeline', value: 'timeline' },
+    { label: 'Committee', value: 'committee' },
+    { label: 'Documents', value: 'documents' },
+    { label: 'Findings', value: 'findings' },
+  ];
+
+  const renderOverview = () => (
+    <View style={styles.content}>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Case Information</Text>
+        <View style={styles.infoGrid}>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Case ID</Text>
+            <Text style={styles.infoValue}>{data?.caseId}</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Category</Text>
+            <Text style={styles.infoValue}>{data?.category}</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Priority</Text>
+            <View style={[styles.priorityBadge, getPriorityStyle(data?.priority)]}>
+              <Text style={[styles.priorityText, getPriorityTextStyle(data?.priority)]}>
+                {data?.priority}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Status</Text>
+            <View style={[styles.statusBadge, getStatusStyle(data?.status)]}>
+              <Text style={[styles.statusText, getStatusTextStyle(data?.status)]}>
+                {data?.status}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Location</Text>
+            <Text style={styles.infoValue}>{data?.location}</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Department</Text>
+            <Text style={styles.infoValue}>{data?.department}</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Days Open</Text>
+            <Text style={styles.infoValue}>{data?.daysOpen} days</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>SLA Status</Text>
+            <Text style={[styles.infoValue, data?.slaStatus === 'Breached' && { color: '#ef4444' }]}>
+              {data?.slaStatus}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Description</Text>
+        <Text style={styles.description}>{data?.description}</Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Parties Involved</Text>
+        
+        <View style={styles.partyCard}>
+          <View style={styles.partyHeader}>
+            <View style={styles.partyIcon}>
+              <User size={20} color="#3b82f6" />
+            </View>
+            <Text style={styles.partyRole}>Complainant</Text>
+          </View>
+          <Text style={styles.partyName}>{data?.complainant.name}</Text>
+          <View style={styles.partyDetails}>
+            <View style={styles.partyDetail}>
+              <Building2 size={14} color="#6b7280" />
+              <Text style={styles.partyDetailText}>{data?.complainant.department}</Text>
+            </View>
+            <View style={styles.partyDetail}>
+              <MapPin size={14} color="#6b7280" />
+              <Text style={styles.partyDetailText}>{data?.complainant.location}</Text>
+            </View>
+            <View style={styles.partyDetail}>
+              <Briefcase size={14} color="#6b7280" />
+              <Text style={styles.partyDetailText}>{data?.complainant.designation}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.partyCard}>
+          <View style={styles.partyHeader}>
+            <View style={[styles.partyIcon, { backgroundColor: '#fee2e2' }]}>
+              <AlertCircle size={20} color="#ef4444" />
+            </View>
+            <Text style={styles.partyRole}>Respondent</Text>
+          </View>
+          <Text style={styles.partyName}>{data?.respondent.name}</Text>
+          <View style={styles.partyDetails}>
+            <View style={styles.partyDetail}>
+              <Building2 size={14} color="#6b7280" />
+              <Text style={styles.partyDetailText}>{data?.respondent.department}</Text>
+            </View>
+            <View style={styles.partyDetail}>
+              <MapPin size={14} color="#6b7280" />
+              <Text style={styles.partyDetailText}>{data?.respondent.location}</Text>
+            </View>
+            <View style={styles.partyDetail}>
+              <Briefcase size={14} color="#6b7280" />
+              <Text style={styles.partyDetailText}>{data?.respondent.designation}</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Investigator</Text>
+        <View style={styles.investigatorCard}>
+          <Text style={styles.investigatorName}>{data?.investigator.name}</Text>
+          <Text style={styles.investigatorExp}>{data?.investigator.experience}</Text>
+          <Text style={styles.investigatorAreas}>Areas: {data?.investigator.areas.join(', ')}</Text>
+          <View style={styles.investigatorContact}>
+            <View style={styles.contactItem}>
+              <Phone size={14} color="#6b7280" />
+              <Text style={styles.contactText}>{data?.investigator.phone}</Text>
+            </View>
+            <View style={styles.contactItem}>
+              <Mail size={14} color="#6b7280" />
+              <Text style={styles.contactText}>{data?.investigator.email}</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+
+  const renderTimeline = () => (
+    <View style={styles.content}>
+      <View style={styles.timelineContainer}>
+        {data?.timeline.map((event, index) => (
+          <View key={index} style={styles.timelineItem}>
+            <View style={styles.timelineDot} />
+            {index < (data?.timeline.length || 0) - 1 && <View style={styles.timelineLine} />}
+            <View style={styles.timelineContent}>
+              <Text style={styles.timelineEvent}>{event.event}</Text>
+              <Text style={styles.timelineDescription}>{event.description}</Text>
+              <View style={styles.timelineMeta}>
+                <Text style={styles.timelineActor}>{event.actor}</Text>
+                <Text style={styles.timelineDate}>
+                  {new Date(event.date).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </Text>
+              </View>
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+
+  const renderCommittee = () => (
+    <View style={styles.content}>
+      {data?.committee.map((member, index) => (
+        <View key={index} style={styles.committeeCard}>
+          <View style={styles.committeeHeader}>
+            <View style={styles.committeeIcon}>
+              <User size={24} color="#3b82f6" />
+            </View>
+            <View style={styles.committeeHeaderText}>
+              <Text style={styles.committeeName}>{member.name}</Text>
+              <View style={styles.roleTag}>
+                <Text style={styles.roleText}>{member.role}</Text>
+              </View>
+            </View>
+          </View>
+          
+          <View style={styles.committeeBody}>
+            <Text style={styles.qualification}>{member.qualification}</Text>
+            
+            {member.organization && (
+              <View style={styles.organizationRow}>
+                <Shield size={14} color="#6b7280" />
+                <Text style={styles.organizationText}>{member.organization}</Text>
+              </View>
+            )}
+            
+            <View style={styles.contactDetails}>
+              <View style={styles.contactRow}>
+                <Phone size={14} color="#6b7280" />
+                <Text style={styles.contactDetailText}>{member.phone}</Text>
+              </View>
+              <View style={styles.contactRow}>
+                <Mail size={14} color="#6b7280" />
+                <Text style={styles.contactDetailText}>{member.email}</Text>
+              </View>
+              {member.linkedin && (
+                <TouchableOpacity style={styles.contactRow} activeOpacity={0.7}>
+                  <ExternalLink size={14} color="#3b82f6" />
+                  <Text style={[styles.contactDetailText, { color: '#3b82f6' }]}>LinkedIn Profile</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+
+  const renderDocuments = () => (
+    <View style={styles.content}>
+      {data?.documents.map((doc) => (
+        <TouchableOpacity key={doc.id} style={styles.documentCard} activeOpacity={0.7}>
+          <View style={styles.documentIcon}>
+            <FileText size={24} color="#3b82f6" />
+          </View>
+          <View style={styles.documentInfo}>
+            <Text style={styles.documentName}>{doc.name}</Text>
+            <Text style={styles.documentMeta}>
+              Uploaded by {doc.uploadedBy} on {new Date(doc.uploadedAt).toLocaleDateString()}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  const renderFindings = () => (
+    <View style={styles.content}>
+      <View style={styles.findingsCard}>
+        <View style={styles.findingsHeader}>
+          <Text style={styles.findingsStatus}>Status: {data?.findings.status}</Text>
+        </View>
+        
+        <View style={styles.findingsSection}>
+          <Text style={styles.findingsSectionTitle}>Summary</Text>
+          <Text style={styles.findingsText}>{data?.findings.summary}</Text>
+        </View>
+        
+        <View style={styles.findingsSection}>
+          <Text style={styles.findingsSectionTitle}>Evidence</Text>
+          {data?.findings.evidence.map((item, index) => (
+            <View key={index} style={styles.evidenceItem}>
+              <View style={styles.evidenceDot} />
+              <Text style={styles.evidenceText}>{item}</Text>
+            </View>
+          ))}
+        </View>
+        
+        <View style={styles.findingsSection}>
+          <Text style={styles.findingsSectionTitle}>Recommendation</Text>
+          <Text style={[styles.findingsText, { color: '#059669', fontWeight: '600' as any }]}>
+            {data?.findings.recommendation}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+
+  const getPriorityStyle = (priority?: string) => {
+    switch (priority) {
+      case 'High': return { backgroundColor: '#fee2e2' };
+      case 'Medium': return { backgroundColor: '#fef3c7' };
+      default: return { backgroundColor: '#e0e7ff' };
+    }
+  };
+
+  const getPriorityTextStyle = (priority?: string) => {
+    switch (priority) {
+      case 'High': return { color: '#ef4444' };
+      case 'Medium': return { color: '#f59e0b' };
+      default: return { color: '#6366f1' };
+    }
+  };
+
+  const getStatusStyle = (status?: string) => {
+    if (status === 'Closed') return { backgroundColor: '#d1fae5' };
+    if (status?.includes('Overdue') || status?.includes('Breach')) return { backgroundColor: '#fee2e2' };
+    return { backgroundColor: '#dbeafe' };
+  };
+
+  const getStatusTextStyle = (status?: string) => {
+    if (status === 'Closed') return { color: '#059669' };
+    if (status?.includes('Overdue') || status?.includes('Breach')) return { color: '#dc2626' };
+    return { color: '#2563eb' };
+  };
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <Stack.Screen
+        options={{
+          title: 'Case Details',
+          headerShown: true,
+          headerStyle: { backgroundColor: '#1e3a8a' },
+          headerTintColor: '#ffffff',
+          headerLeft: () => (
+            <TouchableOpacity onPress={() => router.back()} style={{ marginRight: 16 }}>
+              <ArrowLeft size={24} color="#ffffff" />
+            </TouchableOpacity>
+          ),
+        }}
+      />
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#1e3a8a" />
+        </View>
+      ) : (
+        <>
+          <View style={styles.tabsContainer}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+              {tabs.map((tab) => (
+                <TouchableOpacity
+                  key={tab.value}
+                  style={[
+                    styles.tab,
+                    activeTab === tab.value && styles.tabActive,
+                  ]}
+                  onPress={() => setActiveTab(tab.value)}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.tabText,
+                      activeTab === tab.value && styles.tabTextActive,
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+          <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+            {activeTab === 'overview' && renderOverview()}
+            {activeTab === 'timeline' && renderTimeline()}
+            {activeTab === 'committee' && renderCommittee()}
+            {activeTab === 'documents' && renderDocuments()}
+            {activeTab === 'findings' && renderFindings()}
+          </ScrollView>
+        </>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f3f4f6',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabsContainer: {
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  tabs: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  tab: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  tabActive: {
+    borderBottomColor: '#1e3a8a',
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  tabTextActive: {
+    color: '#1e3a8a',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: 16,
+  },
+  content: {
+    gap: 16,
+  },
+  section: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 12,
+  },
+  infoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+  },
+  infoItem: {
+    width: '47%',
+  },
+  infoLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+    marginBottom: 4,
+  },
+  infoValue: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#111827',
+  },
+  priorityBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+  },
+  priorityText: {
+    fontSize: 12,
+    fontWeight: '700' as any,
+  },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600' as any,
+  },
+  description: {
+    fontSize: 14,
+    color: '#374151',
+    lineHeight: 20,
+  },
+  partyCard: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
+  },
+  partyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  partyIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#dbeafe',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  partyRole: {
+    fontSize: 11,
+    fontWeight: '700' as any,
+    color: '#6b7280',
+    textTransform: 'uppercase' as any,
+  },
+  partyName: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 8,
+  },
+  partyDetails: {
+    gap: 6,
+  },
+  partyDetail: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  partyDetailText: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  investigatorCard: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 12,
+  },
+  investigatorName: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  investigatorExp: {
+    fontSize: 13,
+    color: '#6b7280',
+    marginBottom: 4,
+  },
+  investigatorAreas: {
+    fontSize: 12,
+    color: '#3b82f6',
+    marginBottom: 8,
+  },
+  investigatorContact: {
+    gap: 6,
+  },
+  contactItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  contactText: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  timelineContainer: {
+    paddingLeft: 8,
+  },
+  timelineItem: {
+    flexDirection: 'row',
+    marginBottom: 24,
+  },
+  timelineDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#3b82f6',
+    marginTop: 4,
+    marginRight: 12,
+    zIndex: 1,
+  },
+  timelineLine: {
+    position: 'absolute',
+    left: 5,
+    top: 16,
+    bottom: -24,
+    width: 2,
+    backgroundColor: '#e5e7eb',
+  },
+  timelineContent: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    padding: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  timelineEvent: {
+    fontSize: 14,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  timelineDescription: {
+    fontSize: 13,
+    color: '#6b7280',
+    lineHeight: 18,
+    marginBottom: 8,
+  },
+  timelineMeta: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  timelineActor: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+    color: '#3b82f6',
+  },
+  timelineDate: {
+    fontSize: 11,
+    color: '#9ca3af',
+  },
+  committeeCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  committeeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  committeeIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#dbeafe',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  committeeHeaderText: {
+    flex: 1,
+  },
+  committeeName: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  roleTag: {
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+  },
+  roleText: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  committeeBody: {
+    gap: 8,
+  },
+  qualification: {
+    fontSize: 13,
+    color: '#374151',
+    lineHeight: 18,
+  },
+  organizationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  organizationText: {
+    fontSize: 13,
+    color: '#6b7280',
+    fontWeight: '500' as any,
+  },
+  contactDetails: {
+    marginTop: 8,
+    gap: 6,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  contactDetailText: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  documentCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  documentIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#dbeafe',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  documentInfo: {
+    flex: 1,
+  },
+  documentName: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  documentMeta: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  findingsCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  findingsHeader: {
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  findingsStatus: {
+    fontSize: 14,
+    fontWeight: '700' as any,
+    color: '#1e3a8a',
+  },
+  findingsSection: {
+    marginBottom: 16,
+  },
+  findingsSectionTitle: {
+    fontSize: 14,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 8,
+  },
+  findingsText: {
+    fontSize: 13,
+    color: '#374151',
+    lineHeight: 20,
+  },
+  evidenceItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginBottom: 8,
+  },
+  evidenceDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#3b82f6',
+    marginTop: 6,
+  },
+  evidenceText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#374151',
+    lineHeight: 20,
+  },
+});

@@ -71,9 +71,12 @@ export default function AdminDashboard() {
     { icon: Shield, label: 'Audit Trail', description: 'View system audit logs', route: '/(admin)/audit', color: '#ef4444' },
   ];
 
-  const handleDrillDown = (category: string) => {
-    console.log('Drilling down into:', category);
-    router.push(`/(admin)/cases?category=${category}` as any);
+  const handleDrillDown = (filter: 'all' | 'active' | 'resolved' | 'overdue') => {
+    router.push(`/(admin)/complaints-detail?filter=${filter}` as any);
+  };
+
+  const handleCategoryDrillDown = (category: string) => {
+    router.push(`/(admin)/complaints-detail?filter=all&category=${category}` as any);
   };
 
   return (
@@ -236,7 +239,7 @@ export default function AdminDashboard() {
             <TouchableOpacity
               key={index}
               style={[styles.categoryCard, { borderLeftColor: category.color, borderLeftWidth: 4 }]}
-              onPress={() => handleDrillDown(category.name)}
+              onPress={() => handleCategoryDrillDown(category.name)}
               activeOpacity={0.7}
             >
               <View style={styles.categoryHeader}>

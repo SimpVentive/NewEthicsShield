@@ -50,6 +50,8 @@ import { generateInvestigationReportProcedure } from "./routes/posh/generate-inv
 import { ceoDashboardProcedure } from "./routes/admin/dashboard/ceo/route";
 import { chroDashboardProcedure } from "./routes/admin/dashboard/chro/route";
 import { legalDashboardProcedure } from "./routes/admin/dashboard/legal/route";
+import { complaintsDetailProcedure } from "./routes/admin/dashboard/complaints-detail/route";
+import { caseDetailProcedure } from "./routes/admin/dashboard/case-detail/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -122,6 +124,8 @@ export const appRouter = createTRPCRouter({
       ceo: ceoDashboardProcedure,
       chro: chroDashboardProcedure,
       legal: legalDashboardProcedure,
+      complaintsDetail: complaintsDetailProcedure,
+      caseDetail: caseDetailProcedure,
     }),
   }),
 });
