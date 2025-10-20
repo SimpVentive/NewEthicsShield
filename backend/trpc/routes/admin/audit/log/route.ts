@@ -7,7 +7,7 @@ export const logAuditEventProcedure = protectedProcedure
       action: z.string(),
       resource: z.string(),
       resourceId: z.string().optional(),
-      details: z.record(z.any()).optional(),
+      details: z.record(z.string(), z.any()).optional(),
       ipAddress: z.string().optional(),
       userAgent: z.string().optional(),
     })

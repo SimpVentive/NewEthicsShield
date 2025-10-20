@@ -86,6 +86,30 @@ export const listCasesProcedure = protectedProcedure
         lastUpdated: new Date(Date.now() - 86400000).toISOString(),
         tags: ['safety', 'factory_floor'],
       },
+      {
+        id: 'CASE_004',
+        complaintId: 'COMP_12348',
+        category: 'Data Privacy',
+        subCategory: 'Breach/Leak',
+        status: 'closed' as const,
+        priority: 'low' as const,
+        assignedTo: {
+          id: 'USER_001',
+          name: 'Ramesh Kumar',
+          role: 'investigator' as const,
+        },
+        submittedBy: {
+          id: 'USER_104',
+          name: 'Anonymous',
+          isAnonymous: true,
+        },
+        submittedAt: new Date(Date.now() - 86400000 * 30).toISOString(),
+        dueDate: new Date(Date.now() - 86400000 * 16).toISOString(),
+        slaStatus: 'within_sla' as const,
+        hoursRemaining: 0,
+        lastUpdated: new Date(Date.now() - 86400000 * 15).toISOString(),
+        tags: ['resolved', 'privacy'],
+      },
     ];
 
     let filteredCases = mockCases;
