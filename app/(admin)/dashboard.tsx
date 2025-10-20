@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { LayoutDashboard, Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Briefcase, Scale, UserCheck } from 'lucide-react-native';
+import { LayoutDashboard, Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Briefcase, Scale, UserCheck, Calendar, TrendingUp, Clock } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const windowWidth = Dimensions.get('window').width;
 const isTablet = windowWidth >= 768;
 
+type TimeFilter = '7d' | '30d' | '90d' | 'all';
+
 export default function AdminDashboard() {
   const router = useRouter();
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
   const [stats] = useState({
     totalCases: 127,
     openCases: 23,
@@ -19,6 +22,13 @@ export default function AdminDashboard() {
     documentsProcessed: 432,
     avgResolutionTime: 12.5,
   });
+
+  const timeFilters: { label: string; value: TimeFilter }[] = [
+    { label: 'Last 7 Days', value: '7d' },
+    { label: 'Last 30 Days', value: '30d' },
+    { label: 'Last 90 Days', value: '90d' },
+    { label: 'All Time', value: 'all' },
+  ];
 
   const executiveDashboards = [
     { icon: Briefcase, label: 'CEO Dashboard', description: 'Executive overview & compliance health', route: '/ceo-dashboard', color: '#1e3a8a' },
@@ -56,23 +66,78 @@ export default function AdminDashboard() {
           <Text style={styles.headerSubtitle}>Comprehensive Case Management System</Text>
         </View>
 
+        <View style={styles.timeFilterContainer}>
+          <View style={styles.timeFilterIcon}>
+            <Calendar size={16} color="#6b7280" />
+            <Text style={styles.timeFilterLabel}>Time Period:</Text>
+          </View>
+          <View style={styles.timeFilterButtons}>
+            {timeFilters.map((filter) => (
+              <TouchableOpacity
+                key={filter.value}
+                style={[
+                  styles.timeFilterButton,
+                  timeFilter === filter.value && styles.timeFilterButtonActive,
+                ]}
+                onPress={() => setTimeFilter(filter.value)}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.timeFilterButtonText,
+                    timeFilter === filter.value && styles.timeFilterButtonTextActive,
+                  ]}
+                >
+                  {filter.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
         <View style={styles.statsContainer}>
           <View style={styles.statCard}>
+            <View style={styles.statHeader}>
+              <FileText size={20} color="#3b82f6" />
+            </View>
             <Text style={styles.statValue}>{stats.totalCases}</Text>
             <Text style={styles.statLabel}>Total Cases</Text>
+            <View style={styles.statTrend}>
+              <TrendingUp size={14} color="#10b981" />
+              <Text style={[styles.statTrendText, { color: '#10b981' }]}>+12%</Text>
+            </View>
           </View>
           <View style={styles.statCard}>
+            <View style={styles.statHeader}>
+              <Clock size={20} color="#f59e0b" />
+            </View>
             <Text style={styles.statValue}>{stats.openCases}</Text>
-            <Text style={styles.statLabel}>Open</Text>
+            <Text style={styles.statLabel}>Open Cases</Text>
+            <View style={styles.statTrend}>
+              <TrendingUp size={14} color="#ef4444" />
+              <Text style={[styles.statTrendText, { color: '#ef4444' }]}>+3</Text>
+            </View>
           </View>
           <View style={styles.statCard}>
+            <View style={styles.statHeader}>
+              <BarChart3 size={20} color="#8b5cf6" />
+            </View>
             <Text style={styles.statValue}>{stats.underInvestigation}</Text>
             <Text style={styles.statLabel}>Investigating</Text>
+            <View style={styles.statTrend}>
+              <TrendingUp size={14} color="#10b981" />
+              <Text style={[styles.statTrendText, { color: '#10b981' }]}>-5%</Text>
+            </View>
           </View>
           <View style={[styles.statCard, styles.statCardAlert]}>
-            <AlertCircle size={20} color="#ef4444" style={styles.alertIcon} />
+            <View style={styles.statHeader}>
+              <AlertCircle size={20} color="#ef4444" />
+            </View>
             <Text style={[styles.statValue, styles.statValueAlert]}>{stats.overdueCases}</Text>
-            <Text style={styles.statLabel}>Overdue</Text>
+            <Text style={styles.statLabel}>Overdue Cases</Text>
+            <View style={styles.statTrend}>
+              <Text style={[styles.statTrendText, { color: '#ef4444' }]}>Action Needed</Text>
+            </View>
           </View>
         </View>
 
@@ -194,10 +259,71 @@ const styles = StyleSheet.create({
   statCardAlert: {
     backgroundColor: '#fef2f2',
   },
-  alertIcon: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
+  timeFilterContainer: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  timeFilterIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  timeFilterLabel: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+  },
+  timeFilterButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  timeFilterButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: '#f3f4f6',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  timeFilterButtonActive: {
+    backgroundColor: '#1e3a8a',
+    borderColor: '#1e3a8a',
+  },
+  timeFilterButtonText: {
+    fontSize: 13,
+    fontWeight: '500' as any,
+    color: '#6b7280',
+  },
+  timeFilterButtonTextActive: {
+    color: '#ffffff',
+  },
+  statHeader: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#f3f4f6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  statTrend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
+  statTrendText: {
+    fontSize: 12,
+    fontWeight: '600' as any,
   },
   statValue: {
     fontSize: 28,

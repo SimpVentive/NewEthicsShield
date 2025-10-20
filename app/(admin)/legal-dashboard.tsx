@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import { Stack } from 'expo-router';
 import { trpc } from '@/lib/trpc';
@@ -6,7 +6,10 @@ import { TrendingUp } from 'lucide-react-native';
 
 const { width } = Dimensions.get('window');
 
+type TimeFilter = '7d' | '30d' | '90d' | 'all';
+
 export default function LegalDashboardScreen() {
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
   const { data, isLoading } = trpc.admin.dashboard.legal.useQuery();
 
   if (isLoading) {
@@ -40,13 +43,45 @@ export default function LegalDashboardScreen() {
     'Next Month': '#10B981',
   };
 
+  const timeFilters: { label: string; value: TimeFilter }[] = [
+    { label: '7D', value: '7d' },
+    { label: '30D', value: '30d' },
+    { label: '90D', value: '90d' },
+    { label: 'All', value: 'all' },
+  ];
+
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: 'Legal & Compliance Dashboard' }} />
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Legal & Compliance Dashboard</Text>
-          <Text style={styles.headerSubtitle}>Regulatory compliance and legal risk management</Text>
+          <View style={styles.headerTop}>
+            <View>
+              <Text style={styles.headerTitle}>Legal & Compliance Dashboard</Text>
+              <Text style={styles.headerSubtitle}>Regulatory compliance and legal risk management</Text>
+            </View>
+            <View style={styles.timeFilterChips}>
+              {timeFilters.map((filter) => (
+                <TouchableOpacity
+                  key={filter.value}
+                  style={[
+                    styles.filterChip,
+                    timeFilter === filter.value && styles.filterChipActive,
+                  ]}
+                  onPress={() => setTimeFilter(filter.value)}
+                >
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      timeFilter === filter.value && styles.filterChipTextActive,
+                    ]}
+                  >
+                    {filter.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
         </View>
 
         <View style={styles.metricsGrid}>
@@ -223,6 +258,12 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 24,
   },
+  headerTop: {
+    flexDirection: width > 768 ? 'row' : 'column',
+    justifyContent: 'space-between',
+    alignItems: width > 768 ? 'center' : 'flex-start',
+    gap: 16,
+  },
   headerTitle: {
     fontSize: 28,
     fontWeight: '700' as const,
@@ -232,6 +273,30 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: 14,
     color: '#6B7280',
+  },
+  timeFilterChips: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  filterChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  filterChipActive: {
+    backgroundColor: '#059669',
+    borderColor: '#059669',
+  },
+  filterChipText: {
+    fontSize: 13,
+    fontWeight: '600' as const,
+    color: '#6B7280',
+  },
+  filterChipTextActive: {
+    color: '#FFFFFF',
   },
   metricsGrid: {
     flexDirection: 'row',
