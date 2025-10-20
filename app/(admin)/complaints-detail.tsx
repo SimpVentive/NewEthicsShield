@@ -129,7 +129,12 @@ export default function ComplaintsDetailScreen() {
     return (
       <View style={styles.breakdownContainer}>
         {dataSource?.map((item: any, index: number) => (
-          <View key={index} style={styles.breakdownCard}>
+          <TouchableOpacity 
+            key={index} 
+            style={styles.breakdownCard}
+            onPress={() => setViewMode('cases')}
+            activeOpacity={0.7}
+          >
             <View style={styles.breakdownHeader}>
               <Text style={styles.breakdownLabel}>
                 {item.category || item.ageRange || item.location || item.timeRange}
@@ -139,8 +144,11 @@ export default function ComplaintsDetailScreen() {
             <View style={styles.progressBar}>
               <View style={[styles.progressFill, { width: `${item.percentage}%` }]} />
             </View>
-            <Text style={styles.breakdownPercentage}>{item.percentage.toFixed(1)}%</Text>
-          </View>
+            <View style={styles.breakdownFooter}>
+              <Text style={styles.breakdownPercentage}>{item.percentage.toFixed(1)}%</Text>
+              <ChevronRight size={16} color="#9ca3af" />
+            </View>
+          </TouchableOpacity>
         ))}
       </View>
     );
@@ -424,7 +432,12 @@ const styles = StyleSheet.create({
   breakdownPercentage: {
     fontSize: 12,
     color: '#6b7280',
-    textAlign: 'right',
+    flex: 1,
+  },
+  breakdownFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   casesContainer: {
     gap: 12,

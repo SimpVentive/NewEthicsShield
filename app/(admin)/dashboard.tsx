@@ -40,11 +40,12 @@ export default function AdminDashboard() {
   });
 
   const [categoryData] = useState<CategoryData[]>([
-    { name: 'Harassment', count: 45, color: '#ef4444', trend: 12, icon: AlertTriangle },
-    { name: 'Discrimination', count: 32, color: '#f59e0b', trend: -5, icon: Users },
-    { name: 'Retaliation', count: 28, color: '#8b5cf6', trend: 8, icon: Shield },
-    { name: 'Misconduct', count: 23, color: '#3b82f6', trend: -3, icon: AlertCircle },
-    { name: 'Policy Violation', count: 19, color: '#10b981', trend: 15, icon: FileText },
+    { name: 'POSH', count: 45, color: '#3b82f6', trend: 12, icon: AlertTriangle },
+    { name: 'Financial Fraud', count: 38, color: '#8b5cf6', trend: -5, icon: Users },
+    { name: 'Discrimination', count: 25, color: '#f59e0b', trend: 8, icon: Shield },
+    { name: 'Harassment', count: 20, color: '#ef4444', trend: -3, icon: AlertCircle },
+    { name: 'Retaliation', count: 12, color: '#10b981', trend: 15, icon: FileText },
+    { name: 'Policy Violation', count: 7, color: '#06b6d4', trend: 5, icon: FileText },
   ]);
 
   const [trendData] = useState<TrendData[]>([
@@ -234,34 +235,40 @@ export default function AdminDashboard() {
             <Text style={styles.viewAllText}>View All</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.categoriesContainer}>
-          {categoryData.map((category, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[styles.categoryCard, { borderLeftColor: category.color, borderLeftWidth: 4 }]}
-              onPress={() => handleCategoryDrillDown(category.name)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.categoryHeader}>
-                <View style={[styles.categoryIcon, { backgroundColor: `${category.color}15` }]}>
-                  <category.icon size={20} color={category.color} />
+        <View style={styles.categoriesWrapper}>
+          {categoryData.map((category, index) => {
+            const percentage = ((category.count / stats.totalComplaints) * 100).toFixed(1);
+            return (
+              <TouchableOpacity
+                key={index}
+                style={styles.categoryRow}
+                onPress={() => handleCategoryDrillDown(category.name)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.categoryLeft}>
+                  <Text style={styles.categoryRowName}>{category.name}</Text>
+                  <View style={styles.categoryRowInfo}>
+                    <View style={styles.categoryProgressBar}>
+                      <View 
+                        style={[
+                          styles.categoryProgressFill, 
+                          { 
+                            width: `${percentage}%`,
+                            backgroundColor: category.color 
+                          }
+                        ]} 
+                      />
+                    </View>
+                    <Text style={styles.categoryPercentage}>{percentage}%</Text>
+                  </View>
                 </View>
-                <ChevronRight size={18} color="#9ca3af" />
-              </View>
-              <Text style={styles.categoryCount}>{category.count}</Text>
-              <Text style={styles.categoryName}>{category.name}</Text>
-              <View style={styles.categoryTrend}>
-                {category.trend > 0 ? (
-                  <ArrowUpRight size={12} color="#ef4444" />
-                ) : (
-                  <ArrowDownRight size={12} color="#10b981" />
-                )}
-                <Text style={[styles.categoryTrendText, { color: category.trend > 0 ? '#ef4444' : '#10b981' }]}>
-                  {Math.abs(category.trend)}% vs last period
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))}
+                <View style={styles.categoryRight}>
+                  <Text style={styles.categoryCountLarge}>{category.count}</Text>
+                  <ChevronRight size={20} color="#9ca3af" />
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         <View style={styles.sectionHeader}>
@@ -515,57 +522,68 @@ const styles = StyleSheet.create({
     fontWeight: '600' as any,
     color: '#3b82f6',
   },
-  categoriesContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 24,
-  },
-  categoryCard: {
-    flex: 1,
-    minWidth: isTablet ? '18%' : '47%',
+  categoriesWrapper: {
     backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+    gap: 16,
   },
-  categoryHeader: {
+  categoryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    paddingVertical: 8,
   },
-  categoryIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+  categoryLeft: {
+    flex: 1,
+    marginRight: 16,
   },
-  categoryCount: {
-    fontSize: 32,
-    fontWeight: '700' as any,
-    color: '#111827',
-    marginBottom: 4,
-  },
-  categoryName: {
-    fontSize: 13,
+  categoryRowName: {
+    fontSize: 15,
     fontWeight: '600' as any,
-    color: '#6b7280',
+    color: '#111827',
     marginBottom: 8,
   },
-  categoryTrend: {
+  categoryRowInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 12,
   },
-  categoryTrendText: {
-    fontSize: 11,
+  categoryProgressBar: {
+    flex: 1,
+    height: 10,
+    backgroundColor: '#e5e7eb',
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+  categoryProgressFill: {
+    height: '100%',
+    borderRadius: 5,
+  },
+  categoryPercentage: {
+    fontSize: 12,
     fontWeight: '600' as any,
+    color: '#6b7280',
+    minWidth: 45,
+    textAlign: 'right',
+  },
+  categoryRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  categoryCountLarge: {
+    fontSize: 24,
+    fontWeight: '700' as any,
+    color: '#1e3a8a',
+    minWidth: 40,
+    textAlign: 'right',
   },
   chartCard: {
     backgroundColor: '#ffffff',
