@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
@@ -15,6 +15,8 @@ type Tab = 'policy' | 'learning' | 'quiz' | 'certification';
 export default function LearningScreen() {
   const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<Tab>('policy');
+  const windowWidth = Dimensions.get('window').width;
+  const isSmallScreen = windowWidth < 375;
 
   const tabs = [
     { id: 'policy' as const, label: 'Policy', icon: FileText },
@@ -28,7 +30,11 @@ export default function LearningScreen() {
       <Stack.Screen options={{ title: 'Learning & Ethics' }} />
       
       <View style={[styles.tabBar, { borderBottomColor: theme.colors.border }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tabBarContent}
+        >
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -37,17 +43,20 @@ export default function LearningScreen() {
                 key={tab.id}
                 style={[
                   styles.tab,
+                  isSmallScreen && styles.tabSmall,
                   isActive && { borderBottomColor: theme.colors.primary, borderBottomWidth: 2 },
                 ]}
                 onPress={() => setActiveTab(tab.id)}
+                activeOpacity={0.7}
               >
                 <Icon
-                  size={20}
+                  size={isSmallScreen ? 18 : 20}
                   color={isActive ? theme.colors.primary : theme.colors.mutedForeground}
                 />
                 <Text
                   style={[
                     styles.tabText,
+                    isSmallScreen && styles.tabTextSmall,
                     {
                       color: isActive ? theme.colors.primary : theme.colors.mutedForeground,
                       fontWeight: isActive ? (fontWeight.semibold as any) : (fontWeight.normal as any),
@@ -78,6 +87,8 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     borderBottomWidth: 1,
+  },
+  tabBarContent: {
     paddingHorizontal: spacing.sm,
   },
   tab: {
@@ -87,9 +98,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     marginRight: spacing.xs,
+    minHeight: 44,
+  },
+  tabSmall: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
   tabText: {
     fontSize: fontSize.sm,
+  },
+  tabTextSmall: {
+    fontSize: fontSize.xs,
   },
   content: {
     flex: 1,

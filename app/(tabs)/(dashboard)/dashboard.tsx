@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Pressable, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -19,6 +19,9 @@ export default function DashboardScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const windowWidth = Dimensions.get('window').width;
+  const isSmallScreen = windowWidth < 375;
+  const isMediumScreen = windowWidth >= 375 && windowWidth < 768;
 
   const complaintsQuery = trpc.complaints.list.useQuery();
   const complaints = complaintsQuery.data || [];
@@ -100,26 +103,31 @@ export default function DashboardScreen() {
           </View>
         ) : (
           <View style={styles.tableContainer}>
-            <View style={[styles.tableHeader, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 50 }]}>
-                {t.dashboard.sNo}
-              </Text>
-              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, flex: 1 }]}>
-                {t.complaint.type}
-              </Text>
-              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 100 }]}>
-                {t.complaint.date}
-              </Text>
-              <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 120 }]}>
-                {t.complaint.status}
-              </Text>
-            </View>
+            {!isSmallScreen && (
+              <View style={[styles.tableHeader, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+                <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 40 }]}>
+                  {t.dashboard.sNo}
+                </Text>
+                <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, flex: 1 }]}>
+                  {t.complaint.type}
+                </Text>
+                {!isMediumScreen && (
+                  <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 100 }]}>
+                    {t.complaint.date}
+                  </Text>
+                )}
+                <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: isMediumScreen ? 100 : 120 }]}>
+                  {t.complaint.status}
+                </Text>
+              </View>
+            )}
 
             {complaints.map((complaint, index) => (
               <Pressable
                 key={complaint.id}
                 style={({ pressed }) => [
                   styles.tableRow,
+                  isSmallScreen && styles.tableRowSmall,
                   {
                     backgroundColor: pressed ? theme.colors.card : theme.colors.background,
                     borderColor: theme.colors.border,
@@ -127,38 +135,74 @@ export default function DashboardScreen() {
                 ]}
                 testID={`complaint-${complaint.id}`}
               >
-                <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 50 }]}>
-                  {index + 1}
-                </Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.tableCellText, { color: theme.colors.primary }]} numberOfLines={2}>
-                    {complaint.type}
-                  </Text>
-                  <Text style={[styles.tableCellSubText, { color: theme.colors.mutedForeground }]}>
-                    {t.dashboard.clickToView}
-                  </Text>
-                </View>
-                <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 100 }]} numberOfLines={1}>
-                  {complaint.date}
-                </Text>
-                <View style={{ width: 120, alignItems: 'center' }}>
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      { backgroundColor: getStatusColor(complaint.status) + '20' },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.statusText,
-                        { color: getStatusColor(complaint.status) },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {getStatusLabel(complaint.status)}
+                {isSmallScreen ? (
+                  <View style={styles.mobileCard}>
+                    <View style={styles.mobileCardHeader}>
+                      <Text style={[styles.tableCellText, { color: theme.colors.mutedForeground }]}>
+                        #{index + 1}
+                      </Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(complaint.status) + '20' },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.statusText,
+                            { color: getStatusColor(complaint.status) },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {getStatusLabel(complaint.status)}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text style={[styles.tableCellText, { color: theme.colors.primary, marginTop: spacing.xs }]} numberOfLines={2}>
+                      {complaint.type}
+                    </Text>
+                    <Text style={[styles.tableCellSubText, { color: theme.colors.mutedForeground, marginTop: spacing.xs }]}>
+                      {complaint.date}
                     </Text>
                   </View>
-                </View>
+                ) : (
+                  <>
+                    <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 40 }]}>
+                      {index + 1}
+                    </Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.tableCellText, { color: theme.colors.primary }]} numberOfLines={2}>
+                        {complaint.type}
+                      </Text>
+                      <Text style={[styles.tableCellSubText, { color: theme.colors.mutedForeground }]}>
+                        {t.dashboard.clickToView}
+                      </Text>
+                    </View>
+                    {!isMediumScreen && (
+                      <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 100 }]} numberOfLines={1}>
+                        {complaint.date}
+                      </Text>
+                    )}
+                    <View style={{ width: isMediumScreen ? 100 : 120, alignItems: 'center' }}>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(complaint.status) + '20' },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.statusText,
+                            { color: getStatusColor(complaint.status) },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {getStatusLabel(complaint.status)}
+                        </Text>
+                      </View>
+                    </View>
+                  </>
+                )}
               </Pressable>
             ))}
           </View>
@@ -232,6 +276,20 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     gap: spacing.sm,
     minHeight: 60,
+  },
+  tableRowSmall: {
+    flexDirection: 'column',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    minHeight: 44,
+  },
+  mobileCard: {
+    flex: 1,
+  },
+  mobileCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   tableCellText: {
     fontSize: fontSize.sm,

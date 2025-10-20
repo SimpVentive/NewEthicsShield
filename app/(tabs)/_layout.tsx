@@ -2,17 +2,22 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { LayoutDashboard, FileText, BookOpen, Award, LogOut } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Platform } from 'react-native';
+import { Platform, Dimensions } from 'react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function TabsLayout() {
   const router = useRouter();
   const { t } = useLanguage();
+  const windowWidth = Dimensions.get('window').width;
 
   const handleLogout = () => {
     console.log('User logging out');
     router.replace('/');
   };
+
+  const iconSize = windowWidth < 375 ? 18 : 20;
+  const labelFontSize = windowWidth < 375 ? 9 : 10;
+  const tabBarHeight = Platform.OS === 'ios' ? (windowWidth < 375 ? 64 : 68) : (windowWidth < 375 ? 56 : 60);
 
   return (
     <Tabs
@@ -23,13 +28,13 @@ export default function TabsLayout() {
         tabBarStyle: {
           paddingBottom: Platform.OS === 'ios' ? 4 : 4,
           paddingTop: 4,
-          height: Platform.OS === 'ios' ? 68 : 60,
+          height: tabBarHeight,
           borderTopWidth: 1,
           borderTopColor: '#e5e7eb',
           backgroundColor: '#ffffff',
         },
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: labelFontSize,
           fontWeight: '600' as any,
           marginBottom: Platform.OS === 'ios' ? 2 : 4,
         },
@@ -43,7 +48,7 @@ export default function TabsLayout() {
         options={{
           title: t.tabs.dashboard,
           tabBarIcon: ({ color }) => (
-            <LayoutDashboard size={20} color={color} />
+            <LayoutDashboard size={iconSize} color={color} />
           ),
         }}
       />
@@ -52,7 +57,7 @@ export default function TabsLayout() {
         options={{
           title: t.tabs.report,
           tabBarIcon: ({ color }) => (
-            <FileText size={20} color={color} />
+            <FileText size={iconSize} color={color} />
           ),
         }}
       />
@@ -61,7 +66,7 @@ export default function TabsLayout() {
         options={{
           title: t.tabs.learning,
           tabBarIcon: ({ color }) => (
-            <BookOpen size={20} color={color} />
+            <BookOpen size={iconSize} color={color} />
           ),
         }}
       />
@@ -70,7 +75,7 @@ export default function TabsLayout() {
         options={{
           title: t.tabs.certification,
           tabBarIcon: ({ color }) => (
-            <Award size={20} color={color} />
+            <Award size={iconSize} color={color} />
           ),
         }}
       />
@@ -79,7 +84,7 @@ export default function TabsLayout() {
         options={{
           title: t.tabs.logout,
           tabBarIcon: ({ color }) => (
-            <LogOut size={20} color={color} />
+            <LogOut size={iconSize} color={color} />
           ),
         }}
         listeners={{

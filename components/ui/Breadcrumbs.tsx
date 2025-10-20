@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { FileText, FileCheck, Users, Paperclip, CheckCircle } from 'lucide-react-native';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -17,10 +17,13 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ steps, currentStep }: BreadcrumbsProps) {
   const { theme } = useTheme();
+  const windowWidth = Dimensions.get('window').width;
+  const isSmallScreen = windowWidth < 375;
+  const isMediumScreen = windowWidth >= 375 && windowWidth < 600;
 
   const getIcon = (iconName: string, isActive: boolean, isCompleted: boolean) => {
     const color = isCompleted ? '#10b981' : isActive ? '#1e3a8a' : '#9ca3af';
-    const size = 16;
+    const size = isSmallScreen ? 14 : 16;
 
     switch (iconName) {
       case 'file':
@@ -43,13 +46,15 @@ export function Breadcrumbs({ steps, currentStep }: BreadcrumbsProps) {
       {steps.map((step, index) => {
         const isActive = index === currentStep;
         const isCompleted = index < currentStep;
+        const showLabel = !isSmallScreen || isActive;
 
         return (
           <View key={step.id} style={styles.stepContainer}>
-            <View style={styles.step}>
+            <View style={[styles.step, isMediumScreen && styles.stepCompact]}>
               <View
                 style={[
                   styles.iconContainer,
+                  isSmallScreen && styles.iconContainerSmall,
                   {
                     backgroundColor: isCompleted
                       ? '#10b981'
@@ -66,22 +71,27 @@ export function Breadcrumbs({ steps, currentStep }: BreadcrumbsProps) {
               >
                 {getIcon(step.icon, isActive, isCompleted)}
               </View>
-              <Text
-                style={[
-                  styles.label,
-                  {
-                    color: isCompleted || isActive ? theme.colors.foreground : theme.colors.mutedForeground,
-                    fontWeight: isActive ? fontWeight.semibold : fontWeight.normal,
-                  } as any,
-                ]}
-              >
-                {step.label}
-              </Text>
+              {showLabel && (
+                <Text
+                  style={[
+                    styles.label,
+                    isSmallScreen && styles.labelSmall,
+                    {
+                      color: isCompleted || isActive ? theme.colors.foreground : theme.colors.mutedForeground,
+                      fontWeight: isActive ? fontWeight.semibold : fontWeight.normal,
+                    } as any,
+                  ]}
+                  numberOfLines={isMediumScreen ? 1 : 2}
+                >
+                  {step.label}
+                </Text>
+              )}
             </View>
             {index < steps.length - 1 && (
               <View
                 style={[
                   styles.connector,
+                  isSmallScreen && styles.connectorSmall,
                   {
                     backgroundColor: isCompleted ? '#10b981' : theme.colors.border,
                   },
@@ -110,6 +120,11 @@ const styles = StyleSheet.create({
   step: {
     alignItems: 'center',
     gap: spacing.xs,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  stepCompact: {
+    gap: 4,
   },
   iconContainer: {
     width: 32,
@@ -119,13 +134,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  iconContainerSmall: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1.5,
+  },
   label: {
     fontSize: fontSize.xs,
     textAlign: 'center',
+    maxWidth: 80,
+  },
+  labelSmall: {
+    fontSize: 9,
+    maxWidth: 60,
   },
   connector: {
     flex: 1,
     height: 2,
     marginHorizontal: spacing.xs,
+  },
+  connectorSmall: {
+    marginHorizontal: 4,
   },
 });
