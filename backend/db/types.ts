@@ -206,6 +206,21 @@ export interface Conciliation {
   updated_at: Date;
 }
 
+export interface EvidenceItem {
+  type: string;
+  description: string;
+  file_id?: string;
+  collected_by: string;
+  collected_date: string;
+}
+
+export interface CommitteeMemberNote {
+  member_id: string;
+  member_name: string;
+  notes: string;
+  date: string;
+}
+
 export interface Inquiry {
   id: string;
   complaint_id: string;
@@ -224,6 +239,29 @@ export interface Inquiry {
   inquiry_report_file_id?: string;
   recommendations?: string;
   recommended_action?: string;
+  investigation_period_from?: Date;
+  investigation_period_to?: Date;
+  complaint_classification?: string;
+  complaint_summary?: string;
+  evidence_items?: EvidenceItem[];
+  key_issues_investigated?: string[];
+  factual_evidence_collected?: string;
+  witnesses_testimony?: string;
+  documents_reviewed?: string;
+  evidence_collected_by?: string;
+  evidence_uploaded_by?: string;
+  evidence_upload_date?: Date;
+  factual_findings_undisputed?: string;
+  factual_findings_disputed?: string;
+  conclusion_of_investigation?: string;
+  remedial_measures?: string;
+  future_compliance?: string;
+  monitoring_plan?: string;
+  committee_member_notes?: CommitteeMemberNote[];
+  case_closure_date?: Date;
+  date_communication_to_complainant?: Date;
+  date_communication_to_accused?: Date;
+  additional_notes?: string;
   created_at: Date;
   updated_at: Date;
 }

@@ -9,7 +9,9 @@ import type {
   AnnualReport,
   AuditLog,
   ComplaintTimeline,
-  ActiveComplaintSLA
+  ActiveComplaintSLA,
+  InterimRelief,
+  EvidenceFile
 } from './types';
 
 const MOCK_DB = {
@@ -23,6 +25,8 @@ const MOCK_DB = {
   actions_taken: new Map<string, ActionTaken[]>(),
   annual_reports: new Map<string, AnnualReport>(),
   audit_logs: [] as AuditLog[],
+  interim_relief: new Map<string, InterimRelief>(),
+  evidence_files: new Map<string, EvidenceFile[]>(),
 };
 
 const mockOrg: Organization = {
@@ -205,6 +209,10 @@ export class DatabaseClient {
     return woman;
   }
 
+  async getAggrievedWoman(id: string): Promise<AggrievedWoman | null> {
+    return MOCK_DB.aggrieved_women.get(id) || null;
+  }
+
   async getICCCommittee(organizationId: string): Promise<ICCCommittee | null> {
     for (const committee of MOCK_DB.icc_committees.values()) {
       if (committee.organization_id === organizationId && committee.status === 'active') {
@@ -235,6 +243,14 @@ export class DatabaseClient {
 
   async getActionsTaken(complaintId: string): Promise<ActionTaken[]> {
     return MOCK_DB.actions_taken.get(complaintId) || [];
+  }
+
+  async getInterimRelief(complaintId: string): Promise<InterimRelief | null> {
+    return MOCK_DB.interim_relief.get(complaintId) || null;
+  }
+
+  async getEvidenceFiles(complaintId: string): Promise<EvidenceFile[]> {
+    return MOCK_DB.evidence_files.get(complaintId) || [];
   }
 
   async getActiveSLAComplaints(organizationId: string): Promise<ActiveComplaintSLA[]> {

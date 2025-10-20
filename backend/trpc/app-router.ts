@@ -45,6 +45,8 @@ import { startInquiryProcedure } from "./routes/posh/start-inquiry/route";
 import { updateInquiryFindingsProcedure } from "./routes/posh/update-inquiry-findings/route";
 import { takeActionProcedure } from "./routes/posh/take-action/route";
 import { getSLADashboardProcedure } from "./routes/posh/get-sla-dashboard/route";
+import { updateInvestigationReportProcedure } from "./routes/posh/update-investigation-report/route";
+import { generateInvestigationReportProcedure } from "./routes/posh/generate-investigation-report/route";
 import { ceoDashboardProcedure } from "./routes/admin/dashboard/ceo/route";
 import { chroDashboardProcedure } from "./routes/admin/dashboard/chro/route";
 import { legalDashboardProcedure } from "./routes/admin/dashboard/legal/route";
@@ -98,6 +100,8 @@ export const appRouter = createTRPCRouter({
     updateInquiryFindings: updateInquiryFindingsProcedure,
     takeAction: takeActionProcedure,
     getSLADashboard: getSLADashboardProcedure,
+    updateInvestigationReport: updateInvestigationReportProcedure,
+    generateInvestigationReport: generateInvestigationReportProcedure,
   }),
   admin: createTRPCRouter({
     users: createTRPCRouter({
