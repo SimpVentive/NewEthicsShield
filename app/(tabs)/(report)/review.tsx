@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,12 +8,14 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { trpc } from '@/lib/trpc';
 
 export default function ReviewSubmitScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -23,18 +25,41 @@ export default function ReviewSubmitScreen() {
     { id: 'review', label: t.report.step5, icon: 'check' },
   ];
 
+  const createComplaintMutation = trpc.complaints.create.useMutation({
+    onSuccess: (data) => {
+      console.log('Complaint created successfully:', data);
+      setIsSubmitting(false);
+      router.push({
+        pathname: '/success',
+        params: { complaintId: data.complaintId },
+      });
+    },
+    onError: (error) => {
+      console.error('Failed to create complaint:', error);
+      setIsSubmitting(false);
+      Alert.alert('Error', 'Failed to submit complaint. Please try again.');
+    },
+  });
+
   const handleSubmit = () => {
     console.log('Submitting complaint...');
-    Alert.alert(
-      'Success',
-      'Your complaint has been submitted successfully. You will receive updates on your dashboard.',
-      [
-        {
-          text: 'OK',
-          onPress: () => router.replace('/(tabs)/(dashboard)/dashboard'),
-        },
-      ]
-    );
+    setIsSubmitting(true);
+    
+    createComplaintMutation.mutate({
+      categoryId: 'harassment',
+      subCategoryId: 'verbal',
+      title: 'Workplace harassment incident',
+      description: 'Details about the incident...',
+      location: 'Office - 3rd Floor',
+      date: '2025-10-18',
+      people: [
+        { name: 'Person 1', role: 'Perpetrator' },
+        { name: 'Person 2', role: 'Witness' },
+      ],
+      evidence: [
+        { name: 'document.pdf', size: '1.2MB', url: 'https://example.com/doc.pdf' },
+      ],
+    });
   };
 
   return (
@@ -179,6 +204,7 @@ export default function ReviewSubmitScreen() {
           size="lg"
           fullWidth
           onPress={handleSubmit}
+          disabled={isSubmitting}
           testID="submit-button"
         >
           <Text style={styles.buttonText}>{t.actions.submit}</Text>

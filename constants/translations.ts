@@ -64,6 +64,45 @@ export interface Translations {
     hindi: string;
     telugu: string;
   };
+  success: {
+    title: string;
+    subtitle: string;
+    referenceLabel: string;
+    nextSteps: {
+      title: string;
+      step1: string;
+      step2: string;
+      step3: string;
+      step4: string;
+    };
+    timeline: {
+      title: string;
+      acknowledgment: string;
+      investigation: string;
+      updates: string;
+    };
+    contact: {
+      title: string;
+      email: string;
+      phone: string;
+      portal: string;
+    };
+    preferences: {
+      title: string;
+      emailLabel: string;
+      smsLabel: string;
+      saved: string;
+    };
+    mailbox: {
+      title: string;
+      placeholder: string;
+      send: string;
+      noMessages: string;
+    };
+    downloadSummary: string;
+    trackStatus: string;
+    backToDashboard: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -133,6 +172,45 @@ export const translations: Record<Language, Translations> = {
       hindi: 'हिंदी',
       telugu: 'తెలుగు',
     },
+    success: {
+      title: 'Report Submitted Successfully',
+      subtitle: 'Thank you for your courage in reporting. Your complaint has been securely received.',
+      referenceLabel: 'Your Complaint Reference',
+      nextSteps: {
+        title: 'What Happens Next',
+        step1: 'Your report will be reviewed by our ethics team within 24-48 hours',
+        step2: 'An investigator will be assigned to your case',
+        step3: 'You will receive updates via your preferred communication channel',
+        step4: 'All information will be handled with strict confidentiality',
+      },
+      timeline: {
+        title: 'Expected Timeline',
+        acknowledgment: 'Acknowledgment: Within 48 hours',
+        investigation: 'Investigation: 7-14 business days',
+        updates: 'Regular updates every 3-5 business days',
+      },
+      contact: {
+        title: 'Contact Information',
+        email: 'ethics@aparna.com',
+        phone: '+91 40 1234 5678',
+        portal: 'Track your report status anytime',
+      },
+      preferences: {
+        title: 'Notification Preferences',
+        emailLabel: 'Receive email updates',
+        smsLabel: 'Receive SMS updates',
+        saved: 'Preferences saved',
+      },
+      mailbox: {
+        title: 'Secure Mailbox',
+        placeholder: 'Type your message here...',
+        send: 'Send Message',
+        noMessages: 'No messages yet. You can send a message to the investigation team here.',
+      },
+      downloadSummary: 'Download Report Summary',
+      trackStatus: 'Track Status',
+      backToDashboard: 'Back to Dashboard',
+    },
   },
   hi: {
     welcome: {
@@ -200,6 +278,45 @@ export const translations: Record<Language, Translations> = {
       hindi: 'हिंदी',
       telugu: 'తెలుగు',
     },
+    success: {
+      title: 'रिपोर्ट सफलतापूर्वक सबमिट की गई',
+      subtitle: 'रिपोर्ट करने के लिए आपके साहस के लिए धन्यवाद। आपकी शिकायत सुरक्षित रूप से प्राप्त हो गई है।',
+      referenceLabel: 'आपका शिकायत संदर्भ',
+      nextSteps: {
+        title: 'आगे क्या होगा',
+        step1: 'आपकी रिपोर्ट 24-48 घंटों के भीतर हमारी नैतिकता टीम द्वारा समीक्षा की जाएगी',
+        step2: 'आपके मामले को एक जांचकर्ता सौंपा जाएगा',
+        step3: 'आपको अपने पसंदीदा संचार चैनल के माध्यम से अपडेट प्राप्त होंगे',
+        step4: 'सभी जानकारी को सख्त गोपनीयता के साथ संभाला जाएगा',
+      },
+      timeline: {
+        title: 'अपेक्षित समयरेखा',
+        acknowledgment: 'पावती: 48 घंटों के भीतर',
+        investigation: 'जांच: 7-14 व्यावसायिक दिन',
+        updates: 'हर 3-5 व्यावसायिक दिनों में नियमित अपडेट',
+      },
+      contact: {
+        title: 'संपर्क जानकारी',
+        email: 'ethics@aparna.com',
+        phone: '+91 40 1234 5678',
+        portal: 'अपनी रिपोर्ट स्थिति को किसी भी समय ट्रैक करें',
+      },
+      preferences: {
+        title: 'अधिसूचना प्राथमिकताएं',
+        emailLabel: 'ईमेल अपडेट प्राप्त करें',
+        smsLabel: 'एसएमएस अपडेट प्राप्त करें',
+        saved: 'प्राथमिकताएं सहेजी गईं',
+      },
+      mailbox: {
+        title: 'सुरक्षित मेलबॉक्स',
+        placeholder: 'यहां अपना संदेश टाइप करें...',
+        send: 'संदेश भेजें',
+        noMessages: 'अभी तक कोई संदेश नहीं। आप यहां जांच टीम को संदेश भेज सकते हैं।',
+      },
+      downloadSummary: 'रिपोर्ट सारांश डाउनलोड करें',
+      trackStatus: 'स्थिति ट्रैक करें',
+      backToDashboard: 'डैशबोर्ड पर वापस जाएं',
+    },
   },
   te: {
     welcome: {
@@ -266,6 +383,45 @@ export const translations: Record<Language, Translations> = {
       english: 'English',
       hindi: 'हिंदी',
       telugu: 'తెలుగు',
+    },
+    success: {
+      title: 'నివేదిక విజయవంతంగా సమర్పించబడింది',
+      subtitle: 'నివేదించే సాహసం కోసం धన्यवाద. మీ ఫిర్యాదు సురక్షితంగా స్వీకరించబడింది.',
+      referenceLabel: 'మీ ఫిర్యాదు సూచన',
+      nextSteps: {
+        title: 'తరువాత ఏమి జరుగుతుంది',
+        step1: 'మీ నివేదిక 24-48 గంటల్లో మా నైతిక బృందం చేత సమీక్షించబడుతుంది',
+        step2: 'మీ కేసుకు ఒక పరిశోధకుడు కేటాయించబడతారు',
+        step3: 'మీ ఇష్టమైన కమ్యూనికేషన్ ఛానెల్ ద్వారా మీకు నవీకరణలు అందుతాయి',
+        step4: 'అన్ని సమాచారం కఠిన గోప్యతతో నిర్వహించబడుతుంది',
+      },
+      timeline: {
+        title: 'ఆశించిన కాల వ్యవధి',
+        acknowledgment: 'అంగీకారం: 48 గంటల్లో',
+        investigation: 'విచారణ: 7-14 వ్యాపార దినాలు',
+        updates: 'ప్రతి 3-5 వ్యాపార దినాల్లో క్రమం తప్పకుండా నవీకరణలు',
+      },
+      contact: {
+        title: 'సంప్రదింపు సమాచారం',
+        email: 'ethics@aparna.com',
+        phone: '+91 40 1234 5678',
+        portal: 'మీ నివేదిక స్థితిని ఎప్పుడైనా ట్రాక్ చేయండి',
+      },
+      preferences: {
+        title: 'నోటిఫికేషన్ ప్రాధాన్యతలు',
+        emailLabel: 'ఇమెయిల్ నవీకరణలను స్వీకరించండి',
+        smsLabel: 'SMS నవీకరణలను స్వీకరించండి',
+        saved: 'ప్రాధాన్యతలు సేవ్ చేయబడ్డాయి',
+      },
+      mailbox: {
+        title: 'సురక్షిత మెయిల్‌బాక్స్',
+        placeholder: 'ఇక్కడ మీ సందేశాన్ని టైప్ చేయండి...',
+        send: 'సందేశం పంపండి',
+        noMessages: 'ఇంకా సందేశాలు లేవు. మీరు ఇక్కడ విచారణ బృందానికి సందేశం పంపవచ్చు.',
+      },
+      downloadSummary: 'నివేదిక సారాంశం డౌన్‌లోడ్ చేయండి',
+      trackStatus: 'స్థితిని ట్రాక్ చేయండి',
+      backToDashboard: 'డాష్‌బోర్డ్‌కు తిరిగి వెళ్ళండి',
     },
   },
 };
