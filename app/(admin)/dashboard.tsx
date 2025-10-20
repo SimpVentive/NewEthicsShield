@@ -63,17 +63,17 @@ export default function AdminDashboard() {
   ];
 
   const menuItems = [
-    { icon: Users, label: 'User Management', description: 'Manage users, roles & permissions', route: '/users', color: '#3b82f6' },
-    { icon: FolderOpen, label: 'Case Management', description: 'View & manage all cases', route: '/cases', color: '#10b981' },
-    { icon: MessageSquare, label: 'Communications', description: 'Messages, notifications & scheduling', route: '/communications', color: '#8b5cf6' },
-    { icon: FileText, label: 'Documents', description: 'Secure document management', route: '/documents', color: '#f59e0b' },
-    { icon: BarChart3, label: 'Reports & Analytics', description: 'Generate reports & insights', route: '/reports', color: '#06b6d4' },
-    { icon: Shield, label: 'Audit Trail', description: 'View system audit logs', route: '/audit', color: '#ef4444' },
+    { icon: Users, label: 'User Management', description: 'Manage users, roles & permissions', route: '/(admin)/users', color: '#3b82f6' },
+    { icon: FolderOpen, label: 'Case Management', description: 'View & manage all cases', route: '/(admin)/cases', color: '#10b981' },
+    { icon: MessageSquare, label: 'Communications', description: 'Messages, notifications & scheduling', route: '/(admin)/communications', color: '#8b5cf6' },
+    { icon: FileText, label: 'Documents', description: 'Secure document management', route: '/(admin)/documents', color: '#f59e0b' },
+    { icon: BarChart3, label: 'Reports & Analytics', description: 'Generate reports & insights', route: '/(admin)/reports', color: '#06b6d4' },
+    { icon: Shield, label: 'Audit Trail', description: 'View system audit logs', route: '/(admin)/audit', color: '#ef4444' },
   ];
 
   const handleDrillDown = (category: string) => {
     console.log('Drilling down into:', category);
-    router.push(`/cases?category=${category}`);
+    router.push(`/(admin)/cases?category=${category}` as any);
   };
 
   return (
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Complaint Categories</Text>
-          <TouchableOpacity onPress={() => handleDrillDown('categories')}>
+          <TouchableOpacity onPress={() => router.push('/(admin)/cases' as any)}>
             <Text style={styles.viewAllText}>View All</Text>
           </TouchableOpacity>
         </View>
@@ -263,13 +263,13 @@ export default function AdminDashboard() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Case Trends</Text>
-          <TouchableOpacity onPress={() => router.push('/reports')}>
+          <TouchableOpacity onPress={() => router.push('/(admin)/reports' as any)}>
             <Text style={styles.viewAllText}>Details</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity 
           style={styles.chartCard}
-          onPress={() => router.push('/reports')}
+          onPress={() => router.push('/(admin)/reports' as any)}
           activeOpacity={0.8}
         >
           <View style={styles.chartLegend}>

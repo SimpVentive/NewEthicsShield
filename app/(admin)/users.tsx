@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal } from 'react-native';
-import { Stack } from 'expo-router';
-import { Users, Plus, Search, MoreVertical, Shield, Mail, Phone } from 'lucide-react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal, Alert } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import { Users, Plus, Search, MoreVertical, Shield, Mail, Phone, Upload, Gavel, ClipboardList, ChevronLeft } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
 
+type TabType = 'employees' | 'investigators' | 'committees' | 'auditors';
+
 export default function UserManagement() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<TabType>('employees');
   const [search, setSearch] = useState('');
   const [filterRole, setFilterRole] = useState<string | undefined>();
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -62,6 +66,13 @@ export default function UserManagement() {
     respondent: 'Respondent',
   };
 
+  const tabs = [
+    { id: 'employees' as TabType, label: 'Employees', icon: Users, count: 1247 },
+    { id: 'investigators' as TabType, label: 'Investigators', icon: Search, count: 15 },
+    { id: 'committees' as TabType, label: 'Committees', icon: Gavel, count: 8 },
+    { id: 'auditors' as TabType, label: 'Auditors', icon: ClipboardList, count: 5 },
+  ];
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <Stack.Screen
@@ -71,15 +82,43 @@ export default function UserManagement() {
           headerStyle: { backgroundColor: '#1e3a8a' },
           headerTintColor: '#ffffff',
           headerTitleStyle: { fontWeight: '600' as any },
+          headerLeft: () => (
+            <TouchableOpacity onPress={() => router.push('/(admin)/dashboard' as any)} style={{ marginLeft: 16 }}>
+              <ChevronLeft size={24} color="#ffffff" />
+            </TouchableOpacity>
+          ),
         }}
       />
+
+      <View style={styles.tabsContainer}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsScroll}>
+          {tabs.map((tab) => (
+            <TouchableOpacity
+              key={tab.id}
+              style={[styles.tab, activeTab === tab.id && styles.tabActive]}
+              onPress={() => setActiveTab(tab.id)}
+              activeOpacity={0.7}
+            >
+              <tab.icon size={20} color={activeTab === tab.id ? '#ffffff' : '#6b7280'} />
+              <Text style={[styles.tabText, activeTab === tab.id && styles.tabTextActive]}>
+                {tab.label}
+              </Text>
+              <View style={[styles.tabBadge, activeTab === tab.id && styles.tabBadgeActive]}>
+                <Text style={[styles.tabBadgeText, activeTab === tab.id && styles.tabBadgeTextActive]}>
+                  {tab.count}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
       <View style={styles.header}>
         <View style={styles.searchContainer}>
           <Search size={20} color="#6b7280" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search users by name or email..."
+            placeholder={`Search ${activeTab}...`}
             value={search}
             onChangeText={setSearch}
             placeholderTextColor="#9ca3af"
@@ -87,10 +126,19 @@ export default function UserManagement() {
         </View>
         <TouchableOpacity
           style={styles.createButton}
-          onPress={() => setShowCreateModal(true)}
+          onPress={() => {
+            if (activeTab === 'employees') {
+              Alert.alert('Bulk Upload', 'This would open bulk upload interface');
+            } else {
+              setShowCreateModal(true);
+            }
+          }}
         >
-          <Plus size={20} color="#ffffff" />
-          <Text style={styles.createButtonText}>New User</Text>
+          {activeTab === 'employees' ? (
+            <><Upload size={20} color="#ffffff" /><Text style={styles.createButtonText}>Bulk Upload</Text></>
+          ) : (
+            <><Plus size={20} color="#ffffff" /><Text style={styles.createButtonText}>Add New</Text></>
+          )}
         </TouchableOpacity>
       </View>
 
@@ -259,6 +307,54 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',
+  },
+  tabsContainer: {
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  tabsScroll: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  tab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: '#f3f4f6',
+    marginRight: 8,
+    gap: 8,
+  },
+  tabActive: {
+    backgroundColor: '#1e3a8a',
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  tabTextActive: {
+    color: '#ffffff',
+  },
+  tabBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    backgroundColor: '#e5e7eb',
+  },
+  tabBadgeActive: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  tabBadgeText: {
+    fontSize: 12,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  tabBadgeTextActive: {
+    color: '#ffffff',
   },
   header: {
     padding: 16,
