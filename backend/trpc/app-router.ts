@@ -37,6 +37,14 @@ import { logAuditEventProcedure, getAuditLogsProcedure } from "./routes/admin/au
 import { listCasesProcedure } from "./routes/admin/cases/list/route";
 import { assignCaseProcedure } from "./routes/admin/cases/assign/route";
 import { updateCaseStatusProcedure } from "./routes/admin/cases/update-status/route";
+import { createComplaintProcedure as poshCreateComplaint } from "./routes/posh/create-complaint/route";
+import { listComplaintsProcedure as poshListComplaints } from "./routes/posh/list-complaints/route";
+import { getComplaintProcedure as poshGetComplaint } from "./routes/posh/get-complaint/route";
+import { acknowledgeComplaintProcedure } from "./routes/posh/acknowledge-complaint/route";
+import { startInquiryProcedure } from "./routes/posh/start-inquiry/route";
+import { updateInquiryFindingsProcedure } from "./routes/posh/update-inquiry-findings/route";
+import { takeActionProcedure } from "./routes/posh/take-action/route";
+import { getSLADashboardProcedure } from "./routes/posh/get-sla-dashboard/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -77,6 +85,16 @@ export const appRouter = createTRPCRouter({
       getSettings: getLearningSettingsProcedure,
       updateSettings: updateLearningSettingsProcedure,
     }),
+  }),
+  posh: createTRPCRouter({
+    createComplaint: poshCreateComplaint,
+    listComplaints: poshListComplaints,
+    getComplaint: poshGetComplaint,
+    acknowledgeComplaint: acknowledgeComplaintProcedure,
+    startInquiry: startInquiryProcedure,
+    updateInquiryFindings: updateInquiryFindingsProcedure,
+    takeAction: takeActionProcedure,
+    getSLADashboard: getSLADashboardProcedure,
   }),
   admin: createTRPCRouter({
     users: createTRPCRouter({
