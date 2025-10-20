@@ -1,39 +1,65 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { LayoutDashboard, Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Briefcase, Scale, UserCheck, Calendar, TrendingUp, Clock } from 'lucide-react-native';
+import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const windowWidth = Dimensions.get('window').width;
 const isTablet = windowWidth >= 768;
 
-type TimeFilter = '7d' | '30d' | '90d' | 'all';
+type TimeFilter = '7d' | '30d' | '90d' | '1y' | 'all';
+
+interface CategoryData {
+  name: string;
+  count: number;
+  color: string;
+  trend: number;
+  icon: any;
+}
+
+interface TrendData {
+  period: string;
+  filed: number;
+  resolved: number;
+  pending: number;
+}
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
+  
   const [stats] = useState({
-    totalCases: 127,
-    openCases: 23,
-    underInvestigation: 45,
-    overdueCases: 8,
-    totalUsers: 156,
-    activeInvestigators: 12,
-    documentsProcessed: 432,
-    avgResolutionTime: 12.5,
+    totalComplaints: 147,
+    activeInvestigations: 82,
+    avgResolutionDays: 37,
+    resolvedCases: 62,
+    overdueHighPriority: 8,
+    complianceRate: 94,
+    totalUsers: 1247,
+    trainingsCompleted: 892,
   });
 
-  const timeFilters: { label: string; value: TimeFilter }[] = [
-    { label: 'Last 7 Days', value: '7d' },
-    { label: 'Last 30 Days', value: '30d' },
-    { label: 'Last 90 Days', value: '90d' },
-    { label: 'All Time', value: 'all' },
-  ];
+  const [categoryData] = useState<CategoryData[]>([
+    { name: 'Harassment', count: 45, color: '#ef4444', trend: 12, icon: AlertTriangle },
+    { name: 'Discrimination', count: 32, color: '#f59e0b', trend: -5, icon: Users },
+    { name: 'Retaliation', count: 28, color: '#8b5cf6', trend: 8, icon: Shield },
+    { name: 'Misconduct', count: 23, color: '#3b82f6', trend: -3, icon: AlertCircle },
+    { name: 'Policy Violation', count: 19, color: '#10b981', trend: 15, icon: FileText },
+  ]);
 
-  const executiveDashboards = [
-    { icon: Briefcase, label: 'CEO Dashboard', description: 'Executive overview & compliance health', route: '/ceo-dashboard', color: '#1e3a8a' },
-    { icon: UserCheck, label: 'CHRO Dashboard', description: 'HR compliance & case management', route: '/chro-dashboard', color: '#7c3aed' },
-    { icon: Scale, label: 'Legal Dashboard', description: 'Legal & regulatory compliance', route: '/legal-dashboard', color: '#059669' },
+  const [trendData] = useState<TrendData[]>([
+    { period: 'Jan', filed: 45, resolved: 38, pending: 7 },
+    { period: 'Feb', filed: 52, resolved: 41, pending: 11 },
+    { period: 'Mar', filed: 48, resolved: 45, pending: 3 },
+    { period: 'Apr', filed: 42, resolved: 40, pending: 2 },
+  ]);
+
+  const timeFilters: { label: string; value: TimeFilter }[] = [
+    { label: '7 Days', value: '7d' },
+    { label: '30 Days', value: '30d' },
+    { label: '90 Days', value: '90d' },
+    { label: '1 Year', value: '1y' },
+    { label: 'All Time', value: 'all' },
   ];
 
   const menuItems = [
@@ -44,6 +70,11 @@ export default function AdminDashboard() {
     { icon: BarChart3, label: 'Reports & Analytics', description: 'Generate reports & insights', route: '/reports', color: '#06b6d4' },
     { icon: Shield, label: 'Audit Trail', description: 'View system audit logs', route: '/audit', color: '#ef4444' },
   ];
+
+  const handleDrillDown = (category: string) => {
+    console.log('Drilling down into:', category);
+    router.push(`/cases?category=${category}`);
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -59,19 +90,19 @@ export default function AdminDashboard() {
 
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <View style={styles.headerIcon}>
-            <LayoutDashboard size={32} color="#1e3a8a" />
+          <View style={styles.headerRow}>
+            <View>
+              <Text style={styles.headerTitle}>EthicsShield Admin</Text>
+              <Text style={styles.headerSubtitle}>Ethics & Compliance Dashboard</Text>
+            </View>
+            <View style={styles.headerIcon}>
+              <Shield size={28} color="#1e3a8a" />
+            </View>
           </View>
-          <Text style={styles.headerTitle}>EthicsShield Admin Portal</Text>
-          <Text style={styles.headerSubtitle}>Comprehensive Case Management System</Text>
         </View>
 
         <View style={styles.timeFilterContainer}>
-          <View style={styles.timeFilterIcon}>
-            <Calendar size={16} color="#6b7280" />
-            <Text style={styles.timeFilterLabel}>Time Period:</Text>
-          </View>
-          <View style={styles.timeFilterButtons}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.timeFilterButtons}>
             {timeFilters.map((filter) => (
               <TouchableOpacity
                 key={filter.value}
@@ -92,97 +123,189 @@ export default function AdminDashboard() {
                 </Text>
               </TouchableOpacity>
             ))}
+          </ScrollView>
+        </View>
+
+        <View style={styles.statsGrid}>
+          <TouchableOpacity 
+            style={styles.statCard} 
+            onPress={() => handleDrillDown('all')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.statCardContent}>
+              <View style={styles.statIconBg}>
+                <FileText size={24} color="#3b82f6" />
+              </View>
+              <View style={styles.statInfo}>
+                <Text style={styles.statValue}>{stats.totalComplaints}</Text>
+                <Text style={styles.statLabel}>Total Complaints</Text>
+              </View>
+            </View>
+            <View style={styles.statFooter}>
+              <ArrowUpRight size={12} color="#10b981" />
+              <Text style={[styles.statTrendText, { color: '#10b981' }]}>+12% this month</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.statCard} 
+            onPress={() => handleDrillDown('active')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.statCardContent}>
+              <View style={[styles.statIconBg, { backgroundColor: '#fef3c7' }]}>
+                <Activity size={24} color="#f59e0b" />
+              </View>
+              <View style={styles.statInfo}>
+                <Text style={styles.statValue}>{stats.activeInvestigations}</Text>
+                <Text style={styles.statLabel}>Active Cases</Text>
+              </View>
+            </View>
+            <View style={styles.statFooter}>
+              <Eye size={12} color="#f59e0b" />
+              <Text style={[styles.statTrendText, { color: '#f59e0b' }]}>Under review</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.statCard} 
+            onPress={() => handleDrillDown('resolved')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.statCardContent}>
+              <View style={[styles.statIconBg, { backgroundColor: '#d1fae5' }]}>
+                <CheckCircle size={24} color="#10b981" />
+              </View>
+              <View style={styles.statInfo}>
+                <Text style={styles.statValue}>{stats.resolvedCases}</Text>
+                <Text style={styles.statLabel}>Resolved</Text>
+              </View>
+            </View>
+            <View style={styles.statFooter}>
+              <ArrowDownRight size={12} color="#10b981" />
+              <Text style={[styles.statTrendText, { color: '#10b981' }]}>-8% pending</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={[styles.statCard, styles.statCardUrgent]} 
+            onPress={() => handleDrillDown('overdue')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.statCardContent}>
+              <View style={[styles.statIconBg, { backgroundColor: '#fee2e2' }]}>
+                <AlertTriangle size={24} color="#ef4444" />
+              </View>
+              <View style={styles.statInfo}>
+                <Text style={[styles.statValue, { color: '#ef4444' }]}>{stats.overdueHighPriority}</Text>
+                <Text style={styles.statLabel}>Overdue</Text>
+              </View>
+            </View>
+            <View style={styles.statFooter}>
+              <Clock size={12} color="#ef4444" />
+              <Text style={[styles.statTrendText, { color: '#ef4444' }]}>Action needed</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.metricsRow}>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricValue}>{stats.avgResolutionDays}</Text>
+            <Text style={styles.metricLabel}>Avg Resolution Days</Text>
+          </View>
+          <View style={styles.metricDivider} />
+          <View style={styles.metricItem}>
+            <Text style={styles.metricValue}>{stats.complianceRate}%</Text>
+            <Text style={styles.metricLabel}>Compliance Rate</Text>
+          </View>
+          <View style={styles.metricDivider} />
+          <View style={styles.metricItem}>
+            <Text style={styles.metricValue}>{stats.totalUsers}</Text>
+            <Text style={styles.metricLabel}>Total Users</Text>
           </View>
         </View>
 
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <FileText size={20} color="#3b82f6" />
-            </View>
-            <Text style={styles.statValue}>{stats.totalCases}</Text>
-            <Text style={styles.statLabel}>Total Cases</Text>
-            <View style={styles.statTrend}>
-              <TrendingUp size={14} color="#10b981" />
-              <Text style={[styles.statTrendText, { color: '#10b981' }]}>+12%</Text>
-            </View>
-          </View>
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <Clock size={20} color="#f59e0b" />
-            </View>
-            <Text style={styles.statValue}>{stats.openCases}</Text>
-            <Text style={styles.statLabel}>Open Cases</Text>
-            <View style={styles.statTrend}>
-              <TrendingUp size={14} color="#ef4444" />
-              <Text style={[styles.statTrendText, { color: '#ef4444' }]}>+3</Text>
-            </View>
-          </View>
-          <View style={styles.statCard}>
-            <View style={styles.statHeader}>
-              <BarChart3 size={20} color="#8b5cf6" />
-            </View>
-            <Text style={styles.statValue}>{stats.underInvestigation}</Text>
-            <Text style={styles.statLabel}>Investigating</Text>
-            <View style={styles.statTrend}>
-              <TrendingUp size={14} color="#10b981" />
-              <Text style={[styles.statTrendText, { color: '#10b981' }]}>-5%</Text>
-            </View>
-          </View>
-          <View style={[styles.statCard, styles.statCardAlert]}>
-            <View style={styles.statHeader}>
-              <AlertCircle size={20} color="#ef4444" />
-            </View>
-            <Text style={[styles.statValue, styles.statValueAlert]}>{stats.overdueCases}</Text>
-            <Text style={styles.statLabel}>Overdue Cases</Text>
-            <View style={styles.statTrend}>
-              <Text style={[styles.statTrendText, { color: '#ef4444' }]}>Action Needed</Text>
-            </View>
-          </View>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Complaint Categories</Text>
+          <TouchableOpacity onPress={() => handleDrillDown('categories')}>
+            <Text style={styles.viewAllText}>View All</Text>
+          </TouchableOpacity>
         </View>
-
-        <View style={styles.quickStats}>
-          <View style={styles.quickStatItem}>
-            <Users size={20} color="#6b7280" />
-            <Text style={styles.quickStatLabel}>Active Users</Text>
-            <Text style={styles.quickStatValue}>{stats.totalUsers}</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <Shield size={20} color="#6b7280" />
-            <Text style={styles.quickStatLabel}>Investigators</Text>
-            <Text style={styles.quickStatValue}>{stats.activeInvestigators}</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <FileText size={20} color="#6b7280" />
-            <Text style={styles.quickStatLabel}>Documents</Text>
-            <Text style={styles.quickStatValue}>{stats.documentsProcessed}</Text>
-          </View>
-          <View style={styles.quickStatItem}>
-            <BarChart3 size={20} color="#6b7280" />
-            <Text style={styles.quickStatLabel}>Avg Resolution</Text>
-            <Text style={styles.quickStatValue}>{stats.avgResolutionTime}d</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionTitle}>Executive Dashboards</Text>
-        <View style={styles.menuGrid}>
-          {executiveDashboards.map((item, index) => (
+        <View style={styles.categoriesContainer}>
+          {categoryData.map((category, index) => (
             <TouchableOpacity
-              key={`exec-${index}`}
-              style={[styles.menuCard, isTablet && styles.menuCardTablet]}
-              onPress={() => router.push(item.route as any)}
+              key={index}
+              style={[styles.categoryCard, { borderLeftColor: category.color, borderLeftWidth: 4 }]}
+              onPress={() => handleDrillDown(category.name)}
               activeOpacity={0.7}
             >
-              <View style={[styles.menuIconContainer, { backgroundColor: `${item.color}15` }]}>  
-                <item.icon size={28} color={item.color} />
+              <View style={styles.categoryHeader}>
+                <View style={[styles.categoryIcon, { backgroundColor: `${category.color}15` }]}>
+                  <category.icon size={20} color={category.color} />
+                </View>
+                <ChevronRight size={18} color="#9ca3af" />
               </View>
-              <Text style={styles.menuLabel}>{item.label}</Text>
-              <Text style={styles.menuDescription}>{item.description}</Text>
+              <Text style={styles.categoryCount}>{category.count}</Text>
+              <Text style={styles.categoryName}>{category.name}</Text>
+              <View style={styles.categoryTrend}>
+                {category.trend > 0 ? (
+                  <ArrowUpRight size={12} color="#ef4444" />
+                ) : (
+                  <ArrowDownRight size={12} color="#10b981" />
+                )}
+                <Text style={[styles.categoryTrendText, { color: category.trend > 0 ? '#ef4444' : '#10b981' }]}>
+                  {Math.abs(category.trend)}% vs last period
+                </Text>
+              </View>
             </TouchableOpacity>
           ))}
         </View>
 
-        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Management Modules</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Case Trends</Text>
+          <TouchableOpacity onPress={() => router.push('/reports')}>
+            <Text style={styles.viewAllText}>Details</Text>
+          </TouchableOpacity>
+        </View>
+        <TouchableOpacity 
+          style={styles.chartCard}
+          onPress={() => router.push('/reports')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.chartLegend}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#3b82f6' }]} />
+              <Text style={styles.legendText}>Filed</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#10b981' }]} />
+              <Text style={styles.legendText}>Resolved</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: '#f59e0b' }]} />
+              <Text style={styles.legendText}>Pending</Text>
+            </View>
+          </View>
+          <View style={styles.chartContainer}>
+            {trendData.map((data, index) => {
+              const maxValue = Math.max(...trendData.map(d => Math.max(d.filed, d.resolved, d.pending)));
+              return (
+                <View key={index} style={styles.chartBar}>
+                  <View style={styles.chartBars}>
+                    <View style={[styles.bar, { height: (data.filed / maxValue) * 120, backgroundColor: '#3b82f6' }]} />
+                    <View style={[styles.bar, { height: (data.resolved / maxValue) * 120, backgroundColor: '#10b981' }]} />
+                    <View style={[styles.bar, { height: (data.pending / maxValue) * 120, backgroundColor: '#f59e0b' }]} />
+                  </View>
+                  <Text style={styles.chartLabel}>{data.period}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </TouchableOpacity>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+        </View>
         <View style={styles.menuGrid}>
           {menuItems.map((item, index) => (
             <TouchableOpacity
@@ -207,7 +330,7 @@ export default function AdminDashboard() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#f3f4f6',
   },
   scrollView: {
     flex: 1,
@@ -216,165 +339,289 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   header: {
+    marginBottom: 20,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
-    paddingVertical: 20,
   },
   headerIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: '#dbeafe',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700' as any,
-    color: '#1e3a8a',
+    color: '#111827',
     marginBottom: 4,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: '#6b7280',
+    fontWeight: '500' as any,
   },
-  statsContainer: {
+  statsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 12,
     marginBottom: 20,
   },
   statCard: {
     flex: 1,
+    minWidth: isTablet ? '23%' : '47%',
     backgroundColor: '#ffffff',
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 16,
-    alignItems: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  statCardAlert: {
-    backgroundColor: '#fef2f2',
+  statCardUrgent: {
+    borderWidth: 2,
+    borderColor: '#fee2e2',
   },
-  timeFilterContainer: {
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  timeFilterIcon: {
+  statCardContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
     marginBottom: 12,
   },
-  timeFilterLabel: {
-    fontSize: 14,
-    fontWeight: '600' as any,
-    color: '#1e3a8a',
-  },
-  timeFilterButtons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  timeFilterButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: '#f3f4f6',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-  },
-  timeFilterButtonActive: {
-    backgroundColor: '#1e3a8a',
-    borderColor: '#1e3a8a',
-  },
-  timeFilterButtonText: {
-    fontSize: 13,
-    fontWeight: '500' as any,
-    color: '#6b7280',
-  },
-  timeFilterButtonTextActive: {
-    color: '#ffffff',
-  },
-  statHeader: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#f3f4f6',
+  statIconBg: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#dbeafe',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
-  statTrend: {
+  statInfo: {
+    flex: 1,
+  },
+  statFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 4,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#f3f4f6',
   },
-  statTrendText: {
-    fontSize: 12,
-    fontWeight: '600' as any,
+  timeFilterContainer: {
+    marginBottom: 20,
   },
-  statValue: {
-    fontSize: 28,
-    fontWeight: '700' as any,
-    color: '#1e3a8a',
-    marginBottom: 4,
-  },
-  statValueAlert: {
-    color: '#ef4444',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#6b7280',
-    fontWeight: '500' as any,
-  },
-  quickStats: {
+  timeFilterButtons: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 24,
+    gap: 8,
+    paddingHorizontal: 2,
   },
-  quickStatItem: {
-    flex: 1,
-    minWidth: isTablet ? '23%' : '46%',
+  timeFilterButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
     backgroundColor: '#ffffff',
-    borderRadius: 8,
-    padding: 12,
-    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
   },
-  quickStatLabel: {
-    fontSize: 11,
-    color: '#6b7280',
-    marginTop: 4,
-    textAlign: 'center',
+  timeFilterButtonActive: {
+    backgroundColor: '#1e3a8a',
+    borderColor: '#1e3a8a',
+    shadowOpacity: 0.15,
+    elevation: 3,
   },
-  quickStatValue: {
-    fontSize: 18,
+  timeFilterButtonText: {
+    fontSize: 14,
     fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  timeFilterButtonTextActive: {
+    color: '#ffffff',
+  },
+  statTrendText: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+  },
+  statValue: {
+    fontSize: 32,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 2,
+  },
+  statLabel: {
+    fontSize: 13,
+    color: '#6b7280',
+    fontWeight: '600' as any,
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  metricItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  metricDivider: {
+    width: 1,
+    backgroundColor: '#e5e7eb',
+    marginHorizontal: 12,
+  },
+  metricValue: {
+    fontSize: 28,
+    fontWeight: '700' as any,
     color: '#1e3a8a',
-    marginTop: 2,
+    marginBottom: 4,
+  },
+  metricLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+    textAlign: 'center',
+    fontWeight: '500' as any,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    marginTop: 8,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
+    fontWeight: '700' as any,
+    color: '#111827',
+  },
+  viewAllText: {
+    fontSize: 14,
     fontWeight: '600' as any,
-    color: '#1e3a8a',
-    marginBottom: 16,
+    color: '#3b82f6',
+  },
+  categoriesContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 24,
+  },
+  categoryCard: {
+    flex: 1,
+    minWidth: isTablet ? '18%' : '47%',
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  categoryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  categoryIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryCount: {
+    fontSize: 32,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  categoryName: {
+    fontSize: 13,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+    marginBottom: 8,
+  },
+  categoryTrend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  categoryTrendText: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+  },
+  chartCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  chartLegend: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 20,
+    marginBottom: 20,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  legendDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  legendText: {
+    fontSize: 12,
+    color: '#6b7280',
+    fontWeight: '500' as any,
+  },
+  chartContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'flex-end',
+    height: 160,
+    paddingHorizontal: 10,
+  },
+  chartBar: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  chartBars: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 3,
+    height: 120,
+    marginBottom: 8,
+  },
+  bar: {
+    width: 12,
+    borderRadius: 4,
+  },
+  chartLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+    fontWeight: '500' as any,
   },
   menuGrid: {
     flexDirection: 'row',
