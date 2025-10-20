@@ -52,6 +52,7 @@ import { chroDashboardProcedure } from "./routes/admin/dashboard/chro/route";
 import { legalDashboardProcedure } from "./routes/admin/dashboard/legal/route";
 import { complaintsDetailProcedure } from "./routes/admin/dashboard/complaints-detail/route";
 import { caseDetailProcedure } from "./routes/admin/dashboard/case-detail/route";
+import { getNewComplaintsProcedure } from "./routes/admin/dashboard/new-complaints/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -126,6 +127,7 @@ export const appRouter = createTRPCRouter({
       legal: legalDashboardProcedure,
       complaintsDetail: complaintsDetailProcedure,
       caseDetail: caseDetailProcedure,
+      newComplaints: getNewComplaintsProcedure,
     }),
   }),
 });

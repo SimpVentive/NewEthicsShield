@@ -334,6 +334,43 @@ export class DatabaseClient {
     return logs.slice(0, limit);
   }
 
+  async getNewComplaints(): Promise<{
+    id: string;
+    complaint_id: string;
+    filing_date: Date;
+    status: string;
+    harassment_type: string;
+    severity: string | null;
+    respondent_name: string;
+    is_anonymous: boolean;
+    tracking_id: string | null;
+    hours_since_filing: number;
+    category: string;
+  }[]> {
+    const complaints = Array.from(MOCK_DB.complaints.values()).filter(
+      c => c.status === 'submitted' && !c.acknowledgment_date
+    );
+
+    return complaints.map(c => {
+      const hoursSinceFiling = (new Date().getTime() - c.filing_date.getTime()) / (1000 * 60 * 60);
+      const isPOSH = ['physical_contact', 'demand_sexual_favours', 'sexually_coloured_remarks', 'showing_pornography', 'other_unwelcome_physical_verbal_nonverbal_conduct'].includes(c.harassment_type);
+
+      return {
+        id: c.id,
+        complaint_id: c.complaint_id,
+        filing_date: c.filing_date,
+        status: c.status as string,
+        harassment_type: c.harassment_type as string,
+        severity: (c.severity as string) || null,
+        respondent_name: c.respondent_name,
+        is_anonymous: c.is_anonymous,
+        tracking_id: c.tracking_id || null,
+        hours_since_filing: hoursSinceFiling,
+        category: isPOSH ? 'POSH' : 'Other',
+      };
+    }).sort((a, b) => b.filing_date.getTime() - a.filing_date.getTime());
+  }
+
   generateComplaintId(location: string, year: number): string {
     const complaints = Array.from(MOCK_DB.complaints.values()).filter(c => {
       const filingYear = c.filing_date.getFullYear();

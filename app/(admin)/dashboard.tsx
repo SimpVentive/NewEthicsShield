@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight } from 'lucide-react-native';
+import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { trpc } from '@/lib/trpc';
 
 const windowWidth = Dimensions.get('window').width;
 const isTablet = windowWidth >= 768;
@@ -27,6 +28,10 @@ interface TrendData {
 export default function AdminDashboard() {
   const router = useRouter();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
+  
+  const { data: newComplaintsData, isLoading: loadingNewComplaints } = trpc.admin.dashboard.newComplaints.useQuery(undefined, {
+    refetchInterval: 30000,
+  });
   
   const [stats] = useState({
     totalComplaints: 147,
@@ -80,6 +85,14 @@ export default function AdminDashboard() {
     router.push(`/(admin)/complaints-detail?filter=all&category=${category}&view=cases` as any);
   };
 
+  const handleNewComplaintClick = (complaint: any) => {
+    if (complaint.category === 'POSH') {
+      router.push(`/(admin)/case-detail?caseId=${complaint.id}` as any);
+    } else {
+      router.push(`/(admin)/case-detail?caseId=${complaint.id}` as any);
+    }
+  };;
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <Stack.Screen
@@ -104,6 +117,71 @@ export default function AdminDashboard() {
             </View>
           </View>
         </View>
+
+        {!loadingNewComplaints && newComplaintsData && newComplaintsData.total > 0 && (
+          <View style={styles.notificationSection}>
+            <View style={styles.notificationHeader}>
+              <View style={styles.notificationIconContainer}>
+                <Bell size={20} color="#ffffff" />
+                {newComplaintsData.total > 0 && (
+                  <View style={styles.notificationBadge}>
+                    <Text style={styles.notificationBadgeText}>{newComplaintsData.total}</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.notificationTitle}>New Complaints Received</Text>
+            </View>
+            <Text style={styles.notificationSubtitle}>
+              {newComplaintsData.total} complaint{newComplaintsData.total !== 1 ? 's' : ''} awaiting acknowledgment
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.notificationList}>
+              {newComplaintsData.complaints.slice(0, 5).map((complaint) => (
+                <TouchableOpacity
+                  key={complaint.id}
+                  style={[
+                    styles.notificationCard,
+                    complaint.isUrgent && styles.notificationCardUrgent,
+                  ]}
+                  onPress={() => handleNewComplaintClick(complaint)}
+                  activeOpacity={0.7}
+                >
+                  {complaint.isUrgent && (
+                    <View style={styles.urgentBadge}>
+                      <AlertTriangle size={12} color="#ffffff" />
+                      <Text style={styles.urgentBadgeText}>URGENT</Text>
+                    </View>
+                  )}
+                  <View style={styles.notificationCardHeader}>
+                    <View style={[styles.categoryTag, { backgroundColor: complaint.category === 'POSH' ? '#ef4444' : '#8b5cf6' }]}>
+                      <Text style={styles.categoryTagText}>{complaint.category}</Text>
+                    </View>
+                    <Text style={styles.complaintId}>{complaint.complaintId}</Text>
+                  </View>
+                  <Text style={styles.notificationCardTitle} numberOfLines={2}>
+                    {complaint.isAnonymous ? 'Anonymous Complaint' : `Re: ${complaint.respondentName}`}
+                  </Text>
+                  <View style={styles.notificationCardFooter}>
+                    <Clock size={12} color="#6b7280" />
+                    <Text style={styles.notificationTime}>
+                      {Math.floor(complaint.hoursSinceFiling)}h ago
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+              {newComplaintsData.total > 5 && (
+                <TouchableOpacity
+                  style={styles.viewAllCard}
+                  onPress={() => router.push('/(admin)/complaints-detail?filter=new&view=cases' as any)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.viewAllCardText}>View All</Text>
+                  <Text style={styles.viewAllCardCount}>+{newComplaintsData.total - 5} more</Text>
+                  <ChevronRight size={20} color="#3b82f6" />
+                </TouchableOpacity>
+              )}
+            </ScrollView>
+          </View>
+        )}
 
         <View style={styles.timeFilterContainer}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.timeFilterButtons}>
@@ -682,5 +760,156 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#6b7280',
     lineHeight: 18,
+  },
+  notificationSection: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+    borderWidth: 2,
+    borderColor: '#ef4444',
+    shadowColor: '#ef4444',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  notificationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 8,
+  },
+  notificationIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#ef4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative' as any,
+  },
+  notificationBadge: {
+    position: 'absolute' as any,
+    top: -4,
+    right: -4,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    borderWidth: 2,
+    borderColor: '#ef4444',
+  },
+  notificationBadgeText: {
+    fontSize: 11,
+    fontWeight: '700' as any,
+    color: '#ef4444',
+  },
+  notificationTitle: {
+    fontSize: 18,
+    fontWeight: '700' as any,
+    color: '#111827',
+    flex: 1,
+  },
+  notificationSubtitle: {
+    fontSize: 13,
+    color: '#6b7280',
+    marginBottom: 16,
+  },
+  notificationList: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  notificationCard: {
+    width: 240,
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    position: 'relative' as any,
+  },
+  notificationCardUrgent: {
+    borderColor: '#ef4444',
+    borderWidth: 2,
+    backgroundColor: '#fef2f2',
+  },
+  urgentBadge: {
+    position: 'absolute' as any,
+    top: 8,
+    right: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#ef4444',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  urgentBadgeText: {
+    fontSize: 10,
+    fontWeight: '700' as any,
+    color: '#ffffff',
+  },
+  notificationCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  categoryTag: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  categoryTagText: {
+    fontSize: 11,
+    fontWeight: '700' as any,
+    color: '#ffffff',
+  },
+  complaintId: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  notificationCardTitle: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#111827',
+    marginBottom: 12,
+    lineHeight: 18,
+  },
+  notificationCardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  notificationTime: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  viewAllCard: {
+    width: 160,
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 2,
+    borderColor: '#3b82f6',
+    borderStyle: 'dashed' as any,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  viewAllCardText: {
+    fontSize: 14,
+    fontWeight: '700' as any,
+    color: '#3b82f6',
+  },
+  viewAllCardCount: {
+    fontSize: 12,
+    color: '#6b7280',
   },
 });
