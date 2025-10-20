@@ -67,6 +67,7 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
+  '2xl': 40,
   xxl: 48,
 } as const;
 
@@ -90,6 +91,7 @@ export const fontSize = {
 } as const;
 
 export const fontWeight = {
+  light: '300' as const,
   normal: '400' as const,
   medium: '500' as const,
   semibold: '600' as const,
@@ -141,6 +143,8 @@ export type Theme = {
     successForeground: string;
     error: string;
     errorForeground: string;
+    destructive: string;
+    destructiveForeground: string;
     border: string;
     input: string;
     ring: string;
@@ -164,6 +168,8 @@ export const lightTheme: Theme = {
     successForeground: '#ffffff',
     error: colors.error[500],
     errorForeground: '#ffffff',
+    destructive: colors.error[500],
+    destructiveForeground: '#ffffff',
     border: colors.neutral[200],
     input: colors.neutral[300],
     ring: colors.primary[500],
@@ -187,6 +193,8 @@ export const highContrastTheme: Theme = {
     successForeground: '#ffffff',
     error: colors.error[700],
     errorForeground: '#ffffff',
+    destructive: colors.error[700],
+    destructiveForeground: '#ffffff',
     border: '#000000',
     input: '#000000',
     ring: colors.primary[900],

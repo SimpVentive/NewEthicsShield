@@ -12,6 +12,24 @@ import { updatePreferencesProcedure } from "./routes/complaints/update-preferenc
 import { sendMessageProcedure } from "./routes/complaints/send-message/route";
 import { generatePDFProcedure } from "./routes/complaints/generate-pdf/route";
 import { uploadFileProcedure } from "./routes/files/upload/route";
+import { getPolicyProcedure } from "./routes/learning/get-policy/route";
+import { getLearningContentProcedure } from "./routes/learning/get-learning-content/route";
+import { getQuizQuestionsProcedure } from "./routes/learning/get-quiz-questions/route";
+import { submitQuizProcedure } from "./routes/learning/submit-quiz/route";
+import { getCertificatesProcedure } from "./routes/learning/get-certificates/route";
+import { generateCertificateProcedure } from "./routes/learning/generate-certificate/route";
+import { updatePolicyProcedure } from "./routes/learning/admin/update-policy/route";
+import { updateVideoUrlProcedure } from "./routes/learning/admin/update-video/route";
+import {
+  addQuestionProcedure,
+  updateQuestionProcedure,
+  deleteQuestionProcedure,
+  getQuestionBankProcedure,
+} from "./routes/learning/admin/manage-questions/route";
+import {
+  getLearningSettingsProcedure,
+  updateLearningSettingsProcedure,
+} from "./routes/learning/admin/settings/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -34,6 +52,24 @@ export const appRouter = createTRPCRouter({
   }),
   files: createTRPCRouter({
     upload: uploadFileProcedure,
+  }),
+  learning: createTRPCRouter({
+    getPolicy: getPolicyProcedure,
+    getLearningContent: getLearningContentProcedure,
+    getQuizQuestions: getQuizQuestionsProcedure,
+    submitQuiz: submitQuizProcedure,
+    getCertificates: getCertificatesProcedure,
+    generateCertificate: generateCertificateProcedure,
+    admin: createTRPCRouter({
+      updatePolicy: updatePolicyProcedure,
+      updateVideoUrl: updateVideoUrlProcedure,
+      addQuestion: addQuestionProcedure,
+      updateQuestion: updateQuestionProcedure,
+      deleteQuestion: deleteQuestionProcedure,
+      getQuestionBank: getQuestionBankProcedure,
+      getSettings: getLearningSettingsProcedure,
+      updateSettings: updateLearningSettingsProcedure,
+    }),
   }),
 });
 
