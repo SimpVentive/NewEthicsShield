@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, Plus, Search, MoreVertical, Mail, Phone, Upload, Gavel, ClipboardList, ChevronLeft, MapPin, Award, Briefcase, Calendar, X, File } from 'lucide-react-native';
+import { Users, Plus, Search, MoreVertical, Mail, Phone, Upload, Gavel, ClipboardList, ChevronLeft, MapPin, Award, Briefcase, Calendar, X, File, UserPlus, UserCheck, Trash2, Image } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type TabType = 'employees' | 'investigators' | 'committees' | 'committee-members' | 'auditors';
@@ -127,6 +127,32 @@ export default function UserManagement() {
     name: '',
     category: 'POSH' as 'POSH' | 'Financial Fraud' | 'Whistleblower' | 'Ethics',
     chairperson: '',
+    members: [] as { member: CommitteeMember; role: string }[],
+  });
+
+  const [memberSearch, setMemberSearch] = useState('');
+  const [showMemberSelector, setShowMemberSelector] = useState(false);
+  const [showExternalMemberForm, setShowExternalMemberForm] = useState(false);
+  const [tempExternalMember, setTempExternalMember] = useState<{
+    name: string;
+    email: string;
+    phone: string;
+    education: string;
+    experience: string;
+    specialization: string;
+    linkedinProfile: string;
+    photo: string;
+    profileDocument: string;
+  }>({
+    name: '',
+    email: '',
+    phone: '',
+    education: '',
+    experience: '',
+    specialization: '',
+    linkedinProfile: '',
+    photo: '',
+    profileDocument: '',
   });
   
   const [newAuditor, setNewAuditor] = useState({
@@ -198,17 +224,81 @@ export default function UserManagement() {
       Alert.alert('Error', 'Please fill all required fields');
       return;
     }
+    if (newCommittee.members.length === 0) {
+      Alert.alert('Error', 'Please add at least one committee member');
+      return;
+    }
     const committee: Committee = {
       id: String(mockCommittees.length + 1),
-      ...newCommittee,
+      name: newCommittee.name,
+      category: newCommittee.category,
+      chairperson: newCommittee.chairperson,
       formed: new Date().toISOString().split('T')[0],
       status: 'active',
-      members: [],
+      members: newCommittee.members.map(m => m.member),
     };
     setMockCommittees([...mockCommittees, committee]);
     setShowCreateModal(false);
-    setNewCommittee({ name: '', category: 'POSH', chairperson: '' });
+    setNewCommittee({ name: '', category: 'POSH', chairperson: '', members: [] });
     Alert.alert('Success', 'Committee created successfully');
+  };
+
+  const handleAddMemberToCommittee = (member: CommitteeMember, role: string) => {
+    const alreadyAdded = newCommittee.members.find(m => m.member.id === member.id);
+    if (alreadyAdded) {
+      Alert.alert('Error', 'This member is already added to the committee');
+      return;
+    }
+    setNewCommittee({
+      ...newCommittee,
+      members: [...newCommittee.members, { member, role }],
+    });
+    setShowMemberSelector(false);
+    setMemberSearch('');
+  };
+
+  const handleRemoveMemberFromCommittee = (memberId: string) => {
+    setNewCommittee({
+      ...newCommittee,
+      members: newCommittee.members.filter(m => m.member.id !== memberId),
+    });
+  };
+
+  const handleCreateExternalMember = () => {
+    if (!tempExternalMember.name || !tempExternalMember.email || !tempExternalMember.education) {
+      Alert.alert('Error', 'Please fill all required fields (Name, Email, Education)');
+      return;
+    }
+    
+    const newMember: CommitteeMember = {
+      id: `ext_${Date.now()}`,
+      name: tempExternalMember.name,
+      email: tempExternalMember.email,
+      phone: tempExternalMember.phone,
+      type: 'external',
+      education: tempExternalMember.education,
+      experience: tempExternalMember.experience,
+      specialization: tempExternalMember.specialization,
+      linkedinProfile: tempExternalMember.linkedinProfile,
+      photo: tempExternalMember.photo,
+      committees: [],
+      status: 'active',
+    };
+    
+    handleAddMemberToCommittee(newMember, 'Member');
+    setShowExternalMemberForm(false);
+    setTempExternalMember({
+      name: '',
+      email: '',
+      phone: '',
+      education: '',
+      experience: '',
+      specialization: '',
+      linkedinProfile: '',
+      photo: '',
+      profileDocument: '',
+    });
+    Alert.alert('Success', 'External member added successfully');
   };
 
   const handleCreateAuditor = () => {
@@ -709,50 +799,297 @@ export default function UserManagement() {
     }
 
     if (activeTab === 'committees') {
+      const searchableMembers = allMembers.filter(m => 
+        m.name.toLowerCase().includes(memberSearch.toLowerCase()) ||
+        m.email.toLowerCase().includes(memberSearch.toLowerCase())
+      );
+
       return (
-        <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>⚖️ Create Committee</Text>
-                <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-                  <X size={24} color="#6b7280" />
-                </TouchableOpacity>
-              </View>
-              
-              <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
-                <TextInput style={styles.input} placeholder="Committee Name" value={newCommittee.name} onChangeText={(text) => setNewCommittee({ ...newCommittee, name: text })} placeholderTextColor="#9ca3af" />
-                
-                <Text style={styles.sectionLabel}>Category:</Text>
-                <View style={styles.checkboxContainer}>
-                  {(['POSH', 'Financial Fraud', 'Whistleblower', 'Ethics'] as const).map((category) => (
-                    <TouchableOpacity
-                      key={category}
-                      style={[styles.checkbox, newCommittee.category === category && styles.checkboxSelected]}
-                      onPress={() => setNewCommittee({ ...newCommittee, category })}
-                    >
-                      <Text style={[styles.checkboxText, newCommittee.category === category && styles.checkboxTextSelected]}>
-                        {category}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+        <>
+          <Modal visible={showCreateModal} animationType="slide" transparent onRequestClose={() => setShowCreateModal(false)}>
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>⚖️ Create Committee</Text>
+                  <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                    <X size={24} color="#6b7280" />
+                  </TouchableOpacity>
                 </View>
+                
+                <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Committee Name*" 
+                    value={newCommittee.name} 
+                    onChangeText={(text) => setNewCommittee({ ...newCommittee, name: text })} 
+                    placeholderTextColor="#9ca3af" 
+                  />
+                  
+                  <Text style={styles.sectionLabel}>Category*:</Text>
+                  <View style={styles.checkboxContainer}>
+                    {(['POSH', 'Financial Fraud', 'Whistleblower', 'Ethics'] as const).map((category) => (
+                      <TouchableOpacity
+                        key={category}
+                        style={[styles.checkbox, newCommittee.category === category && styles.checkboxSelected]}
+                        onPress={() => setNewCommittee({ ...newCommittee, category })}
+                      >
+                        <Text style={[styles.checkboxText, newCommittee.category === category && styles.checkboxTextSelected]}>
+                          {category}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
 
-                <TextInput style={styles.input} placeholder="Chairperson Name" value={newCommittee.chairperson} onChangeText={(text) => setNewCommittee({ ...newCommittee, chairperson: text })} placeholderTextColor="#9ca3af" />
-                <Text style={styles.helperText}>Note: You can add members to this committee after creation</Text>
-              </ScrollView>
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Chairperson Name*" 
+                    value={newCommittee.chairperson} 
+                    onChangeText={(text) => setNewCommittee({ ...newCommittee, chairperson: text })} 
+                    placeholderTextColor="#9ca3af" 
+                  />
 
-              <View style={styles.modalButtons}>
-                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.submitButton} onPress={handleCreateCommittee}>
-                  <Text style={styles.submitButtonText}>Create</Text>
-                </TouchableOpacity>
+                  <View style={styles.memberSection}>
+                    <View style={styles.memberSectionHeader}>
+                      <Text style={styles.sectionLabel}>Committee Members ({newCommittee.members.length})*:</Text>
+                      <View style={styles.memberActionButtons}>
+                        <TouchableOpacity 
+                          style={styles.addMemberButton}
+                          onPress={() => setShowMemberSelector(true)}
+                        >
+                          <UserPlus size={16} color="#1e3a8a" />
+                          <Text style={styles.addMemberButtonText}>Add Existing</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity 
+                          style={styles.addMemberButton}
+                          onPress={() => setShowExternalMemberForm(true)}
+                        >
+                          <UserPlus size={16} color="#059669" />
+                          <Text style={styles.addExternalMemberButtonText}>Add External</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+                    {newCommittee.members.length === 0 ? (
+                      <View style={styles.emptyMembersState}>
+                        <Users size={32} color="#9ca3af" />
+                        <Text style={styles.emptyMembersText}>No members added yet</Text>
+                        <Text style={styles.emptyMembersSubtext}>Add internal or external members to this committee</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.addedMembersList}>
+                        {newCommittee.members.map((item, idx) => (
+                          <View key={idx} style={styles.addedMemberCard}>
+                            <View style={styles.addedMemberInfo}>
+                              <View style={[styles.memberTypeBadge, { backgroundColor: item.member.type === 'internal' ? '#dbeafe' : '#fef3c7' }]}>
+                                <Text style={[styles.memberTypeText, { color: item.member.type === 'internal' ? '#1e3a8a' : '#92400e' }]}>
+                                  {item.member.type}
+                                </Text>
+                              </View>
+                              <Text style={styles.addedMemberName}>{item.member.name}</Text>
+                              <Text style={styles.addedMemberDetails}>{item.member.specialization}</Text>
+                            </View>
+                            <TouchableOpacity 
+                              style={styles.removeMemberButton}
+                              onPress={() => handleRemoveMemberFromCommittee(item.member.id)}
+                            >
+                              <Trash2 size={18} color="#ef4444" />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                </ScrollView>
+
+                <View style={styles.modalButtons}>
+                  <TouchableOpacity style={styles.cancelButton} onPress={() => setShowCreateModal(false)}>
+                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.submitButton} onPress={handleCreateCommittee}>
+                    <Text style={styles.submitButtonText}>Create Committee</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-          </View>
-        </Modal>
+          </Modal>
+
+          <Modal visible={showMemberSelector} animationType="slide" transparent onRequestClose={() => setShowMemberSelector(false)}>
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>👤 Select Member</Text>
+                  <TouchableOpacity onPress={() => { setShowMemberSelector(false); setMemberSearch(''); }}>
+                    <X size={24} color="#6b7280" />
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.searchContainer}>
+                  <Search size={20} color="#6b7280" style={styles.searchIcon} />
+                  <TextInput
+                    style={styles.searchInput}
+                    placeholder="Search members by name or email..."
+                    value={memberSearch}
+                    onChangeText={setMemberSearch}
+                    placeholderTextColor="#9ca3af"
+                  />
+                </View>
+                
+                <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                  {searchableMembers.length === 0 ? (
+                    <View style={styles.emptyMembersState}>
+                      <Search size={32} color="#9ca3af" />
+                      <Text style={styles.emptyMembersText}>No members found</Text>
+                      <Text style={styles.emptyMembersSubtext}>Try a different search term</Text>
+                    </View>
+                  ) : (
+                    searchableMembers.map((member) => (
+                      <TouchableOpacity
+                        key={member.id}
+                        style={styles.selectableMemberCard}
+                        onPress={() => handleAddMemberToCommittee(member, 'Member')}
+                      >
+                        <View style={styles.selectableMemberInfo}>
+                          <View style={[styles.memberTypeBadge, { backgroundColor: member.type === 'internal' ? '#dbeafe' : '#fef3c7' }]}>
+                            <Text style={[styles.memberTypeText, { color: member.type === 'internal' ? '#1e3a8a' : '#92400e' }]}>
+                              {member.type}
+                            </Text>
+                          </View>
+                          <Text style={styles.selectableMemberName}>{member.name}</Text>
+                          <Text style={styles.selectableMemberEmail}>{member.email}</Text>
+                          <Text style={styles.selectableMemberDetails}>{member.education} • {member.specialization}</Text>
+                        </View>
+                        <UserCheck size={20} color="#1e3a8a" />
+                      </TouchableOpacity>
+                    ))
+                  )}
+                </ScrollView>
+
+                <View style={styles.modalButtons}>
+                  <TouchableOpacity 
+                    style={styles.cancelButton} 
+                    onPress={() => { setShowMemberSelector(false); setMemberSearch(''); }}
+                  >
+                    <Text style={styles.cancelButtonText}>Close</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
+
+          <Modal visible={showExternalMemberForm} animationType="slide" transparent onRequestClose={() => setShowExternalMemberForm(false)}>
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>👔 Add External Member</Text>
+                  <TouchableOpacity onPress={() => setShowExternalMemberForm(false)}>
+                    <X size={24} color="#6b7280" />
+                  </TouchableOpacity>
+                </View>
+                
+                <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+                  <Text style={styles.helperText}>External members are professionals from outside the organization with relevant expertise.</Text>
+
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Full Name*" 
+                    value={tempExternalMember.name} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, name: text })} 
+                    placeholderTextColor="#9ca3af" 
+                  />
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Email*" 
+                    value={tempExternalMember.email} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, email: text })} 
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    placeholderTextColor="#9ca3af" 
+                  />
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Phone" 
+                    value={tempExternalMember.phone} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, phone: text })} 
+                    keyboardType="phone-pad"
+                    placeholderTextColor="#9ca3af" 
+                  />
+                  
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Education* (e.g., LLB, MBA, PhD Psychology)" 
+                    value={tempExternalMember.education} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, education: text })} 
+                    placeholderTextColor="#9ca3af" 
+                  />
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Experience (e.g., 15 years)" 
+                    value={tempExternalMember.experience} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, experience: text })} 
+                    placeholderTextColor="#9ca3af" 
+                  />
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="Specialization (e.g., Labour Law, Gender Studies)" 
+                    value={tempExternalMember.specialization} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, specialization: text })} 
+                    placeholderTextColor="#9ca3af" 
+                  />
+
+                  <Text style={styles.sectionLabel}>Optional Information:</Text>
+                  
+                  <View style={styles.uploadSection}>
+                    <Text style={styles.uploadLabel}>Profile Photo:</Text>
+                    <TouchableOpacity 
+                      style={styles.uploadButton}
+                      onPress={() => Alert.alert('Upload Photo', 'Photo upload functionality would be implemented here')}
+                    >
+                      <Image size={20} color="#1e3a8a" />
+                      <Text style={styles.uploadButtonText}>Upload Photo</Text>
+                    </TouchableOpacity>
+                    {tempExternalMember.photo && <Text style={styles.uploadedText}>Photo uploaded ✓</Text>}
+                  </View>
+
+                  <View style={styles.uploadSection}>
+                    <Text style={styles.uploadLabel}>Profile Document (Resume/CV):</Text>
+                    <TouchableOpacity 
+                      style={styles.uploadButton}
+                      onPress={() => Alert.alert('Upload Document', 'Document upload functionality would be implemented here')}
+                    >
+                      <File size={20} color="#1e3a8a" />
+                      <Text style={styles.uploadButtonText}>Upload Document</Text>
+                    </TouchableOpacity>
+                    {tempExternalMember.profileDocument && <Text style={styles.uploadedText}>Document uploaded ✓</Text>}
+                  </View>
+
+                  <TextInput 
+                    style={styles.input} 
+                    placeholder="LinkedIn Profile URL" 
+                    value={tempExternalMember.linkedinProfile} 
+                    onChangeText={(text) => setTempExternalMember({ ...tempExternalMember, linkedinProfile: text })} 
+                    autoCapitalize="none"
+                    placeholderTextColor="#9ca3af" 
+                  />
+                </ScrollView>
+
+                <View style={styles.modalButtons}>
+                  <TouchableOpacity 
+                    style={styles.cancelButton} 
+                    onPress={() => setShowExternalMemberForm(false)}
+                  >
+                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={styles.submitButton} 
+                    onPress={handleCreateExternalMember}
+                  >
+                    <Text style={styles.submitButtonText}>Add Member</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
+        </>
       );
     }
 
@@ -1397,5 +1734,149 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600' as any,
     color: '#ffffff',
+  },
+  memberSection: {
+    marginTop: 16,
+    padding: 16,
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  memberSectionHeader: {
+    flexDirection: 'column',
+    marginBottom: 16,
+    gap: 12,
+  },
+  memberActionButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  addMemberButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#1e3a8a',
+    gap: 6,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  addMemberButtonText: {
+    fontSize: 13,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+  },
+  addExternalMemberButtonText: {
+    fontSize: 13,
+    fontWeight: '600' as any,
+    color: '#059669',
+  },
+  emptyMembersState: {
+    alignItems: 'center',
+    paddingVertical: 32,
+    gap: 8,
+  },
+  emptyMembersText: {
+    fontSize: 15,
+    fontWeight: '600' as any,
+    color: '#6b7280',
+  },
+  emptyMembersSubtext: {
+    fontSize: 13,
+    color: '#9ca3af',
+    textAlign: 'center',
+  },
+  addedMembersList: {
+    gap: 8,
+  },
+  addedMemberCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#ffffff',
+    borderRadius: 8,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  addedMemberInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  addedMemberName: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+  },
+  addedMemberDetails: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  removeMemberButton: {
+    padding: 8,
+  },
+  selectableMemberCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  selectableMemberInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  selectableMemberName: {
+    fontSize: 15,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+  },
+  selectableMemberEmail: {
+    fontSize: 13,
+    color: '#6b7280',
+  },
+  selectableMemberDetails: {
+    fontSize: 12,
+    color: '#9ca3af',
+  },
+  uploadSection: {
+    marginBottom: 16,
+  },
+  uploadLabel: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#1e3a8a',
+    marginBottom: 8,
+  },
+  uploadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#1e3a8a',
+    borderStyle: 'dashed',
+    backgroundColor: '#f9fafb',
+    gap: 8,
+  },
+  uploadButtonText: {
+    fontSize: 14,
+    fontWeight: '500' as any,
+    color: '#1e3a8a',
+  },
+  uploadedText: {
+    fontSize: 13,
+    color: '#059669',
+    marginTop: 8,
+    fontWeight: '500' as any,
   },
 });
