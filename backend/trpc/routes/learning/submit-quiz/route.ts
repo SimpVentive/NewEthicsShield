@@ -4,7 +4,7 @@ import { z } from "zod";
 export const submitQuizProcedure = publicProcedure
   .input(
     z.object({
-      answers: z.record(z.number()),
+      answers: z.record(z.string(), z.number()),
       score: z.number(),
       timeTaken: z.number(),
     })
