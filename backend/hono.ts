@@ -3,8 +3,15 @@ import { trpcServer } from "@hono/trpc-server";
 import { cors } from "hono/cors";
 import { appRouter } from "./trpc/app-router";
 import { createContext } from "./trpc/create-context";
+import { initializeDatabase } from "./db/client";
 
 const app = new Hono();
+
+initializeDatabase().then(() => {
+  console.log('[Backend] MySQL database initialized');
+}).catch((error) => {
+  console.error('[Backend] Failed to initialize MySQL database:', error);
+});
 
 app.use("*", cors());
 
