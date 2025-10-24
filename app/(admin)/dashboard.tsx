@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell } from 'lucide-react-native';
+import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
 
@@ -130,6 +130,15 @@ export default function AdminDashboard() {
           headerStyle: { backgroundColor: '#1e3a8a' },
           headerTintColor: '#ffffff',
           headerTitleStyle: { fontWeight: '600' as any },
+          headerLeft: () => (
+            <TouchableOpacity
+              style={styles.headerSettingsButton}
+              onPress={() => router.push('/test-connection' as any)}
+              activeOpacity={0.7}
+            >
+              <Settings size={24} color="#ffffff" />
+            </TouchableOpacity>
+          ),
           headerRight: () => (
             <TouchableOpacity
               style={styles.headerBellButton}
@@ -984,5 +993,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700' as any,
     color: '#ffffff',
+  },
+  headerSettingsButton: {
+    marginLeft: 16,
+    padding: 8,
   },
 });

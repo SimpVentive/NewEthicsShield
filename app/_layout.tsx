@@ -20,6 +20,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(admin)" options={{ headerShown: false }} />
       <Stack.Screen name="components" options={{ title: "Components" }} />
+      <Stack.Screen name="test-connection" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -30,8 +31,8 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <ThemeProvider>
           <LanguageProvider>
             <GestureHandlerRootView>
@@ -39,7 +40,7 @@ export default function RootLayout() {
             </GestureHandlerRootView>
           </LanguageProvider>
         </ThemeProvider>
-      </QueryClientProvider>
-    </trpc.Provider>
+      </trpc.Provider>
+    </QueryClientProvider>
   );
 }
