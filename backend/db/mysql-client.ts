@@ -265,6 +265,12 @@ export function getMySQL(): MySQLClient {
 }
 
 export async function connectMySQL(config?: MySQLConfig): Promise<MySQLClient> {
+  if (!process.env.MYSQL_HOST && !config) {
+    console.warn('[MySQL] No database configuration found. Skipping connection.');
+    console.warn('[MySQL] Set MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, and MYSQL_DATABASE environment variables.');
+    throw new Error('MySQL configuration not found');
+  }
+
   const defaultConfig: MySQLConfig = {
     host: process.env.MYSQL_HOST || 'localhost',
     port: parseInt(process.env.MYSQL_PORT || '3306'),

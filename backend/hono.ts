@@ -11,6 +11,7 @@ initializeDatabase().then(() => {
   console.log('[Backend] MySQL database initialized');
 }).catch((error) => {
   console.error('[Backend] Failed to initialize MySQL database:', error);
+  console.warn('[Backend] Backend will continue to run, but database operations will fail');
 });
 
 app.use("*", cors());
