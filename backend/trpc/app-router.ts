@@ -53,6 +53,8 @@ import { legalDashboardProcedure } from "./routes/admin/dashboard/legal/route";
 import { complaintsDetailProcedure } from "./routes/admin/dashboard/complaints-detail/route";
 import { caseDetailProcedure } from "./routes/admin/dashboard/case-detail/route";
 import { getNewComplaintsProcedure } from "./routes/admin/dashboard/new-complaints/route";
+import { listMessagesProcedure, sendMessageProcedure as adminSendMessage } from "./routes/admin/communications/list-messages/route";
+import { listDocumentsProcedure } from "./routes/admin/documents/list-documents/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -128,6 +130,13 @@ export const appRouter = createTRPCRouter({
       complaintsDetail: complaintsDetailProcedure,
       caseDetail: caseDetailProcedure,
       newComplaints: getNewComplaintsProcedure,
+    }),
+    communications: createTRPCRouter({
+      listMessages: listMessagesProcedure,
+      sendMessage: adminSendMessage,
+    }),
+    documents: createTRPCRouter({
+      listDocuments: listDocumentsProcedure,
     }),
   }),
 });

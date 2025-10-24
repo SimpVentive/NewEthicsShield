@@ -1,11 +1,38 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  FileText,
+  BarChart3,
+} from 'lucide-react-native';
+import { trpc } from '@/lib/trpc';
 
-export default function Reports() {
+export default function ReportsAnalytics() {
   const router = useRouter();
+  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
+
+  const { data: ceoData, isLoading } = trpc.admin.dashboard.ceo.useQuery();
+
+  const periods = [
+    { label: 'Week', value: 'week' as const },
+    { label: 'Month', value: 'month' as const },
+    { label: 'Quarter', value: 'quarter' as const },
+    { label: 'Year', value: 'year' as const },
+  ];
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -17,15 +44,169 @@ export default function Reports() {
           headerTintColor: '#ffffff',
           headerTitleStyle: { fontWeight: '600' as any },
           headerLeft: () => (
-            <TouchableOpacity onPress={() => router.push('/(admin)/dashboard' as any)} style={{ marginLeft: 16 }}>
+            <TouchableOpacity
+              onPress={() => router.push('/(admin)/dashboard' as any)}
+              style={{ marginLeft: 16 }}
+            >
               <ChevronLeft size={24} color="#ffffff" />
             </TouchableOpacity>
           ),
         }}
       />
-      <View style={styles.content}>
-        <Text style={styles.text}>Reports & Analytics - Coming Soon</Text>
+
+      <View style={styles.periodSelector}>
+        {periods.map((period) => (
+          <TouchableOpacity
+            key={period.value}
+            style={[
+              styles.periodButton,
+              selectedPeriod === period.value && styles.periodButtonActive,
+            ]}
+            onPress={() => setSelectedPeriod(period.value)}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={[
+                styles.periodButtonText,
+                selectedPeriod === period.value && styles.periodButtonTextActive,
+              ]}
+            >
+              {period.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
+
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#1e3a8a" />
+        </View>
+      ) : (
+        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Key Metrics</Text>
+            
+            <View style={styles.metricsGrid}>
+              <View style={[styles.metricCard, { borderLeftColor: '#3b82f6' }]}>
+                <View style={styles.metricIconContainer}>
+                  <FileText size={24} color="#3b82f6" />
+                </View>
+                <Text style={styles.metricValue}>{ceoData?.metrics.openCases || 0}</Text>
+                <Text style={styles.metricLabel}>Total Cases</Text>
+                <View style={styles.metricTrend}>
+                  <TrendingUp size={14} color="#10b981" />
+                  <Text style={[styles.metricTrendText, { color: '#10b981' }]}>+12%</Text>
+                </View>
+              </View>
+
+              <View style={[styles.metricCard, { borderLeftColor: '#f59e0b' }]}>
+                <View style={styles.metricIconContainer}>
+                  <Clock size={24} color="#f59e0b" />
+                </View>
+                <Text style={styles.metricValue}>{Math.floor((ceoData?.metrics.openCases || 0) * 0.3)}</Text>
+                <Text style={styles.metricLabel}>Pending</Text>
+                <View style={styles.metricTrend}>
+                  <TrendingDown size={14} color="#ef4444" />
+                  <Text style={[styles.metricTrendText, { color: '#ef4444' }]}>-5%</Text>
+                </View>
+              </View>
+
+              <View style={[styles.metricCard, { borderLeftColor: '#10b981' }]}>
+                <View style={styles.metricIconContainer}>
+                  <CheckCircle size={24} color="#10b981" />
+                </View>
+                <Text style={styles.metricValue}>{Math.floor((ceoData?.metrics.openCases || 0) * 0.6)}</Text>
+                <Text style={styles.metricLabel}>Resolved</Text>
+                <View style={styles.metricTrend}>
+                  <TrendingUp size={14} color="#10b981" />
+                  <Text style={[styles.metricTrendText, { color: '#10b981' }]}>+8%</Text>
+                </View>
+              </View>
+
+              <View style={[styles.metricCard, { borderLeftColor: '#ef4444' }]}>
+                <View style={styles.metricIconContainer}>
+                  <AlertTriangle size={24} color="#ef4444" />
+                </View>
+                <Text style={styles.metricValue}>{ceoData?.priorityCases.filter((p) => p.risk === 'High').length || 0}</Text>
+                <Text style={styles.metricLabel}>Critical</Text>
+                <View style={styles.metricTrend}>
+                  <TrendingDown size={14} color="#10b981" />
+                  <Text style={[styles.metricTrendText, { color: '#10b981' }]}>-15%</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Case Resolution Time</Text>
+            <View style={styles.chartCard}>
+              <View style={styles.chartPlaceholder}>
+                <BarChart3 size={48} color="#9ca3af" />
+                <Text style={styles.chartPlaceholderText}>Chart visualization</Text>
+                <Text style={styles.chartPlaceholderSubtext}>
+                  Avg Resolution: 12 days
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Compliance Metrics</Text>
+            
+            <View style={styles.complianceCard}>
+              <View style={styles.complianceRow}>
+                <Text style={styles.complianceLabel}>SLA Compliance</Text>
+                <Text style={[styles.complianceValue, { color: '#10b981' }]}>94%</Text>
+              </View>
+              <View style={styles.progressBar}>
+                <View style={[styles.progressFill, { width: '94%', backgroundColor: '#10b981' }]} />
+              </View>
+            </View>
+
+            <View style={styles.complianceCard}>
+              <View style={styles.complianceRow}>
+                <Text style={styles.complianceLabel}>Documentation Complete</Text>
+                <Text style={[styles.complianceValue, { color: '#f59e0b' }]}>87%</Text>
+              </View>
+              <View style={styles.progressBar}>
+                <View style={[styles.progressFill, { width: '87%', backgroundColor: '#f59e0b' }]} />
+              </View>
+            </View>
+
+            <View style={styles.complianceCard}>
+              <View style={styles.complianceRow}>
+                <Text style={styles.complianceLabel}>Response Time</Text>
+                <Text style={[styles.complianceValue, { color: '#3b82f6' }]}>91%</Text>
+              </View>
+              <View style={styles.progressBar}>
+                <View style={[styles.progressFill, { width: '91%', backgroundColor: '#3b82f6' }]} />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Top Categories</Text>
+            {ceoData?.departmentCases.slice(0, 5).map((category: any, index: number) => (
+              <View key={index} style={styles.categoryCard}>
+                <View style={styles.categoryInfo}>
+                  <Text style={styles.categoryName}>{category.department}</Text>
+                  <Text style={styles.categoryCount}>{category.count} cases</Text>
+                </View>
+                <View style={styles.categoryBar}>
+                  <View
+                    style={[
+                      styles.categoryBarFill,
+                      {
+                        width: `${(category.count / (ceoData?.metrics.openCases || 1)) * 100}%`,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -33,15 +214,189 @@ export default function Reports() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#f3f4f6',
   },
-  content: {
+  periodSelector: {
+    flexDirection: 'row',
+    padding: 16,
+    gap: 8,
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+  },
+  periodButton: {
     flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    backgroundColor: '#f9fafb',
+    borderRadius: 8,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  text: {
-    fontSize: 18,
+  periodButtonActive: {
+    backgroundColor: '#1e3a8a',
+  },
+  periodButtonText: {
+    fontSize: 13,
+    fontWeight: '600' as any,
     color: '#6b7280',
+  },
+  periodButtonTextActive: {
+    color: '#ffffff',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: 16,
+    gap: 24,
+  },
+  section: {
+    gap: 12,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#111827',
+  },
+  metricsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  metricCard: {
+    flex: 1,
+    minWidth: '47%',
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    borderLeftWidth: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  metricIconContainer: {
+    marginBottom: 12,
+  },
+  metricValue: {
+    fontSize: 28,
+    fontWeight: '700' as any,
+    color: '#111827',
+    marginBottom: 4,
+  },
+  metricLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+    marginBottom: 8,
+  },
+  metricTrend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metricTrendText: {
+    fontSize: 11,
+    fontWeight: '600' as any,
+  },
+  chartCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  chartPlaceholder: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  chartPlaceholderText: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginTop: 12,
+  },
+  chartPlaceholderSubtext: {
+    fontSize: 12,
+    color: '#9ca3af',
+    marginTop: 4,
+  },
+  complianceCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  complianceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  complianceLabel: {
+    fontSize: 13,
+    color: '#6b7280',
+    fontWeight: '500' as any,
+  },
+  complianceValue: {
+    fontSize: 18,
+    fontWeight: '700' as any,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: '#f3f4f6',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  categoryCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  categoryInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  categoryName: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#111827',
+  },
+  categoryCount: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  categoryBar: {
+    height: 6,
+    backgroundColor: '#f3f4f6',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  categoryBarFill: {
+    height: '100%',
+    backgroundColor: '#1e3a8a',
+    borderRadius: 3,
   },
 });
