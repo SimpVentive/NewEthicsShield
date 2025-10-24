@@ -35,6 +35,16 @@ export default function TestConnectionScreen() {
     });
   };
 
+  const getBackendUrl = () => {
+    if (process.env.EXPO_PUBLIC_RORK_API_BASE_URL) {
+      return process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
+    }
+    if (typeof window !== 'undefined') {
+      return window.location.origin;
+    }
+    return 'http://localhost:3000';
+  };
+
   const runTests = async () => {
     setIsRunning(true);
     setTests([]);
@@ -43,44 +53,54 @@ export default function TestConnectionScreen() {
       {
         name: 'Environment Variables',
         test: async () => {
-          const hasBaseUrl = !!process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
-          const baseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
-          
-          if (!hasBaseUrl || !baseUrl) {
-            throw new Error('EXPO_PUBLIC_RORK_API_BASE_URL is not set');
-          }
+          const envBaseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
+          const computedUrl = getBackendUrl();
           
           return {
-            message: 'Environment variables configured',
-            details: { baseUrl }
+            message: envBaseUrl ? 'Using configured URL' : 'Using computed URL (normal for Rork platform)',
+            details: { 
+              envBaseUrl: envBaseUrl || '(not set - will use origin)',
+              computedUrl,
+              isWeb: typeof window !== 'undefined'
+            }
           };
         }
       },
       {
         name: 'Backend API Health',
         test: async () => {
-          let baseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
-          
-          if (!baseUrl) {
-            if (typeof window !== 'undefined') {
-              baseUrl = window.location.origin;
-            } else {
-              throw new Error('Base URL not configured and not in browser environment');
-            }
-          }
+          const baseUrl = getBackendUrl();
           
           console.log('[Test] Testing backend at:', baseUrl);
-          const response = await fetch(baseUrl);
-          const data = await response.json();
           
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 10000);
+          
+          try {
+            const response = await fetch(baseUrl, {
+              signal: controller.signal,
+              headers: { 'Accept': 'application/json' }
+            });
+            clearTimeout(timeoutId);
+            
+            if (!response.ok) {
+              const text = await response.text();
+              throw new Error(`HTTP ${response.status}: ${response.statusText}. Response: ${text.substring(0, 100)}`);
+            }
+            
+            const data = await response.json();
+            
+            return {
+              message: 'Backend is responding',
+              details: { ...data, url: baseUrl, status: response.status }
+            };
+          } catch (error: any) {
+            clearTimeout(timeoutId);
+            if (error.name === 'AbortError') {
+              throw new Error(`Request timeout after 10s. Backend may not be running at ${baseUrl}`);
+            }
+            throw new Error(`Cannot reach backend at ${baseUrl}: ${error.message}`);
           }
-          
-          return {
-            message: 'Backend is responding',
-            details: { ...data, url: baseUrl }
-          };
         }
       },
       {
