@@ -345,11 +345,29 @@ EthicsShield is an enterprise-grade, cross-platform mobile and web application d
 ### Database Stack
 
 **Primary Database:**
-- **PostgreSQL** - v15+ - Relational database
-  - **Extensions:**
-    - uuid-ossp - UUID generation
-    - pg_trgm - Full-text search (future)
-    - pgcrypto - Encryption functions
+- **MySQL** - v8.0+ - Relational database
+  - **Storage Engine:** InnoDB (ACID compliance)
+  - **Character Set:** utf8mb4_unicode_ci
+  - **Features:**
+    - UUID() function for primary keys
+    - JSON data type support
+    - Full-text search indexes
+    - Foreign key constraints
+    - CHECK constraints
+    - Views for complex queries
+
+**Database Client:**
+- **mysql2** - v3.x - Fast MySQL client for Node.js
+  - Promise-based API
+  - Prepared statements (SQL injection prevention)
+  - Connection pooling
+  - Transaction support
+
+**Security Library:**
+- **bcryptjs** - v2.x - Password hashing
+  - 12 salt rounds
+  - One-way encryption
+  - Brute force protection
 
 **Caching (Planned):**
 - **Redis** - v7+ - In-memory cache
@@ -357,9 +375,6 @@ EthicsShield is an enterprise-grade, cross-platform mobile and web application d
   - OTP codes
   - Rate limiting
   - Query caching
-
-**Database Client:**
-- **pg** (node-postgres) - PostgreSQL client library
 
 ### Infrastructure & DevOps
 
@@ -950,90 +965,145 @@ export const createContext = async ({ req }: { req: Request }) => {
 export type Context = Awaited<ReturnType<typeof createContext>>;
 ```
 
-### Service Layer Pattern
+### Repository Pattern
 
-**Service Modules:**
+**MySQLRepository Class:**
 
-Each domain has a service module:
+Centralized data access layer with type-safe operations:
 
 ```typescript
-// services/ComplaintService.ts
-export class ComplaintService {
-  constructor(private db: DatabaseClient) {}
-  
-  async createComplaint(data: ComplaintInput): Promise<Complaint> {
-    // Validation
-    this.validateComplaint(data);
-    
-    // Generate complaint ID
-    const complaintId = await this.generateComplaintId(data.organization_id);
-    
-    // Insert into database
-    const complaint = await this.db.query(/* INSERT */);
-    
-    // Create timeline entry
-    await this.createTimelineEntry(complaint.id, 'submitted');
-    
-    // Audit log
-    await this.auditLog('complaint_created', complaint.id);
-    
-    // Send notification
-    await this.notificationService.notifyAdmins(complaint);
-    
-    return complaint;
+// backend/db/mysql-repository.ts
+export class MySQLRepository {
+  private async logAudit(data: Omit<AuditLog, 'id' | 'timestamp'>): Promise<void> {
+    // Centralized audit logging
+  }
+
+  async createComplaint(data: Omit<Complaint, 'id' | 'created_at' | 'updated_at'>): Promise<Complaint> {
+    const mysql = getMySQL();
+
+    // Use transaction for consistency
+    return mysql.transaction(async (conn) => {
+      // Insert complaint
+      await conn.execute(
+        `INSERT INTO complaints (id, complaint_id, organization_id, ...)
+         VALUES (UUID(), ?, ?, ...)`,
+        [data.complaint_id, data.organization_id, ...]
+      );
+
+      // Get created complaint
+      const [complaints] = await conn.query(
+        `SELECT * FROM complaints WHERE id = LAST_INSERT_ID()`
+      );
+      const complaint = complaints[0];
+
+      // Create timeline entry
+      await conn.execute(
+        `INSERT INTO complaint_timeline (id, complaint_id, event_type, description)
+         VALUES (UUID(), ?, 'complaint_filed', ?)`,
+        [complaint.id, `Complaint filed via ${data.filing_mode}`]
+      );
+
+      // Audit log
+      await this.logAudit({
+        action_type: 'complaint_created',
+        table_name: 'complaints',
+        record_id: complaint.id,
+        new_value: { complaint_id: complaint.complaint_id },
+        is_sensitive_data: true,
+      });
+
+      return complaint;
+    });
+  }
+
+  async generateComplaintId(location: string, year: number): Promise<string> {
+    const mysql = getMySQL();
+    const [result] = await mysql.query(
+      `SELECT COUNT(*) as count FROM complaints WHERE YEAR(filing_date) = ?`,
+      [year]
+    );
+    const count = result[0].count + 1;
+    return `POSH/${location.toUpperCase()}/${year}/${String(count).padStart(4, '0')}`;
   }
   
-  private validateComplaint(data: ComplaintInput) {
-    if (data.description.length < 100) {
-      throw new Error('Description must be at least 100 words');
-    }
-    // More validation...
-  }
-  
-  private async generateComplaintId(orgId: string): Promise<string> {
-    // POSH/LOCATION/YYYY/0001 format
-    const year = new Date().getFullYear();
-    const count = await this.getComplaintCountForYear(orgId, year);
-    return `POSH/HYD/${year}/${String(count + 1).padStart(4, '0')}`;
-  }
-  
-  // More methods...
+  // More methods: get, list, update, delete...
 }
 ```
 
 ### Database Layer
 
-**Query Pattern:**
+**MySQL Client Pattern:**
 
 ```typescript
-// db/client.ts
-import { Pool } from 'pg';
+// backend/db/mysql-client.ts
+import mysql from 'mysql2/promise';
+import bcrypt from 'bcryptjs';
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: 20, // Connection pool size
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
-});
+class MySQLClient {
+  private pool: mysql.Pool;
 
-export const db = {
-  query: async (text: string, params?: any[]) => {
-    const start = Date.now();
-    const res = await pool.query(text, params);
-    const duration = Date.now() - start;
-    console.log('Executed query', { text, duration, rows: res.rowCount });
-    return res;
-  },
-  
-  getClient: async () => {
-    const client = await pool.connect();
-    return client;
-  },
-};
+  constructor() {
+    this.pool = mysql.createPool({
+      host: process.env.MYSQL_HOST,
+      port: parseInt(process.env.MYSQL_PORT || '3306'),
+      user: process.env.MYSQL_USER,
+      password: process.env.MYSQL_PASSWORD,
+      database: process.env.MYSQL_DATABASE,
+      connectionLimit: 100, // Connection pool size
+      queueLimit: 0,
+      waitForConnections: true,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 10000,
+    });
+  }
 
-// Usage in route
-const result = await db.query(
-  'SELECT * FROM complaints WHERE id = $1',
+  async query<T = any>(sql: string, params?: any[]): Promise<T[]> {
+    const [rows] = await this.pool.execute(sql, params);
+    return rows as T[];
+  }
+
+  async execute(sql: string, params?: any[]): Promise<void> {
+    await this.pool.execute(sql, params);
+  }
+
+  async transaction<T>(callback: (conn: mysql.PoolConnection) => Promise<T>): Promise<T> {
+    const connection = await this.pool.getConnection();
+    await connection.beginTransaction();
+    try {
+      const result = await callback(connection);
+      await connection.commit();
+      return result;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  async hashPassword(password: string): Promise<string> {
+    return bcrypt.hash(password, 12);
+  }
+
+  async verifyPassword(password: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(password, hash);
+  }
+
+  async healthCheck(): Promise<boolean> {
+    try {
+      await this.query('SELECT 1');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export const mysqlClient = new MySQLClient();
+
+// Usage in repository
+const result = await mysql.query(
+  'SELECT * FROM complaints WHERE id = ?',
   [complaintId]
 );
 ```
@@ -1113,31 +1183,48 @@ const schema = z.object({
 
 ## 7. Database Architecture
 
+### Database Technology
+
+**Primary Database:** MySQL 8.0+
+- **Storage Engine:** InnoDB (ACID compliance, foreign key support)
+- **Character Set:** utf8mb4_unicode_ci (full Unicode support)
+- **Connection Pooling:** mysql2/promise with optimized settings
+- **Connection Pool Size:** 100 concurrent connections (configurable)
+- **Connection Timeout:** 10 seconds
+- **Keep-Alive:** Enabled with 10-second initial delay
+
 ### Schema Overview
 
-**16 Main Tables:**
+**17 Main Tables:**
 
-1. **organizations** - Organization master data
-2. **icc_committees** - ICC composition and details
-3. **icc_members** - Committee member records
-4. **aggrieved_women** - Complainant information
-5. **complaints** - Main complaint records
-6. **complaint_timeline** - Event history
-7. **inquiries** - Investigation details
-8. **conciliation** - Conciliation records
-9. **interim_relief** - Interim relief measures
-10. **actions_taken** - Disciplinary actions
-11. **false_complaint_actions** - Actions for false complaints
-12. **annual_reports** - Section 21 annual reports
-13. **awareness_programs** - Training records
-14. **policy_displays** - Policy compliance tracking
-15. **evidence_files** - File metadata
-16. **audit_logs** - Comprehensive audit trail
+1. **users** - Authentication and authorization
+2. **organizations** - Organization master data
+3. **icc_committees** - ICC composition and details
+4. **icc_members** - Committee member records
+5. **aggrieved_women** - Complainant information
+6. **complaints** - Main complaint records
+7. **complaint_timeline** - Event history
+8. **inquiries** - Investigation details
+9. **conciliation** - Conciliation records
+10. **interim_relief** - Interim relief measures
+11. **actions_taken** - Disciplinary actions
+12. **false_complaint_actions** - Actions for false complaints
+13. **annual_reports** - Section 21 annual reports
+14. **awareness_programs** - Training records
+15. **policy_displays** - Policy compliance tracking
+16. **evidence_files** - File metadata
+17. **audit_logs** - Comprehensive audit trail
 
 ### Entity Relationship Diagram
 
 ```
 ┌─────────────────┐
+│     users       │
+│   (Auth/Authz)  │
+└────────┬────────┘
+         │
+         │
+┌────────┴────────┐
 │ organizations   │
 └────────┬────────┘
          │
@@ -1145,13 +1232,13 @@ const schema = z.object({
          │          │          │          │
     ┌────┴────┐ ┌──┴────┐ ┌───┴──────┐ ┌┴────────────┐
     │   ICC   │ │ users │ │complaints│ │annual_      │
-    │committees│ │       │ │          │ │reports      │
+    │committees│ │  ref  │ │          │ │reports      │
     └────┬────┘ └───────┘ └────┬─────┘ └─────────────┘
          │                     │
-    ┌────┴──────┐              │
-    │    ICC    │              │
-    │  members  │              │
-    └───────────┘              │
+    ┌────┴──────┐         ┌────┴────────┐
+    │    ICC    │         │ aggrieved_  │
+    │  members  │         │   women     │
+    └───────────┘         └─────────────┘
                                │
          ┌─────────────────────┼─────────────────────┐
          │                     │                     │
@@ -1166,6 +1253,11 @@ const schema = z.object({
     │ actions │ │interim│ │concilia- │ │false_actions│
     │  taken  │ │relief │ │   tion   │ │             │
     └─────────┘ └───────┘ └──────────┘ └─────────────┘
+                    │
+              ┌─────┴─────┐
+              │audit_logs │
+              │(All tables)│
+              └───────────┘
 ```
 
 ### Key Constraints
@@ -1332,21 +1424,53 @@ END;
 $$ LANGUAGE plpgsql;
 ```
 
+### Database Client Architecture
+
+**Three-Layer Approach:**
+
+1. **mysql-client.ts** - Low-level MySQL connection management
+   - Connection pooling
+   - Transaction support
+   - Security utilities (password hashing, verification)
+   - Batch operations
+   - Health checks
+
+2. **mysql-repository.ts** - Data access layer
+   - Type-safe CRUD operations
+   - Business logic validation
+   - Audit logging integration
+   - Complex query handlers
+
+3. **client.ts** - Database lifecycle management
+   - Initialization and shutdown
+   - Connection pool monitoring
+   - Health check endpoints
+
 ### Database Backup Strategy
 
 **Backup Approach:**
 
-1. **Full Backups** - Daily at 2 AM
-2. **Incremental Backups** - Every 6 hours
-3. **Transaction Log Backups** - Every 15 minutes
+1. **Full Backups** - Daily at 2 AM using mysqldump
+2. **Incremental Backups** - Every 6 hours using binary logs
+3. **Binary Log Backups** - Continuous for point-in-time recovery
 4. **Retention Policy**:
    - Daily backups: 30 days
    - Weekly backups: 3 months
    - Monthly backups: 7 years (legal requirement)
 
 **Point-in-Time Recovery:**
-- Can restore to any point in last 30 days
-- Uses PostgreSQL WAL (Write-Ahead Logging)
+- Can restore to any point using binary logs
+- MySQL binary log (binlog) based recovery
+- Automated backup script with S3/cloud storage upload
+
+**Backup Script:**
+```bash
+#!/bin/bash
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+mysqldump posh_compliance | gzip > backup_$TIMESTAMP.sql.gz
+# Upload to cloud storage
+# Clean up old backups
+```
 
 ---
 
@@ -2607,20 +2731,25 @@ export async function createComplaint(
 
 **Decision:** Type safety and developer experience are critical.
 
-### Why PostgreSQL?
+### Why MySQL?
 
 **Pros:**
-✅ Robust and reliable  
-✅ ACID compliance  
-✅ Advanced features (JSONB, full-text search)  
-✅ Great performance for complex queries  
-✅ Open source with commercial support  
+✅ Robust and proven reliability  
+✅ ACID compliance with InnoDB  
+✅ Excellent performance for read-heavy workloads  
+✅ Strong community and ecosystem  
+✅ Native JSON support (MySQL 8.0+)  
+✅ Full-text search capabilities  
+✅ Easy replication and scaling  
+✅ Widely adopted with extensive documentation  
+✅ Strong tooling and management interfaces  
 
 **Cons:**
-❌ More complex than NoSQL for simple data  
-❌ Vertical scaling limitations (mitigated by replication)  
+❌ Less advanced than PostgreSQL for some features  
+❌ JSON support not as mature as PostgreSQL's JSONB  
+❌ Some limitations in complex query optimization  
 
-**Decision:** Complex relational data and statutory compliance requirements.
+**Decision:** MySQL provides excellent performance, reliability, and maturity for compliance-critical applications. The combination of InnoDB storage engine, connection pooling, and proper indexing meets all performance and security requirements.
 
 ---
 
