@@ -3,6 +3,7 @@ import { mysqlRepository } from './mysql-repository';
 
 export { connectMySQL, getMySQL };
 export { mysqlRepository as repository };
+export { mysqlRepository as db };
 export { MySQLClient } from './mysql-client';
 export { MySQLRepository } from './mysql-repository';
 export * from './types';

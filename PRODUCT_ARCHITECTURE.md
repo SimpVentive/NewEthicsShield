@@ -3,7 +3,7 @@
 ## Document Information
 - **Product**: EthicsShield - POSH Compliance Management Platform
 - **Version**: 1.0
-- **Last Updated**: January 2025
+- **Last Updated**: January 2025 (Database Schema Update: October 2024)
 - **Audience**: Technical Teams, Architects, Developers
 - **Document Type**: Architecture Documentation
 
@@ -75,8 +75,8 @@ EthicsShield is an enterprise-grade, cross-platform mobile and web application d
 ┌──────────────────────────┴──────────────────────────────────┐
 │                     Data Layer                               │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │  PostgreSQL  │  │ File Storage │  │  Redis Cache │      │
-│  │   Database   │  │   (S3/GCS)   │  │              │      │
+│  │    MySQL     │  │ File Storage │  │  Redis Cache │      │
+│  │   Database   │  │   (S3/GCS)   │  │   (Planned)  │      │
 │  └──────────────┘  └──────────────┘  └──────────────┘      │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -92,7 +92,7 @@ EthicsShield is an enterprise-grade, cross-platform mobile and web application d
 - **Frontend**: Universal React Native application (single codebase for iOS, Android, Web)
 - **Backend**: Node.js monolith with modular service organization
 - **Communication**: Type-safe RPC calls via tRPC
-- **Data**: PostgreSQL relational database with JSON support
+- **Data**: MySQL 8.0 relational database with JSON support and connection pooling
 
 **Rationale:**
 - Faster development and deployment for MVP
