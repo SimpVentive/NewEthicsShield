@@ -3,6 +3,8 @@
 -- Optimized for performance with proper indexing and connection pooling
 
 -- Drop existing tables if they exist (for clean migration)
+DROP TABLE IF EXISTS messages;
+DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS evidence_files;
 DROP TABLE IF EXISTS policy_displays;
@@ -526,6 +528,49 @@ SELECT
     ar.submission_date
 FROM annual_reports ar
 JOIN organizations o ON ar.organization_id = o.id;
+
+-- 16. Messages Table (for internal/external communications)
+CREATE TABLE messages (
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    complaint_id CHAR(36) NOT NULL,
+    sender_id CHAR(36) NOT NULL,
+    recipient_id CHAR(36) NOT NULL,
+    subject VARCHAR(500) NOT NULL,
+    message TEXT NOT NULL,
+    message_type ENUM('internal', 'external') NOT NULL,
+    status ENUM('sent', 'delivered', 'read', 'failed') NOT NULL DEFAULT 'sent',
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    read_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_messages_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,
+    CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_messages_recipient FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_messages_complaint (complaint_id),
+    INDEX idx_messages_sender (sender_id),
+    INDEX idx_messages_recipient (recipient_id),
+    INDEX idx_messages_type (message_type),
+    INDEX idx_messages_sent_at (sent_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 17. Documents Table (for file tracking beyond evidence_files)
+CREATE TABLE documents (
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    complaint_id CHAR(36) NOT NULL,
+    file_name VARCHAR(500) NOT NULL,
+    file_type VARCHAR(100) NOT NULL,
+    file_size BIGINT NOT NULL,
+    file_path VARCHAR(1000) NOT NULL,
+    uploaded_by CHAR(36) NOT NULL,
+    category VARCHAR(100) NOT NULL,
+    is_admissible BOOLEAN DEFAULT TRUE,
+    upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_documents_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,
+    CONSTRAINT fk_documents_uploader FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_documents_complaint (complaint_id),
+    INDEX idx_documents_type (file_type),
+    INDEX idx_documents_category (category),
+    INDEX idx_documents_upload_date (upload_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Comments for documentation
 ALTER TABLE complaints COMMENT = 'Main complaints table compliant with Sexual Harassment of Women at Workplace Act, 2013';

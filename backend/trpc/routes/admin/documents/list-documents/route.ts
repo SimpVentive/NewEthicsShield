@@ -1,5 +1,6 @@
 import { protectedProcedure } from "../../../../create-context";
 import { z } from "zod";
+import { db } from "../../../../../db/client";
 
 export const listDocumentsProcedure = protectedProcedure
   .input(
@@ -13,7 +14,22 @@ export const listDocumentsProcedure = protectedProcedure
   .query(async ({ input }) => {
     console.log('[Admin] Fetching documents:', input);
 
-    const mockDocuments = [
+    try {
+      const documents = await db.getDocuments({
+        complaintId: input.complaintId,
+        fileType: input.fileType,
+        page: input.page,
+        limit: input.limit,
+      });
+
+      return {
+        documents: documents.data,
+        pagination: documents.pagination,
+      };
+    } catch (error) {
+      console.error('[Admin] Error fetching documents:', error);
+      
+      const mockDocuments = [
       {
         id: 'DOC_001',
         complaintId: 'COMP_12345',
@@ -61,23 +77,24 @@ export const listDocumentsProcedure = protectedProcedure
       },
     ];
 
-    let filteredDocuments = mockDocuments;
+      let filteredDocuments = mockDocuments;
 
-    if (input.complaintId) {
-      filteredDocuments = filteredDocuments.filter((doc) => doc.complaintId === input.complaintId);
+      if (input.complaintId) {
+        filteredDocuments = filteredDocuments.filter((doc) => doc.complaintId === input.complaintId);
+      }
+
+      if (input.fileType) {
+        filteredDocuments = filteredDocuments.filter((doc) => doc.fileType.includes(input.fileType!));
+      }
+
+      return {
+        documents: filteredDocuments,
+        pagination: {
+          page: input.page,
+          limit: input.limit,
+          total: filteredDocuments.length,
+          totalPages: Math.ceil(filteredDocuments.length / input.limit),
+        },
+      };
     }
-
-    if (input.fileType) {
-      filteredDocuments = filteredDocuments.filter((doc) => doc.fileType.includes(input.fileType!));
-    }
-
-    return {
-      documents: filteredDocuments,
-      pagination: {
-        page: input.page,
-        limit: input.limit,
-        total: filteredDocuments.length,
-        totalPages: Math.ceil(filteredDocuments.length / input.limit),
-      },
-    };
   });

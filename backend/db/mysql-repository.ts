@@ -632,6 +632,211 @@ export class MySQLRepository {
     const count = result[0].count + 1;
     return `POSH/${location.toUpperCase()}/${year}/${String(count).padStart(4, '0')}`;
   }
+
+  async getMessages(filters: {
+    complaintId?: string;
+    userId?: string;
+    messageType?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{ data: any[]; pagination: any }> {
+    const mysql = getMySQL();
+    
+    let whereConditions: string[] = [];
+    let params: any[] = [];
+
+    if (filters.complaintId) {
+      whereConditions.push('m.complaint_id = ?');
+      params.push(filters.complaintId);
+    }
+    if (filters.userId) {
+      whereConditions.push('(m.sender_id = ? OR m.recipient_id = ?)');
+      params.push(filters.userId, filters.userId);
+    }
+    if (filters.messageType && filters.messageType !== 'all') {
+      whereConditions.push('m.message_type = ?');
+      params.push(filters.messageType);
+    }
+
+    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
+
+    const [countResult] = await mysql.query<any[]>(
+      `SELECT COUNT(*) as total FROM messages m ${whereClause}`,
+      params
+    );
+    const total = countResult[0].total;
+
+    const limit = filters.limit || 50;
+    const page = filters.page || 1;
+    const offset = (page - 1) * limit;
+
+    const messagesResult = await mysql.query<any[]>(
+      `SELECT 
+        m.*,
+        c.complaint_id as caseId,
+        sender.name as sender_name,
+        sender.role as sender_role,
+        recipient.name as recipient_name,
+        recipient.role as recipient_role
+       FROM messages m
+       LEFT JOIN complaints c ON m.complaint_id = c.id
+       LEFT JOIN users sender ON m.sender_id = sender.id
+       LEFT JOIN users recipient ON m.recipient_id = recipient.id
+       ${whereClause} 
+       ORDER BY m.sent_at DESC 
+       LIMIT ? OFFSET ?`,
+      [...params, limit, offset]
+    );
+
+    const formattedMessages = messagesResult.map((msg: any) => ({
+      id: msg.id,
+      complaintId: msg.complaint_id,
+      caseId: msg.caseId,
+      sender: {
+        id: msg.sender_id,
+        name: msg.sender_name,
+        role: msg.sender_role,
+      },
+      recipient: {
+        id: msg.recipient_id,
+        name: msg.recipient_name,
+        role: msg.recipient_role,
+      },
+      subject: msg.subject,
+      message: msg.message,
+      messageType: msg.message_type,
+      status: msg.status,
+      sentAt: msg.sent_at,
+      readAt: msg.read_at,
+    }));
+
+    return {
+      data: formattedMessages,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async createMessage(data: {
+    complaintId: string;
+    senderId: string;
+    recipientId: string;
+    subject: string;
+    message: string;
+    messageType: string;
+  }): Promise<string> {
+    const mysql = getMySQL();
+
+    await mysql.execute(
+      `INSERT INTO messages (id, complaint_id, sender_id, recipient_id, subject, message, message_type, status)
+       VALUES (UUID(), ?, ?, ?, ?, ?, ?, 'delivered')`,
+      [
+        data.complaintId,
+        data.senderId,
+        data.recipientId,
+        data.subject,
+        data.message,
+        data.messageType,
+      ]
+    );
+
+    const message = await mysql.queryOne<any>(
+      `SELECT id FROM messages WHERE complaint_id = ? AND sender_id = ? ORDER BY sent_at DESC LIMIT 1`,
+      [data.complaintId, data.senderId]
+    );
+
+    if (!message) {
+      throw new Error('Failed to create message');
+    }
+
+    await this.logAudit({
+      user_id: data.senderId,
+      action_type: 'message_sent',
+      table_name: 'messages',
+      record_id: message.id,
+      new_value: { subject: data.subject, messageType: data.messageType },
+      is_sensitive_data: false,
+    });
+
+    return message.id;
+  }
+
+  async getDocuments(filters: {
+    complaintId?: string;
+    fileType?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{ data: any[]; pagination: any }> {
+    const mysql = getMySQL();
+    
+    let whereConditions: string[] = [];
+    let params: any[] = [];
+
+    if (filters.complaintId) {
+      whereConditions.push('d.complaint_id = ?');
+      params.push(filters.complaintId);
+    }
+    if (filters.fileType) {
+      whereConditions.push('d.file_type LIKE ?');
+      params.push(`%${filters.fileType}%`);
+    }
+
+    const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
+
+    const [countResult] = await mysql.query<any[]>(
+      `SELECT COUNT(*) as total FROM documents d ${whereClause}`,
+      params
+    );
+    const total = countResult[0].total;
+
+    const limit = filters.limit || 50;
+    const page = filters.page || 1;
+    const offset = (page - 1) * limit;
+
+    const documentsResult = await mysql.query<any[]>(
+      `SELECT 
+        d.*,
+        c.complaint_id as caseId,
+        u.name as uploader_name
+       FROM documents d
+       LEFT JOIN complaints c ON d.complaint_id = c.id
+       LEFT JOIN users u ON d.uploaded_by = u.id
+       ${whereClause} 
+       ORDER BY d.upload_date DESC 
+       LIMIT ? OFFSET ?`,
+      [...params, limit, offset]
+    );
+
+    const formattedDocuments = documentsResult.map((doc: any) => ({
+      id: doc.id,
+      complaintId: doc.complaint_id,
+      caseId: doc.caseId,
+      fileName: doc.file_name,
+      fileType: doc.file_type,
+      fileSize: doc.file_size,
+      uploadDate: doc.upload_date,
+      uploadedBy: {
+        id: doc.uploaded_by,
+        name: doc.uploader_name,
+      },
+      isAdmissible: doc.is_admissible,
+      category: doc.category,
+    }));
+
+    return {
+      data: formattedDocuments,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
 }
 
 export const mysqlRepository = new MySQLRepository();
