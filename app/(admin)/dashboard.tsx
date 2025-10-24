@@ -25,6 +25,21 @@ interface TrendData {
   pending: number;
 }
 
+interface NewComplaint {
+  id: number;
+  complaintId: string;
+  filingDate: string;
+  status: string;
+  category: string;
+  harassmentType: string | null;
+  severity: string;
+  respondentName: string | null;
+  isAnonymous: boolean;
+  trackingId: string;
+  hoursSinceFiling: number;
+  isUrgent: boolean;
+}
+
 export default function AdminDashboard() {
   const router = useRouter();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
@@ -113,13 +128,13 @@ export default function AdminDashboard() {
     router.push(`/(admin)/complaints-detail?filter=all&category=${category}&view=cases` as any);
   };
 
-  const handleNewComplaintClick = (complaint: any) => {
+  const handleNewComplaintClick = (complaint: NewComplaint) => {
     if (complaint.category === 'POSH') {
       router.push(`/(admin)/case-detail?caseId=${complaint.id}` as any);
     } else {
       router.push(`/(admin)/case-detail?caseId=${complaint.id}` as any);
     }
-  };;
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -193,7 +208,7 @@ export default function AdminDashboard() {
               {newComplaintsData.total} complaint{newComplaintsData.total !== 1 ? 's' : ''} awaiting acknowledgment
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.notificationList}>
-              {newComplaintsData.complaints.slice(0, 5).map((complaint) => (
+              {newComplaintsData.complaints.slice(0, 5).map((complaint: NewComplaint) => (
                 <TouchableOpacity
                   key={complaint.id}
                   style={[
