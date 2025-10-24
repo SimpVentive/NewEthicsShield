@@ -14,19 +14,28 @@ initializeDatabase().then(() => {
   console.warn('[Backend] Backend will continue to run, but database operations will fail');
 });
 
-app.use("*", cors());
+app.use("*", cors({
+  origin: '*',
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+}));
+
+app.get("/", (c) => {
+  console.log('[Backend] Health check called');
+  return c.json({ status: "ok", message: "API is running", timestamp: new Date().toISOString() });
+});
 
 app.use(
-  "/trpc/*",
+  "/api/trpc/*",
   trpcServer({
-    endpoint: "/api/trpc",
     router: appRouter,
     createContext,
   })
 );
 
-app.get("/", (c) => {
-  return c.json({ status: "ok", message: "API is running" });
+app.onError((err, c) => {
+  console.error('[Backend] Error:', err);
+  return c.json({ error: err.message }, 500);
 });
 
 export default app;

@@ -59,9 +59,17 @@ export default function TestConnectionScreen() {
       {
         name: 'Backend API Health',
         test: async () => {
-          const baseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
-          if (!baseUrl) throw new Error('Base URL not configured');
+          let baseUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
           
+          if (!baseUrl) {
+            if (typeof window !== 'undefined') {
+              baseUrl = window.location.origin;
+            } else {
+              throw new Error('Base URL not configured and not in browser environment');
+            }
+          }
+          
+          console.log('[Test] Testing backend at:', baseUrl);
           const response = await fetch(baseUrl);
           const data = await response.json();
           
@@ -71,7 +79,7 @@ export default function TestConnectionScreen() {
           
           return {
             message: 'Backend is responding',
-            details: data
+            details: { ...data, url: baseUrl }
           };
         }
       },
