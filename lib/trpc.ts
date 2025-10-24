@@ -8,17 +8,21 @@ export const trpc = createTRPCReact<AppRouter>();
 const getBaseUrl = () => {
   if (process.env.EXPO_PUBLIC_RORK_API_BASE_URL) {
     const url = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
-    console.log('[tRPC] Using API base URL:', url);
+    console.log('[tRPC] Using configured API base URL:', url);
     return url;
   }
 
   if (typeof window !== 'undefined') {
     const origin = window.location.origin;
-    console.log('[tRPC] EXPO_PUBLIC_RORK_API_BASE_URL not set, using window.location.origin:', origin);
+    console.log('[tRPC] EXPO_PUBLIC_RORK_API_BASE_URL not set');
+    console.log('[tRPC] Falling back to window.location.origin:', origin);
+    console.log('[tRPC] Backend should be accessible at:', `${origin}/api/trpc`);
     return origin;
   }
 
-  console.warn('[tRPC] EXPO_PUBLIC_RORK_API_BASE_URL not set and not in browser, using empty base URL');
+  console.error('[tRPC] ⚠️  CRITICAL: Cannot determine backend URL');
+  console.error('[tRPC] Not in browser environment and EXPO_PUBLIC_RORK_API_BASE_URL not set');
+  console.error('[tRPC] Backend requests will fail');
   return '';
 };
 
