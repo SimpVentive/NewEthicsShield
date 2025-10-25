@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { SecureFileUpload, SecureFile } from '@/components/upload/SecureFileUpload';
@@ -12,9 +13,10 @@ import { fontSize, fontWeight, spacing } from '@/theme';
 export default function EvidenceScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
+  const { updateFiles, formData } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [files, setFiles] = useState<SecureFile[]>([]);
+  const [files, setFiles] = useState<SecureFile[]>(formData.files);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -28,7 +30,12 @@ export default function EvidenceScreen() {
 
   const handleContinue = () => {
     console.log('Evidence files:', files);
+    updateFiles(files);
     router.push('/review');
+  };
+
+  const handleFilesChange = (newFiles: SecureFile[]) => {
+    setFiles(newFiles);
   };
 
   return (
@@ -51,7 +58,7 @@ export default function EvidenceScreen() {
 
         <SecureFileUpload
           files={files}
-          onFilesChange={setFiles}
+          onFilesChange={handleFilesChange}
           complaintId="temp-complaint-id"
           testID="evidence-upload"
         />

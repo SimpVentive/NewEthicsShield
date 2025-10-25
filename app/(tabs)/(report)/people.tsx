@@ -5,24 +5,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus, X } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useComplaint, ComplaintPerson } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 
-interface Person {
-  id: string;
-  name: string;
-  role: string;
-}
+
 
 export default function PeopleInvolvedScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
+  const { updatePeople, formData } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [people, setPeople] = useState<Person[]>([
-    { id: '1', name: '', role: '' },
-  ]);
+  const [people, setPeople] = useState<ComplaintPerson[]>(
+    formData.people.length > 0
+      ? formData.people
+      : [{ id: '1', name: '', department: '', designation: '', location: '' }]
+  );
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -33,7 +33,7 @@ export default function PeopleInvolvedScreen() {
   ];
 
   const handleAddPerson = () => {
-    setPeople([...people, { id: Date.now().toString(), name: '', role: '' }]);
+    setPeople([...people, { id: Date.now().toString(), name: '', department: '', designation: '', location: '' }]);
   };
 
   const handleRemovePerson = (id: string) => {
@@ -42,14 +42,17 @@ export default function PeopleInvolvedScreen() {
     }
   };
 
-  const handleUpdatePerson = (id: string, field: 'name' | 'role', value: string) => {
+  const handleUpdatePerson = (id: string, field: keyof Omit<ComplaintPerson, 'id'>, value: string) => {
     setPeople(people.map((p) => (p.id === id ? { ...p, [field]: value } : p)));
   };
 
   const handleContinue = () => {
     console.log('People involved:', people);
+    updatePeople(people);
     router.push('/evidence');
   };
+
+  const isFormValid = people.every(p => p.name.trim() !== '' && p.location.trim() !== '');
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -101,7 +104,7 @@ export default function PeopleInvolvedScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                  Name / ID
+                  Name *
                 </Text>
                 <TextInput
                   style={[
@@ -112,7 +115,7 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Name or identification"
+                  placeholder="Full name"
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.name}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'name', value)}
@@ -122,7 +125,7 @@ export default function PeopleInvolvedScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                  Role / Department
+                  Department
                 </Text>
                 <TextInput
                   style={[
@@ -133,11 +136,53 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Position or department"
+                  placeholder="Department name"
                   placeholderTextColor={theme.colors.mutedForeground}
-                  value={person.role}
-                  onChangeText={(value) => handleUpdatePerson(person.id, 'role', value)}
-                  testID={`role-input-${person.id}`}
+                  value={person.department}
+                  onChangeText={(value) => handleUpdatePerson(person.id, 'department', value)}
+                  testID={`department-input-${person.id}`}
+                />
+              </View>
+
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                  Designation
+                </Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.border,
+                      color: theme.colors.foreground,
+                    },
+                  ]}
+                  placeholder="Job title or position"
+                  placeholderTextColor={theme.colors.mutedForeground}
+                  value={person.designation}
+                  onChangeText={(value) => handleUpdatePerson(person.id, 'designation', value)}
+                  testID={`designation-input-${person.id}`}
+                />
+              </View>
+
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                  Location *
+                </Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: theme.colors.background,
+                      borderColor: theme.colors.border,
+                      color: theme.colors.foreground,
+                    },
+                  ]}
+                  placeholder="Work location or office"
+                  placeholderTextColor={theme.colors.mutedForeground}
+                  value={person.location}
+                  onChangeText={(value) => handleUpdatePerson(person.id, 'location', value)}
+                  testID={`location-input-${person.id}`}
                 />
               </View>
             </View>
@@ -175,6 +220,7 @@ export default function PeopleInvolvedScreen() {
           size="lg"
           fullWidth
           onPress={handleContinue}
+          disabled={!isFormValid}
           testID="continue-button"
         >
           <Text style={styles.buttonText}>{t.actions.continue}</Text>

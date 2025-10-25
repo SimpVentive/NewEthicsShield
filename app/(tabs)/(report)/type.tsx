@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IndianRupee, Users, ShieldAlert, Lock, AlertTriangle, MoreHorizontal, ChevronRight } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { complaintCategories, Category, SubCategory } from '@/constants/complaintCategories';
@@ -13,6 +14,7 @@ import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 export default function ComplaintTypeScreen() {
   const { t, language } = useLanguage();
   const { theme } = useTheme();
+  const { updateCategory } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
@@ -70,6 +72,12 @@ export default function ComplaintTypeScreen() {
   const handleContinue = () => {
     if (!selectedCategory || !selectedSubCategory) return;
     console.log('Selected:', selectedCategory.id, selectedSubCategory.id);
+    updateCategory(
+      selectedCategory.id,
+      getCategoryName(selectedCategory),
+      selectedSubCategory.id,
+      getSubCategoryName(selectedSubCategory)
+    );
     router.push('/details');
   };
 

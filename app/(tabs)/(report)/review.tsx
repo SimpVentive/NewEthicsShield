@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckCircle } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -13,6 +14,7 @@ import { trpc } from '@/lib/trpc';
 export default function ReviewSubmitScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
+  const { formData, resetForm } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,6 +31,7 @@ export default function ReviewSubmitScreen() {
     onSuccess: (data) => {
       console.log('Complaint created successfully:', data);
       setIsSubmitting(false);
+      resetForm();
       router.push({
         pathname: '/success',
         params: { complaintId: data.complaintId },
@@ -42,24 +45,34 @@ export default function ReviewSubmitScreen() {
   });
 
   const handleSubmit = () => {
-    console.log('Submitting complaint...');
+    console.log('Submitting complaint...', formData);
     setIsSubmitting(true);
     
     createComplaintMutation.mutate({
-      categoryId: 'harassment',
-      subCategoryId: 'verbal',
-      title: 'Workplace harassment incident',
-      description: 'Details about the incident...',
-      location: 'Office - 3rd Floor',
-      date: '2025-10-18',
-      people: [
-        { name: 'Person 1', role: 'Perpetrator' },
-        { name: 'Person 2', role: 'Witness' },
-      ],
-      evidence: [
-        { name: 'document.pdf', size: '1.2MB', url: 'https://example.com/doc.pdf' },
-      ],
+      categoryId: formData.categoryId || 'unknown',
+      subCategoryId: formData.subCategoryId || 'unknown',
+      title: formData.title,
+      description: formData.description,
+      location: formData.location,
+      date: formData.date,
+      people: formData.people.map(p => ({
+        name: p.name,
+        role: p.designation || 'Not specified',
+        department: p.department,
+        location: p.location,
+      })),
+      evidence: formData.files.map(f => ({
+        name: f.name,
+        size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
+        url: f.cloudUrl || '',
+      })),
     });
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'Not specified';
+    const d = new Date(dateString);
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
   return (
@@ -94,7 +107,7 @@ export default function ReviewSubmitScreen() {
               Complaint Type
             </Text>
             <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
-              Harassment/Discrimination → Verbal/Written Harassment
+              {formData.categoryName || 'Not specified'} → {formData.subCategoryName || 'Not specified'}
             </Text>
           </View>
 
@@ -116,15 +129,25 @@ export default function ReviewSubmitScreen() {
                   Title:
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                  Workplace harassment incident
+                  {formData.title || 'Not specified'}
                 </Text>
               </View>
+              {formData.description && (
+                <View style={styles.detailRow}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Description:
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]} numberOfLines={3}>
+                    {formData.description}
+                  </Text>
+                </View>
+              )}
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
                   Location:
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                  Office - 3rd Floor
+                  {formData.location || 'Not specified'}
                 </Text>
               </View>
               <View style={styles.detailRow}>
@@ -132,7 +155,7 @@ export default function ReviewSubmitScreen() {
                   Date:
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                  2025-10-18
+                  {formatDate(formData.date)}
                 </Text>
               </View>
             </View>
@@ -150,9 +173,34 @@ export default function ReviewSubmitScreen() {
             <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
               People Involved
             </Text>
-            <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
-              2 people listed
-            </Text>
+            {formData.people.length > 0 ? (
+              <View style={styles.peopleList}>
+                {formData.people.map((person, index) => (
+                  <View key={person.id} style={styles.personItem}>
+                    <Text style={[styles.sectionValue, { color: theme.colors.foreground, fontWeight: fontWeight.semibold as any }]}>
+                      {index + 1}. {person.name}
+                    </Text>
+                    {person.designation && (
+                      <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                        • {person.designation}
+                      </Text>
+                    )}
+                    {person.department && (
+                      <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                        • {person.department}
+                      </Text>
+                    )}
+                    <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                      • {person.location}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
+                No people listed
+              </Text>
+            )}
           </View>
 
           <View
@@ -168,7 +216,7 @@ export default function ReviewSubmitScreen() {
               Evidence
             </Text>
             <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
-              3 files attached
+              {formData.files.length > 0 ? `${formData.files.length} file(s) attached` : 'No files attached'}
             </Text>
           </View>
         </View>
@@ -266,6 +314,12 @@ const styles = StyleSheet.create({
   detailValue: {
     fontSize: fontSize.sm,
     flex: 1,
+  },
+  peopleList: {
+    gap: spacing.sm,
+  },
+  personItem: {
+    gap: 2,
   },
   disclaimer: {
     flexDirection: 'row',

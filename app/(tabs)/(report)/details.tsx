@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, TextInput } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, TextInput, Pressable, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useComplaint } from '@/contexts/ComplaintContext';
+import { Calendar } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -11,12 +13,14 @@ import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 export default function ComplaintDetailsScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
+  const { updateDetails, formData } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [location, setLocation] = useState('');
-  const [date, setDate] = useState('');
+  const [title, setTitle] = useState(formData.title);
+  const [description, setDescription] = useState(formData.description);
+  const [location, setLocation] = useState(formData.location);
+  const [date, setDate] = useState(formData.date);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -28,7 +32,28 @@ export default function ComplaintDetailsScreen() {
 
   const handleContinue = () => {
     console.log('Complaint details:', { title, description, location, date });
+    updateDetails(title, description, location, date);
     router.push('/people');
+  };
+
+  const handleDatePress = () => {
+    if (Platform.OS === 'web') {
+      const input = document.createElement('input');
+      input.type = 'date';
+      input.value = date;
+      input.onchange = (e: any) => {
+        setDate(e.target.value);
+      };
+      input.click();
+    } else {
+      setShowDatePicker(true);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'Select date';
+    const d = new Date(dateString);
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   const isFormValid = title.trim() !== '' && description.trim() !== '';
@@ -120,21 +145,24 @@ export default function ComplaintDetailsScreen() {
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
               Date
             </Text>
-            <TextInput
-              style={[
+            <Pressable
+              onPress={handleDatePress}
+              style={({ pressed }) => [
                 styles.input,
+                styles.dateButton,
                 {
                   backgroundColor: theme.colors.card,
                   borderColor: theme.colors.border,
-                  color: theme.colors.foreground,
+                  opacity: pressed ? 0.7 : 1,
                 },
               ]}
-              placeholder="When did this happen?"
-              placeholderTextColor={theme.colors.mutedForeground}
-              value={date}
-              onChangeText={setDate}
               testID="date-input"
-            />
+            >
+              <Text style={[styles.dateText, { color: date ? theme.colors.foreground : theme.colors.mutedForeground }]}>
+                {formatDate(date)}
+              </Text>
+              <Calendar size={20} color={theme.colors.mutedForeground} />
+            </Pressable>
           </View>
         </View>
       </ScrollView>
@@ -200,6 +228,14 @@ const styles = StyleSheet.create({
   textArea: {
     minHeight: 120,
     paddingTop: spacing.sm,
+  },
+  dateButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dateText: {
+    fontSize: fontSize.base,
   },
   footer: {
     position: 'absolute' as const,

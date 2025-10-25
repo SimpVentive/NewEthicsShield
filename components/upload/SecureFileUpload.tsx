@@ -1,5 +1,7 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform, Image, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform, Image, ActivityIndicator, Alert } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { 
   Upload, 
   X, 
@@ -254,19 +256,113 @@ export function SecureFileUpload({
     encryptAndUploadFile(file);
   };
 
-  const handlePress = () => {
-    if (disabled || Platform.OS !== 'web') return;
-    
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.accept = Object.keys(SUPPORTED_FILE_TYPES).join(',');
-    input.onchange = (e: any) => {
-      if (e.target.files) {
-        handleFileSelect(e.target.files);
+  const handlePress = async () => {
+    if (disabled) return;
+
+    if (Platform.OS === 'web') {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.multiple = true;
+      input.accept = Object.keys(SUPPORTED_FILE_TYPES).join(',');
+      input.onchange = (e: any) => {
+        if (e.target.files) {
+          handleFileSelect(e.target.files);
+        }
+      };
+      input.click();
+    } else {
+      Alert.alert(
+        'Upload Evidence',
+        'Choose upload type',
+        [
+          {
+            text: 'Photos/Videos',
+            onPress: handleImagePicker,
+          },
+          {
+            text: 'Documents',
+            onPress: handleDocumentPicker,
+          },
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+        ],
+        { cancelable: true }
+      );
+    }
+  };
+
+  const handleImagePicker = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images', 'videos'],
+        allowsMultipleSelection: true,
+        quality: 1,
+      });
+
+      if (!result.canceled && result.assets) {
+        const files = result.assets.map((asset) => {
+          const fileName = asset.uri.split('/').pop() || 'file';
+          const fileType = asset.type === 'video' ? 'video/mp4' : 'image/jpeg';
+          return {
+            uri: asset.uri,
+            name: fileName,
+            type: fileType,
+            size: asset.fileSize || 0,
+          } as any;
+        });
+        handleMobileFiles(files);
       }
-    };
-    input.click();
+    } catch (error) {
+      console.error('Image picker error:', error);
+      Alert.alert('Error', 'Failed to pick images');
+    }
+  };
+
+  const handleDocumentPicker = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*',
+        multiple: true,
+        copyToCacheDirectory: true,
+      });
+
+      if (!result.canceled && result.assets) {
+        const files = result.assets.map((asset) => ({
+          uri: asset.uri,
+          name: asset.name,
+          type: asset.mimeType || 'application/octet-stream',
+          size: asset.size || 0,
+        })) as any[];
+        handleMobileFiles(files);
+      }
+    } catch (error) {
+      console.error('Document picker error:', error);
+      Alert.alert('Error', 'Failed to pick documents');
+    }
+  };
+
+  const handleMobileFiles = async (mobileFiles: any[]) => {
+    const processedFiles: SecureFile[] = [];
+
+    for (const file of mobileFiles) {
+      const id = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const secureFile: SecureFile = {
+        id,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        previewUrl: file.uri,
+        uploadProgress: 0,
+        uploadStatus: 'success',
+        cloudUrl: file.uri,
+      };
+      processedFiles.push(secureFile);
+    }
+
+    const newFiles = [...files, ...processedFiles];
+    onFilesChange(newFiles);
   };
 
   return (
