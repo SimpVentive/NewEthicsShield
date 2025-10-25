@@ -61,6 +61,7 @@ app.get("/api", (c) => {
 app.use(
   "/api/trpc/*",
   trpcServer({
+    endpoint: "/api/trpc",
     router: appRouter,
     createContext,
   })

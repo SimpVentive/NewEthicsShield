@@ -1,8 +1,4 @@
--- POSH (Prevention of Sexual Harassment) Compliance Database Schema - MySQL
--- Compliant with Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013
--- Optimized for performance with proper indexing and connection pooling
 
--- Drop existing tables if they exist (for clean migration)
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS audit_logs;
@@ -23,7 +19,7 @@ DROP TABLE IF EXISTS icc_committees;
 DROP TABLE IF EXISTS organizations;
 DROP TABLE IF EXISTS users;
 
--- 0. Users Table (for authentication and authorization)
+
 CREATE TABLE users (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     employee_id VARCHAR(100) UNIQUE,
@@ -48,7 +44,7 @@ CREATE TABLE users (
     INDEX idx_users_is_active (is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 1. Organizations Table
+
 CREATE TABLE organizations (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     name VARCHAR(500) NOT NULL,
@@ -73,7 +69,7 @@ CREATE TABLE organizations (
     FULLTEXT INDEX idx_organizations_search (name, district, state)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. ICC/LCC Committees Table
+
 CREATE TABLE icc_committees (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     organization_id CHAR(36) NOT NULL,
@@ -99,7 +95,7 @@ CREATE TABLE icc_committees (
     INDEX idx_icc_committees_presiding_officer (presiding_officer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. ICC Members Table
+
 CREATE TABLE icc_members (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     user_id CHAR(36) NOT NULL,
@@ -120,7 +116,7 @@ CREATE TABLE icc_members (
     INDEX idx_icc_members_type (member_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Aggrieved Women (Complainants) Table
+
 CREATE TABLE aggrieved_women (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     employee_id VARCHAR(100),
@@ -144,7 +140,7 @@ CREATE TABLE aggrieved_women (
     INDEX idx_aggrieved_women_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Complaints Table
+
 CREATE TABLE complaints (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id VARCHAR(100) UNIQUE NOT NULL,
@@ -202,7 +198,7 @@ CREATE TABLE complaints (
     FULLTEXT INDEX idx_complaints_search (description, incident_location, respondent_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Complaint Timeline Table
+
 CREATE TABLE complaint_timeline (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -220,7 +216,7 @@ CREATE TABLE complaint_timeline (
     INDEX idx_timeline_event_type (event_type)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7. Conciliation Table
+
 CREATE TABLE conciliation (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -232,14 +228,14 @@ CREATE TABLE conciliation (
     settlement_date DATE,
     is_settled BOOLEAN DEFAULT FALSE,
     settlement_compliance_status VARCHAR(50),
-    notes TEXT DEFAULT 'No monetary settlement allowed as per PoSH Act Section 10(2)',
+    notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_conciliation_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(id) ON DELETE CASCADE,
     INDEX idx_conciliation_complaint (complaint_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 8. Inquiries Table
+
 CREATE TABLE inquiries (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -290,7 +286,7 @@ CREATE TABLE inquiries (
     INDEX idx_inquiries_findings (findings)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 9. Interim Relief Table (Section 12)
+
 CREATE TABLE interim_relief (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -308,7 +304,7 @@ CREATE TABLE interim_relief (
     INDEX idx_interim_relief_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 10. Actions Taken Table (Section 13)
+
 CREATE TABLE actions_taken (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -334,7 +330,7 @@ CREATE TABLE actions_taken (
     INDEX idx_actions_implementation (is_implemented)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 11. False Complaint Actions Table (Section 14)
+
 CREATE TABLE false_complaint_actions (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -348,7 +344,7 @@ CREATE TABLE false_complaint_actions (
     INDEX idx_false_actions_complaint (complaint_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 12. Annual Reports Table (Section 21)
+
 CREATE TABLE annual_reports (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     organization_id CHAR(36) NOT NULL,
@@ -374,7 +370,7 @@ CREATE TABLE annual_reports (
     INDEX idx_annual_reports_fy (financial_year)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 13. Awareness Programs Table (Section 19)
+
 CREATE TABLE awareness_programs (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     organization_id CHAR(36) NOT NULL,
@@ -393,7 +389,7 @@ CREATE TABLE awareness_programs (
     INDEX idx_awareness_programs_date (program_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 14. Policy Displays Table (Section 19(g))
+
 CREATE TABLE policy_displays (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     organization_id CHAR(36) NOT NULL,
@@ -413,7 +409,7 @@ CREATE TABLE policy_displays (
     INDEX idx_policy_displays_org (organization_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 15. Evidence Files Table
+
 CREATE TABLE evidence_files (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -433,7 +429,7 @@ CREATE TABLE evidence_files (
     INDEX idx_evidence_files_upload_date (upload_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 16. Audit Logs Table
+
 CREATE TABLE audit_logs (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     user_id CHAR(36),
@@ -454,9 +450,7 @@ CREATE TABLE audit_logs (
     INDEX idx_audit_logs_composite (user_id, table_name, timestamp)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Views for common queries
 
--- View: Active Complaints with SLA Status
 CREATE VIEW v_active_complaints_sla AS
 SELECT 
     c.id,
@@ -481,7 +475,7 @@ SELECT
 FROM complaints c
 WHERE c.status NOT IN ('closed', 'withdrawn', 'dismissed');
 
--- View: ICC Committee Composition Compliance
+
 CREATE VIEW v_icc_compliance AS
 SELECT 
     ic.id,
@@ -508,7 +502,7 @@ FROM icc_committees ic
 LEFT JOIN icc_members im ON ic.id = im.icc_id
 GROUP BY ic.id;
 
--- View: Annual Report Summary
+
 CREATE VIEW v_annual_report_summary AS
 SELECT 
     ar.organization_id,
@@ -529,7 +523,7 @@ SELECT
 FROM annual_reports ar
 JOIN organizations o ON ar.organization_id = o.id;
 
--- 16. Messages Table (for internal/external communications)
+
 CREATE TABLE messages (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -552,7 +546,7 @@ CREATE TABLE messages (
     INDEX idx_messages_sent_at (sent_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 17. Documents Table (for file tracking beyond evidence_files)
+
 CREATE TABLE documents (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     complaint_id CHAR(36) NOT NULL,
@@ -572,7 +566,7 @@ CREATE TABLE documents (
     INDEX idx_documents_upload_date (upload_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Comments for documentation
+
 ALTER TABLE complaints COMMENT = 'Main complaints table compliant with Sexual Harassment of Women at Workplace Act, 2013';
 ALTER TABLE conciliation COMMENT = 'Conciliation process as per Section 10 - No monetary settlement allowed';
 ALTER TABLE actions_taken COMMENT = 'Actions taken as per Section 13 - Must be implemented within 60 days';

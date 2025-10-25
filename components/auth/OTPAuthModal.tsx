@@ -14,11 +14,14 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { trpc } from '@/lib/trpc';
+
+type RoleType = 'contractor' | 'customer' | 'ex-employee' | 'supplier';
 
 type OTPAuthModalProps = {
   visible: boolean;
   onClose: () => void;
-  role: string;
+  role: RoleType;
   roleTitle: string;
 };
 
@@ -34,13 +37,14 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
   const { theme } = useTheme();
   const router = useRouter();
   const [step, setStep] = useState<'phone' | 'otp' | 'success'>('phone');
-  const [countryCode, setCountryCode] = useState('+1');
+  const [countryCode, setCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [resendTimer, setResendTimer] = useState(0);
   const [showCountryCodes, setShowCountryCodes] = useState(false);
+  const [sessionId, setSessionId] = useState('');
 
   const otpInputRefs = useRef<(TextInput | null)[]>([]);
   const successScale = useRef(new Animated.Value(0)).current;
@@ -94,6 +98,28 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
     return true;
   };
 
+  const createVerifyOTPMutation = trpc.auth.verifyOTP.useMutation({
+      onSuccess: (data) => {
+        setIsLoading(false);
+        setStep('success');
+      },
+    });
+
+  const createSendOTPMutation = trpc.auth.sendOTP.useMutation({
+      onSuccess: (data) => {
+        console.log('Data successful:', data);
+        setSessionId(data.sessionId);
+        setIsLoading(false);
+        setStep('otp');
+        setResendTimer(60);
+        otpInputRefs.current[0]?.focus();
+      },
+      onError: (error) => {
+        console.error('Login failed:', error);
+        setIsLoading(false);
+        setError('Invalid credentials. Please try again.');
+      },
+    });
   const handleSendOTP = async () => {
     setError('');
     
@@ -103,14 +129,12 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
 
     setIsLoading(true);
     console.log('Sending OTP to:', countryCode + phoneNumber);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      setStep('otp');
-      setResendTimer(60);
-      otpInputRefs.current[0]?.focus();
-    }, 1500);
-  };
+    createSendOTPMutation.mutate({
+      countryCode,
+      phoneNumber,
+      role,
+    });
+  }
 
   const handleOTPChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
@@ -145,11 +169,15 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
 
     setIsLoading(true);
     console.log('Verifying OTP:', code, 'for role:', role);
-
-    setTimeout(() => {
+    createVerifyOTPMutation.mutate({
+      sessionId: sessionId,
+      otp: code,
+      role,
+    });
+    /*setTimeout(() => {
       setIsLoading(false);
       setStep('success');
-    }, 1500);
+    }, 1500);*/
   };
 
   const handleResendOTP = async () => {

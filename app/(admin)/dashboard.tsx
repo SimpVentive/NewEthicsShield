@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings } from 'lucide-react-native';
+import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings, LogOutIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
 
@@ -118,6 +118,7 @@ export default function AdminDashboard() {
     { icon: FileText, label: 'Documents', description: 'Secure document management', route: '/(admin)/documents', color: '#f59e0b' },
     { icon: BarChart3, label: 'Reports & Analytics', description: 'Generate reports & insights', route: '/(admin)/reports', color: '#06b6d4' },
     { icon: Shield, label: 'Audit Trail', description: 'View system audit logs', route: '/(admin)/audit', color: '#ef4444' },
+    { icon: LogOutIcon, label: 'Logout', description: 'Logout from the admin panel', route: '/', color: '#ef4444' },
   ];
 
   const handleDrillDown = (filter: 'all' | 'active' | 'resolved' | 'overdue') => {

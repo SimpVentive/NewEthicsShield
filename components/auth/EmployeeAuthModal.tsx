@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { trpc } from '@/lib/trpc';
 
 type LoginMethod = 'employeeId' | 'mobile';
 
@@ -28,6 +29,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
   const [error, setError] = useState('');
   const [show2FA, setShow2FA] = useState(false);
   const [twoFACode, setTwoFACode] = useState('');
+  const [userid, setUserid] = useState('');
 
   const [forgotPasswordVisible, setForgotPasswordVisible] = useState(false);
 
@@ -51,6 +53,33 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
     return true;
   };
 
+  const createVerify2FAMutation = trpc.auth.verify2FA.useMutation({
+    onSuccess: (data) => {
+      console.log('2FA verification successful:', data);
+      setIsLoading(false);
+      console.log('Login successful');
+      onClose();
+      router.push('/welcome');
+    },
+  });
+
+  const createLoginMutation = trpc.auth.employeeLogin.useMutation({
+    onSuccess: (data) => {
+      console.log('Login successful:', data);
+      setUserid(data.userId);
+      //setIsLoading(false);
+      //router.push('/welcome');
+      setIsLoading(false);
+      setShow2FA(true);
+    },
+    onError: (error) => {
+      console.error('Login failed:', error);
+      setIsLoading(false);
+      setError('Invalid credentials. Please try again.');
+    },
+  });
+
+
   const handleLogin = async () => {
     setError('');
     
@@ -60,11 +89,16 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
 
     setIsLoading(true);
     console.log('Logging in:', { loginMethod, employeeId, mobile, rememberMe });
-
-    setTimeout(() => {
+    createLoginMutation.mutate({
+      loginMethod,
+      identifier: loginMethod === 'employeeId' ? employeeId : mobile,
+      password,
+      rememberMe,
+    }); 
+    /*setTimeout(() => {
       setIsLoading(false);
       setShow2FA(true);
-    }, 1500);
+    }, 1500);*/
   };
 
   const handleVerify2FA = async () => {
@@ -75,13 +109,16 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
 
     setIsLoading(true);
     console.log('Verifying 2FA:', twoFACode);
-
-    setTimeout(() => {
+    createVerify2FAMutation.mutate({
+      userId: userid,
+      code: twoFACode,
+    });
+    /*setTimeout(() => {
       setIsLoading(false);
       console.log('Login successful');
       onClose();
       router.push('/welcome');
-    }, 1500);
+    }, 1500);*/
   };
 
   const handleBiometricLogin = () => {

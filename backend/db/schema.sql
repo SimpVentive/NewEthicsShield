@@ -1,10 +1,27 @@
--- POSH (Prevention of Sexual Harassment) Compliance Database Schema
--- Compliant with Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS evidence_files;
+DROP TABLE IF EXISTS policy_displays;
+DROP TABLE IF EXISTS awareness_programs;
+DROP TABLE IF EXISTS annual_reports;
+DROP TABLE IF EXISTS false_complaint_actions;
+DROP TABLE IF EXISTS actions_taken;
+DROP TABLE IF EXISTS interim_relief;
+DROP TABLE IF EXISTS inquiries;
+DROP TABLE IF EXISTS conciliation;
+DROP TABLE IF EXISTS complaint_timeline;
+DROP TABLE IF EXISTS complaints;
+DROP TABLE IF EXISTS aggrieved_women;
+DROP TABLE IF EXISTS icc_members;
+DROP TABLE IF EXISTS icc_committees;
+DROP TABLE IF EXISTS organizations;
+DROP TABLE IF EXISTS users;
+DROP VIEW IF EXISTS v_active_complaints_sla;
+DROP VIEW IF EXISTS v_icc_compliance;
+DROP VIEW IF EXISTS v_annual_report_summary;
 
--- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 1. Organizations Table
+
 CREATE TABLE organizations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     name VARCHAR(500) NOT NULL,
@@ -33,7 +50,7 @@ CREATE INDEX idx_organizations_name ON organizations(name);
 CREATE INDEX idx_organizations_state ON organizations(state);
 CREATE INDEX idx_organizations_deleted_at ON organizations(deleted_at) WHERE deleted_at IS NULL;
 
--- 2. ICC/LCC Committees Table
+
 CREATE TABLE icc_committees (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -63,7 +80,7 @@ CREATE INDEX idx_icc_committees_org ON icc_committees(organization_id);
 CREATE INDEX idx_icc_committees_status ON icc_committees(status);
 CREATE INDEX idx_icc_committees_presiding_officer ON icc_committees(presiding_officer_id);
 
--- 3. ICC Members Table
+
 CREATE TABLE icc_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL,
@@ -92,7 +109,7 @@ CREATE INDEX idx_icc_members_icc ON icc_members(icc_id);
 CREATE INDEX idx_icc_members_user ON icc_members(user_id);
 CREATE INDEX idx_icc_members_type ON icc_members(member_type);
 
--- Function to validate ICC composition (at least 4 members, 50% women, 1 presiding officer)
+
 CREATE OR REPLACE FUNCTION validate_icc_composition(icc_committee_id UUID)
 RETURNS BOOLEAN AS $$
 DECLARE
@@ -108,7 +125,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 4. Aggrieved Women (Complainants) Table
+
 CREATE TABLE aggrieved_women (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     employee_id VARCHAR(100),
@@ -133,7 +150,7 @@ CREATE TABLE aggrieved_women (
 CREATE INDEX idx_aggrieved_women_employee ON aggrieved_women(employee_id);
 CREATE INDEX idx_aggrieved_women_email ON aggrieved_women(email);
 
--- 5. Complaints Table
+
 CREATE TABLE complaints (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id VARCHAR(100) UNIQUE NOT NULL,
@@ -200,7 +217,7 @@ CREATE INDEX idx_complaints_organization ON complaints(organization_id);
 CREATE INDEX idx_complaints_tracking ON complaints(tracking_id) WHERE is_anonymous = TRUE;
 CREATE INDEX idx_complaints_search ON complaints USING gin(to_tsvector('english', description));
 
--- 6. Complaint Timeline Table
+
 CREATE TABLE complaint_timeline (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -217,7 +234,7 @@ CREATE TABLE complaint_timeline (
 CREATE INDEX idx_timeline_complaint ON complaint_timeline(complaint_id);
 CREATE INDEX idx_timeline_event_date ON complaint_timeline(event_date);
 
--- 7. Conciliation Table
+
 CREATE TABLE conciliation (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -229,7 +246,7 @@ CREATE TABLE conciliation (
     settlement_date DATE,
     is_settled BOOLEAN DEFAULT FALSE,
     settlement_compliance_status VARCHAR(50),
-    notes TEXT DEFAULT 'No monetary settlement allowed as per PoSH Act Section 10(2)',
+    notes TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT check_both_parties_consent CHECK (both_parties_consent = TRUE),
@@ -243,7 +260,7 @@ CREATE TABLE conciliation (
 
 CREATE INDEX idx_conciliation_complaint ON conciliation(complaint_id);
 
--- 8. Inquiries Table
+
 CREATE TABLE inquiries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -262,8 +279,6 @@ CREATE TABLE inquiries (
     inquiry_report_file_id UUID,
     recommendations TEXT,
     recommended_action TEXT,
-    
-    -- Investigation Report Fields
     investigation_period_from DATE,
     investigation_period_to DATE,
     complaint_classification VARCHAR(100),
@@ -297,7 +312,7 @@ CREATE INDEX idx_inquiries_complaint ON inquiries(complaint_id);
 CREATE INDEX idx_inquiries_start_date ON inquiries(inquiry_start_date);
 CREATE INDEX idx_inquiries_completion_date ON inquiries(scheduled_completion_date);
 
--- 9. Interim Relief Table (Section 12)
+
 CREATE TABLE interim_relief (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -317,7 +332,7 @@ CREATE TABLE interim_relief (
 CREATE INDEX idx_interim_relief_complaint ON interim_relief(complaint_id);
 CREATE INDEX idx_interim_relief_status ON interim_relief(status);
 
--- 10. Actions Taken Table (Section 13)
+
 CREATE TABLE actions_taken (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -349,7 +364,7 @@ CREATE INDEX idx_actions_complaint ON actions_taken(complaint_id);
 CREATE INDEX idx_actions_category ON actions_taken(action_category);
 CREATE INDEX idx_actions_implementation ON actions_taken(is_implemented);
 
--- 11. False Complaint Actions Table (Section 14)
+
 CREATE TABLE false_complaint_actions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -363,7 +378,7 @@ CREATE TABLE false_complaint_actions (
 
 CREATE INDEX idx_false_actions_complaint ON false_complaint_actions(complaint_id);
 
--- 12. Annual Reports Table (Section 21)
+
 CREATE TABLE annual_reports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -392,7 +407,7 @@ CREATE TABLE annual_reports (
 CREATE INDEX idx_annual_reports_org ON annual_reports(organization_id);
 CREATE INDEX idx_annual_reports_fy ON annual_reports(financial_year);
 
--- 13. Awareness Programs Table (Section 19)
+
 CREATE TABLE awareness_programs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -411,7 +426,7 @@ CREATE TABLE awareness_programs (
 CREATE INDEX idx_awareness_programs_org ON awareness_programs(organization_id);
 CREATE INDEX idx_awareness_programs_date ON awareness_programs(program_date);
 
--- 14. Policy Displays Table (Section 19(g))
+
 CREATE TABLE policy_displays (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -438,7 +453,7 @@ CREATE TABLE policy_displays (
 
 CREATE INDEX idx_policy_displays_org ON policy_displays(organization_id);
 
--- 15. Evidence Files Table
+
 CREATE TABLE evidence_files (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     complaint_id UUID NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
@@ -458,7 +473,7 @@ CREATE TABLE evidence_files (
 CREATE INDEX idx_evidence_files_complaint ON evidence_files(complaint_id);
 CREATE INDEX idx_evidence_files_upload_date ON evidence_files(upload_date);
 
--- 16. Audit Logs Table
+
 CREATE TABLE audit_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID,
@@ -479,7 +494,7 @@ CREATE INDEX idx_audit_logs_record ON audit_logs(record_id);
 CREATE INDEX idx_audit_logs_timestamp ON audit_logs(timestamp);
 CREATE INDEX idx_audit_logs_action ON audit_logs(action_type);
 
--- Trigger function to automatically update updated_at timestamp
+
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -488,7 +503,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Apply updated_at triggers to all relevant tables
+
 CREATE TRIGGER update_organizations_updated_at BEFORE UPDATE ON organizations
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -525,7 +540,7 @@ CREATE TRIGGER update_annual_reports_updated_at BEFORE UPDATE ON annual_reports
 CREATE TRIGGER update_policy_displays_updated_at BEFORE UPDATE ON policy_displays
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- Function to generate complaint ID (POSH/LOCATION/YYYY/NUMBER format)
+
 CREATE OR REPLACE FUNCTION generate_complaint_id(org_id UUID, location VARCHAR)
 RETURNS VARCHAR AS $$
 DECLARE
@@ -544,9 +559,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Views for common queries
 
--- View: Active Complaints with SLA Status
 CREATE VIEW v_active_complaints_sla AS
 SELECT 
     c.id,
@@ -571,7 +584,7 @@ SELECT
 FROM complaints c
 WHERE c.status NOT IN ('closed', 'withdrawn', 'dismissed');
 
--- View: ICC Committee Composition Compliance
+
 CREATE VIEW v_icc_compliance AS
 SELECT 
     ic.id,
@@ -598,7 +611,7 @@ FROM icc_committees ic
 LEFT JOIN icc_members im ON ic.id = im.icc_id
 GROUP BY ic.id;
 
--- View: Annual Report Summary
+
 CREATE VIEW v_annual_report_summary AS
 SELECT 
     ar.organization_id,
@@ -619,9 +632,9 @@ SELECT
 FROM annual_reports ar
 JOIN organizations o ON ar.organization_id = o.id;
 
--- Seed data for testing
-COMMENT ON TABLE complaints IS 'Main complaints table compliant with Sexual Harassment of Women at Workplace Act, 2013';
-COMMENT ON CONSTRAINT check_acknowledgment_deadline ON complaints IS 'Ensures acknowledgment within 7 working days as per Section 9';
-COMMENT ON CONSTRAINT check_inquiry_deadline ON complaints IS 'Ensures inquiry completion within 90 days as per Section 11(3)';
-COMMENT ON TABLE conciliation IS 'Conciliation process as per Section 10 - No monetary settlement allowed';
-COMMENT ON TABLE actions_taken IS 'Actions taken as per Section 13 - Must be implemented within 60 days';
+
+ALTER TABLE  complaints COMMENT='Main complaints table compliant with Sexual Harassment of Women at Workplace Act, 2013';
+ALTER TABLE  complaints ADD CONSTRAINT check_acknowledgment_deadline CHECK (acknowledgment_date <= filing_date + INTERVAL '7 days');
+ALTER TABLE  complaints ADD CONSTRAINT check_inquiry_deadline CHECK (inquiry_end_date <= inquiry_start_date + INTERVAL '90 days');
+ALTER TABLE  conciliation COMMENT= 'Conciliation process as per Section 10 - No monetary settlement allowed';
+ALTER TABLE  actions_taken COMMENT= 'Actions taken as per Section 13 - Must be implemented within 60 days';
