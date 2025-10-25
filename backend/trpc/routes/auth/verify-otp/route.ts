@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { publicProcedure } from "../../../create-context";
+import { getMySQL } from "../../../../db/mysql-client";
+import { TRPCError } from "@trpc/server";
+import crypto from 'crypto';
 
 const verifyOTPSchema = z.object({
   sessionId: z.string(),
@@ -10,23 +13,77 @@ const verifyOTPSchema = z.object({
 export const verifyOTPProcedure = publicProcedure
   .input(verifyOTPSchema)
   .mutation(async ({ input }) => {
-    console.log("Verifying OTP:", {
+    const mysql = getMySQL();
+    
+    console.log("[OTP] Verifying OTP:", {
       sessionId: input.sessionId,
       otp: input.otp,
       role: input.role,
     });
 
-    if (input.otp === "123456") {
-      return {
-        success: true,
-        token: "token_" + Math.random().toString(36).substring(7),
-        user: {
-          id: "user_" + Math.random().toString(36).substring(7),
-          role: input.role,
-          phoneVerified: true,
-        },
-      };
+    const otpRecord = await mysql.queryOne<any>(
+      `SELECT * FROM otp_verifications WHERE session_id = ?`,
+      [input.sessionId]
+    );
+
+    if (!otpRecord) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Invalid session. Please request a new OTP.',
+      });
     }
 
-    throw new Error("Invalid OTP");
+    if (otpRecord.is_verified) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'OTP already used. Please request a new OTP.',
+      });
+    }
+
+    if (new Date(otpRecord.expires_at) < new Date()) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'OTP expired. Please request a new OTP.',
+      });
+    }
+
+    if (otpRecord.attempts >= 3) {
+      throw new TRPCError({
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many failed attempts. Please request a new OTP.',
+      });
+    }
+
+    if (otpRecord.otp_code !== input.otp) {
+      await mysql.execute(
+        `UPDATE otp_verifications SET attempts = attempts + 1 WHERE session_id = ?`,
+        [input.sessionId]
+      );
+      
+      throw new TRPCError({
+        code: 'UNAUTHORIZED',
+        message: 'Invalid OTP. Please try again.',
+      });
+    }
+
+    await mysql.execute(
+      `UPDATE otp_verifications SET is_verified = TRUE, verified_at = NOW() WHERE session_id = ?`,
+      [input.sessionId]
+    );
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const userId = crypto.randomUUID();
+
+    console.log("[OTP] OTP verified successfully for:", otpRecord.phone_number);
+
+    return {
+      success: true,
+      token,
+      user: {
+        id: userId,
+        role: otpRecord.user_role,
+        phone: otpRecord.country_code + otpRecord.phone_number,
+        phoneVerified: true,
+      },
+    };
   });

@@ -5,7 +5,7 @@ Complete backend implementation for Sexual Harassment of Women at Workplace (POS
 ## 🎯 Overview
 
 This implementation provides a fully compliant POSH case management system with:
-- Complete database schema (PostgreSQL)
+- Complete database schema (MySQL)
 - Type-safe tRPC API endpoints
 - Automated SLA tracking
 - Audit trail

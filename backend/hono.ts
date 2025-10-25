@@ -53,9 +53,54 @@ app.get("/api", (c) => {
     endpoints: {
       health: "/",
       trpc: "/api/trpc/*",
+      dbTest: "/api/db-test",
     },
     timestamp: new Date().toISOString()
   });
+});
+
+app.get("/api/db-test", async (c) => {
+  console.log('[Backend] Database connection test called');
+  
+  try {
+    const { getMySQL } = await import('./db/mysql-client');
+    const mysql = getMySQL();
+    
+    const isHealthy = await mysql.healthCheck();
+    
+    if (!isHealthy) {
+      return c.json({
+        status: "error",
+        message: "Database health check failed",
+        timestamp: new Date().toISOString(),
+      }, 500);
+    }
+    
+    const testQuery = await mysql.query('SELECT 1 as test');
+    
+    const stats = await mysql.getPoolStats();
+    
+    return c.json({
+      status: "ok",
+      message: "Database connection successful",
+      database: {
+        connected: true,
+        host: process.env.MYSQL_HOST || 'not set',
+        database: process.env.MYSQL_DATABASE || 'not set',
+        testQuery: testQuery,
+        poolStats: stats,
+      },
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    console.error('[Backend] Database test error:', error);
+    return c.json({
+      status: "error",
+      message: "Database connection failed",
+      error: error.message || String(error),
+      timestamp: new Date().toISOString(),
+    }, 500);
+  }
 });
 
 app.use(

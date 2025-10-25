@@ -1,4 +1,5 @@
 
+DROP TABLE IF EXISTS otp_verifications;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS audit_logs;
@@ -27,7 +28,12 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     name VARCHAR(300) NOT NULL,
     phone VARCHAR(20),
-    role ENUM('employee', 'icc_member', 'presiding_officer', 'admin', 'ceo', 'chro', 'legal', 'case_manager') NOT NULL DEFAULT 'employee',
+    role ENUM('employee', 'vendor', 'contractor', 'supplier', 'customer', 'ex-employee', 'icc_member', 'presiding_officer', 'admin', 'ceo', 'chro', 'legal', 'case_manager') NOT NULL DEFAULT 'employee',
+    user_type ENUM('internal', 'external', 'former') DEFAULT 'internal',
+    company_name VARCHAR(300),
+    vendor_company VARCHAR(300),
+    contract_end_date DATE,
+    last_working_date DATE,
     department VARCHAR(300),
     designation VARCHAR(300),
     is_active BOOLEAN DEFAULT TRUE,
@@ -41,7 +47,9 @@ CREATE TABLE users (
     INDEX idx_users_email (email),
     INDEX idx_users_employee_id (employee_id),
     INDEX idx_users_role (role),
-    INDEX idx_users_is_active (is_active)
+    INDEX idx_users_user_type (user_type),
+    INDEX idx_users_is_active (is_active),
+    INDEX idx_users_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -564,6 +572,24 @@ CREATE TABLE documents (
     INDEX idx_documents_type (file_type),
     INDEX idx_documents_category (category),
     INDEX idx_documents_upload_date (upload_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE otp_verifications (
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    session_id VARCHAR(255) UNIQUE NOT NULL,
+    phone_number VARCHAR(20) NOT NULL,
+    country_code VARCHAR(10) NOT NULL,
+    otp_code VARCHAR(6) NOT NULL,
+    user_role VARCHAR(50) NOT NULL,
+    attempts INT DEFAULT 0,
+    is_verified BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL,
+    verified_at TIMESTAMP NULL,
+    INDEX idx_otp_session (session_id),
+    INDEX idx_otp_phone (phone_number),
+    INDEX idx_otp_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

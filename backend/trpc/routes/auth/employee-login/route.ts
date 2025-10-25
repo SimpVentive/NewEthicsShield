@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { publicProcedure } from "../../../create-context";
+import { getMySQL } from "../../../../db/mysql-client";
+import { TRPCError } from "@trpc/server";
+import crypto from 'crypto';
 
 const employeeLoginSchema = z.object({
   loginMethod: z.enum(["employeeId", "mobile"]),
@@ -11,20 +14,110 @@ const employeeLoginSchema = z.object({
 export const employeeLoginProcedure = publicProcedure
   .input(employeeLoginSchema)
   .mutation(async ({ input }) => {
-    console.log("Employee login attempt:", {
+    const mysql = getMySQL();
+    
+    console.log("[Auth] Employee login attempt:", {
       loginMethod: input.loginMethod,
       identifier: input.identifier,
       rememberMe: input.rememberMe,
     });
 
-    if (input.password === "demo123") {
+    try {
+      let user: any = null;
+
+      if (input.loginMethod === "employeeId") {
+        user = await mysql.queryOne(
+          `SELECT id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, 
+                  is_active, failed_login_attempts, account_locked_until, two_factor_enabled
+           FROM users 
+           WHERE employee_id = ? AND is_active = TRUE`,
+          [input.identifier]
+        );
+      } else if (input.loginMethod === "mobile") {
+        user = await mysql.queryOne(
+          `SELECT id, employee_id, email, password_hash, name, phone, role, user_type, department, designation,
+                  is_active, failed_login_attempts, account_locked_until, two_factor_enabled
+           FROM users 
+           WHERE phone = ? AND is_active = TRUE`,
+          [input.identifier]
+        );
+      }
+
+      if (!user) {
+        console.log("[Auth] User not found for identifier:", input.identifier);
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: 'Invalid credentials',
+        });
+      }
+
+      if (user.account_locked_until && new Date(user.account_locked_until) > new Date()) {
+        const lockTimeRemaining = Math.ceil((new Date(user.account_locked_until).getTime() - Date.now()) / 60000);
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: `Account is locked. Please try again in ${lockTimeRemaining} minutes.`,
+        });
+      }
+
+      const isValid = await mysql.verifyPassword(input.password, user.password_hash);
+
+      if (!isValid) {
+        await mysql.execute(
+          `UPDATE users 
+           SET failed_login_attempts = failed_login_attempts + 1,
+               account_locked_until = CASE 
+                 WHEN failed_login_attempts >= 4 THEN DATE_ADD(NOW(), INTERVAL 30 MINUTE)
+                 ELSE NULL
+               END
+           WHERE id = ?`,
+          [user.id]
+        );
+        
+        console.log("[Auth] Invalid password for user:", user.email);
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: 'Invalid credentials',
+        });
+      }
+
+      await mysql.execute(
+        `UPDATE users 
+         SET failed_login_attempts = 0, 
+             account_locked_until = NULL, 
+             last_login = NOW()
+         WHERE id = ?`,
+        [user.id]
+      );
+
+      const token = crypto.randomBytes(32).toString('hex');
+
+      console.log("[Auth] Login successful for user:", user.email);
+
       return {
         success: true,
-        require2FA: true,
-        userId: "emp_" + Math.random().toString(36).substring(7),
-        message: "2FA required",
+        require2FA: user.two_factor_enabled,
+        userId: user.id,
+        token: !user.two_factor_enabled ? token : undefined,
+        user: !user.two_factor_enabled ? {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          userType: user.user_type,
+          department: user.department,
+          designation: user.designation,
+          employeeId: user.employee_id,
+        } : undefined,
+        message: user.two_factor_enabled ? "2FA required" : "Login successful",
       };
+    } catch (error) {
+      if (error instanceof TRPCError) {
+        throw error;
+      }
+      console.error("[Auth] Login error:", error);
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'An error occurred during login',
+      });
     }
-
-    throw new Error("Invalid credentials");
   });
