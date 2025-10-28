@@ -55,6 +55,8 @@ export default function ReviewSubmitScreen() {
       description: formData.description,
       location: formData.location,
       date: formData.date,
+      isAnonymous: formData.isAnonymous,
+      userName: formData.userName,
       people: formData.people.map(p => ({
         name: p.name,
         role: p.designation || 'Not specified',
@@ -94,6 +96,56 @@ export default function ReviewSubmitScreen() {
         </Text>
 
         <View style={styles.reviewSections}>
+          <View
+            style={[
+              styles.section,
+              {
+                backgroundColor: theme.colors.card,
+                borderColor: theme.colors.border,
+              },
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
+              Submission Type
+            </Text>
+            <View style={styles.anonymousStatus}>
+              {formData.isAnonymous ? (
+                <View
+                  style={[
+                    styles.badge,
+                    {
+                      backgroundColor: '#10b981' + '20',
+                      borderColor: '#10b981',
+                    },
+                  ]}
+                >
+                  <Text style={[styles.badgeText, { color: '#10b981' }]}>
+                    Anonymous Submission
+                  </Text>
+                </View>
+              ) : (
+                <View>
+                  <View
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: '#f59e0b' + '20',
+                        borderColor: '#f59e0b',
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.badgeText, { color: '#f59e0b' }]}>
+                      Posting with your name
+                    </Text>
+                  </View>
+                  <Text style={[styles.sectionValue, { color: theme.colors.foreground, marginTop: spacing.xs }]}>
+                    Name: {formData.userName}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </View>
+
           <View
             style={[
               styles.section,
@@ -320,6 +372,20 @@ const styles = StyleSheet.create({
   },
   personItem: {
     gap: 2,
+  },
+  anonymousStatus: {
+    gap: spacing.xs,
+  },
+  badge: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    alignSelf: 'flex-start',
+  },
+  badgeText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold as any,
   },
   disclaimer: {
     flexDirection: 'row',

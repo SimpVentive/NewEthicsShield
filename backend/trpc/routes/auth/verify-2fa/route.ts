@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { publicProcedure } from "../../../create-context";
+import { getMySQL } from "../../../../db/mysql-client";
+import { TRPCError } from "@trpc/server";
+import crypto from 'crypto';
 
 const verify2FASchema = z.object({
   userId: z.string(),
@@ -9,19 +12,61 @@ const verify2FASchema = z.object({
 export const verify2FAProcedure = publicProcedure
   .input(verify2FASchema)
   .mutation(async ({ input }) => {
-    console.log("Verifying 2FA:", { userId: input.userId, code: input.code });
+    const mysql = getMySQL();
+    
+    console.log("[2FA] Verifying 2FA code:", { userId: input.userId, code: input.code });
 
-    if (input.code === "123456") {
-      return {
-        success: true,
-        token: "token_" + Math.random().toString(36).substring(7),
-        user: {
-          id: input.userId,
-          role: "employee",
-          name: "John Doe",
-        },
-      };
+    const user = await mysql.queryOne<any>(
+      `SELECT id, email, name, role, two_factor_secret FROM users WHERE id = ? AND is_active = TRUE`,
+      [input.userId]
+    );
+
+    if (!user) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'User not found',
+      });
     }
 
-    throw new Error("Invalid 2FA code");
+    const twoFactorRecord = await mysql.queryOne<any>(
+      `SELECT * FROM two_factor_codes WHERE user_id = ? AND code = ? AND is_used = FALSE AND expires_at > NOW()`,
+      [input.userId, input.code]
+    );
+
+    if (!twoFactorRecord) {
+      await mysql.execute(
+        `UPDATE users SET failed_login_attempts = failed_login_attempts + 1 WHERE id = ?`,
+        [input.userId]
+      );
+
+      throw new TRPCError({
+        code: 'UNAUTHORIZED',
+        message: 'Invalid or expired 2FA code',
+      });
+    }
+
+    await mysql.execute(
+      `UPDATE two_factor_codes SET is_used = TRUE WHERE id = ?`,
+      [twoFactorRecord.id]
+    );
+
+    await mysql.execute(
+      `UPDATE users SET failed_login_attempts = 0, last_login = NOW() WHERE id = ?`,
+      [input.userId]
+    );
+
+    const token = crypto.randomBytes(32).toString('hex');
+
+    console.log("[2FA] 2FA verified successfully for:", user.email);
+
+    return {
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        role: user.role,
+        name: user.name,
+        email: user.email,
+      },
+    };
   });

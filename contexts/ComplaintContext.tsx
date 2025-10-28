@@ -21,6 +21,8 @@ export interface ComplaintFormData {
   date: string;
   people: ComplaintPerson[];
   files: SecureFile[];
+  isAnonymous: boolean;
+  userName: string;
 }
 
 export const [ComplaintProvider, useComplaint] = createContextHook(() => {
@@ -35,6 +37,8 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     date: '',
     people: [],
     files: [],
+    isAnonymous: true,
+    userName: '',
   });
 
   const updateCategory = useCallback((categoryId: string, categoryName: string, subCategoryId: string, subCategoryName: string) => {
@@ -47,13 +51,15 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     }));
   }, []);
 
-  const updateDetails = useCallback((title: string, description: string, location: string, date: string) => {
+  const updateDetails = useCallback((title: string, description: string, location: string, date: string, isAnonymous: boolean, userName: string) => {
     setFormData(prev => ({
       ...prev,
       title,
       description,
       location,
       date,
+      isAnonymous,
+      userName,
     }));
   }, []);
 
@@ -83,6 +89,8 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
       date: '',
       people: [],
       files: [],
+      isAnonymous: true,
+      userName: '',
     });
   }, []);
 

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
-import { Calendar } from 'lucide-react-native';
+import { Calendar, CheckSquare, Square } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -21,6 +21,8 @@ export default function ComplaintDetailsScreen() {
   const [location, setLocation] = useState(formData.location);
   const [date, setDate] = useState(formData.date);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(formData.isAnonymous);
+  const [userName, setUserName] = useState(formData.userName);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -31,8 +33,8 @@ export default function ComplaintDetailsScreen() {
   ];
 
   const handleContinue = () => {
-    console.log('Complaint details:', { title, description, location, date });
-    updateDetails(title, description, location, date);
+    console.log('Complaint details:', { title, description, location, date, isAnonymous, userName });
+    updateDetails(title, description, location, date, isAnonymous, userName);
     router.push('/people');
   };
 
@@ -56,7 +58,7 @@ export default function ComplaintDetailsScreen() {
     return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
-  const isFormValid = title.trim() !== '' && description.trim() !== '';
+  const isFormValid = title.trim() !== '' && description.trim() !== '' && (isAnonymous || userName.trim() !== '');
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -164,6 +166,59 @@ export default function ComplaintDetailsScreen() {
               <Calendar size={20} color={theme.colors.mutedForeground} />
             </Pressable>
           </View>
+
+          <View style={styles.field}>
+            <Pressable
+              onPress={() => setIsAnonymous(!isAnonymous)}
+              style={styles.checkboxContainer}
+              testID="anonymous-checkbox"
+            >
+              {isAnonymous ? (
+                <CheckSquare size={24} color={theme.colors.primary} />
+              ) : (
+                <Square size={24} color={theme.colors.mutedForeground} />
+              )}
+              <Text style={[styles.checkboxLabel, { color: theme.colors.foreground }]}>
+                Post Anonymously (Recommended)
+              </Text>
+            </Pressable>
+          </View>
+
+          {!isAnonymous && (
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                Your Name *
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: theme.colors.card,
+                    borderColor: theme.colors.border,
+                    color: theme.colors.foreground,
+                  },
+                ]}
+                placeholder="Enter your full name"
+                placeholderTextColor={theme.colors.mutedForeground}
+                value={userName}
+                onChangeText={setUserName}
+                testID="user-name-input"
+              />
+              <View
+                style={[
+                  styles.warningBox,
+                  {
+                    backgroundColor: '#f59e0b' + '10',
+                    borderColor: '#f59e0b',
+                  },
+                ]}
+              >
+                <Text style={[styles.warningText, { color: '#f59e0b' }]}>
+                  You are posting with your name: {userName || '(Please enter your name)'}
+                </Text>
+              </View>
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -236,6 +291,27 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: fontSize.base,
+  },
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  checkboxLabel: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.medium as any,
+  },
+  warningBox: {
+    padding: spacing.md,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    marginTop: spacing.xs,
+  },
+  warningText: {
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+    fontWeight: fontWeight.medium as any,
   },
   footer: {
     position: 'absolute' as const,
