@@ -50,15 +50,23 @@ export const trpcClient = trpc.createClient({
         console.log('[tRPC] → Method:', options?.method || 'GET');
         
         const startTime = Date.now();
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => {
+          controller.abort();
+          console.error('[tRPC] ❌ Request timeout after 30 seconds');
+        }, 30000);
         
         try {
           const response = await fetch(url, {
             ...options,
+            signal: controller.signal,
             headers: {
               ...options?.headers,
               'Content-Type': 'application/json',
             },
           });
+          
+          clearTimeout(timeoutId);
           
           const duration = Date.now() - startTime;
           console.log(`[tRPC] ✓ Response: ${response.status} (${duration}ms)`);
@@ -106,11 +114,25 @@ export const trpcClient = trpc.createClient({
           
           return response;
         } catch (error: any) {
+          clearTimeout(timeoutId);
           const duration = Date.now() - startTime;
           console.error(`[tRPC] ❌ Fetch error after ${duration}ms:`, error);
           console.error('[tRPC] Error type:', error.constructor?.name);
           console.error('[tRPC] Error message:', error.message);
           console.error('[tRPC] Is network error?', error.message?.includes('fetch') || error.message?.includes('network'));
+          console.error('[tRPC] URL that failed:', url);
+          console.error('[tRPC] Expected backend URL:', trpcUrl);
+          console.error('[tRPC] TROUBLESHOOTING TIPS:');
+          console.error('[tRPC] 1. Check if backend is deployed and running');
+          console.error('[tRPC] 2. Verify .env has EXPO_PUBLIC_RORK_API_BASE_URL set');
+          console.error('[tRPC] 3. On Android, check network permissions in app.json');
+          console.error('[tRPC] 4. Try opening', trpcUrl, 'in a browser');
+          console.error('[tRPC] 5. Check if your device/emulator has internet access');
+          
+          if (error.name === 'AbortError') {
+            throw new Error(`Request timeout after ${duration}ms. Backend may be unreachable at ${trpcUrl}`);
+          }
+          
           throw error;
         }
       },
