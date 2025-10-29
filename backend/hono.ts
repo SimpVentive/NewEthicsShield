@@ -16,8 +16,9 @@ initializeDatabase().then(() => {
 }).catch((error) => {
   console.error('[Backend] ❌ Failed to initialize MySQL database:', error);
   console.error('[Backend] Error details:', error.message);
-  console.warn('[Backend] ⚠️  Backend will continue to run, but database operations will fail');
-  console.warn('[Backend] Check your MySQL configuration and ensure the database server is running');
+  console.warn('[Backend] ⚠️  Backend will continue to run in demo mode');
+  console.warn('[Backend] Database operations will use mock data');
+  console.warn('[Backend] Check your MySQL configuration: host=' + (process.env.MYSQL_HOST || 'not set'));
   databaseStatus = 'error';
   databaseError = error.message || String(error);
 });

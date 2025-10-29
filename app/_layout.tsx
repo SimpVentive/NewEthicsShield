@@ -2,15 +2,35 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
+import { StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ComplaintProvider } from "@/contexts/ComplaintContext";
 import { trpc, trpcClient } from "@/lib/trpc";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      staleTime: 5 * 60 * 1000,
+      gcTime: 10 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      retry: 1,
+      onError: (error) => {
+        console.error('[Mutation Error]', error);
+      },
+    },
+  },
+});
 
 function RootLayoutNav() {
   return (
@@ -32,18 +52,26 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <ThemeProvider>
-          <LanguageProvider>
-            <ComplaintProvider>
-              <GestureHandlerRootView>
-                <RootLayoutNav />
-              </GestureHandlerRootView>
-            </ComplaintProvider>
-          </LanguageProvider>
-        </ThemeProvider>
-      </trpc.Provider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <trpc.Provider client={trpcClient} queryClient={queryClient}>
+          <ThemeProvider>
+            <LanguageProvider>
+              <ComplaintProvider>
+                <GestureHandlerRootView style={styles.gestureHandler}>
+                  <RootLayoutNav />
+                </GestureHandlerRootView>
+              </ComplaintProvider>
+            </LanguageProvider>
+          </ThemeProvider>
+        </trpc.Provider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
+
+const styles = StyleSheet.create({
+  gestureHandler: {
+    flex: 1,
+  },
+});

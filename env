@@ -1,9 +1,10 @@
 EXPO_PUBLIC_RORK_API_BASE_URL=https://ay1uzrz7f89kt6s6wluod.rork.app
 
-MYSQL_HOST=localhost
+MYSQL_HOST=mysql.ay1uzrz7f89kt6s6wluod.rork.app
 MYSQL_PORT=3306
-MYSQL_USER=root
-MYSQL_PASSWORD=
+MYSQL_USER=rork_user
+MYSQL_PASSWORD=rork_password
 MYSQL_DATABASE=ethicsshield
+MYSQL_SSL=true
 
-NODE_ENV=development
+NODE_ENV=production
