@@ -295,6 +295,20 @@ export function SecureFileUpload({
 
   const handleImagePicker = async () => {
     try {
+      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      
+      if (permissionResult.status !== 'granted') {
+        Alert.alert(
+          'Permission Required',
+          'Please allow access to your photo library to upload images and videos.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Settings', onPress: () => console.log('Open settings') },
+          ]
+        );
+        return;
+      }
+
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images', 'videos'],
         allowsMultipleSelection: true,
@@ -316,7 +330,7 @@ export function SecureFileUpload({
       }
     } catch (error) {
       console.error('Image picker error:', error);
-      Alert.alert('Error', 'Failed to pick images');
+      Alert.alert('Error', 'Failed to pick images. Please try again.');
     }
   };
 
@@ -329,24 +343,36 @@ export function SecureFileUpload({
       });
 
       if (!result.canceled && result.assets) {
-        const files = result.assets.map((asset) => ({
-          uri: asset.uri,
-          name: asset.name,
-          type: asset.mimeType || 'application/octet-stream',
-          size: asset.size || 0,
-        })) as any[];
+        console.log('[Document Picker] Selected files:', result.assets.length);
+        const files = result.assets.map((asset) => {
+          console.log('[Document Picker] File:', asset.name, asset.size, asset.mimeType);
+          return {
+            uri: asset.uri,
+            name: asset.name,
+            type: asset.mimeType || 'application/octet-stream',
+            size: asset.size || 0,
+          };
+        }) as any[];
         handleMobileFiles(files);
       }
     } catch (error) {
       console.error('Document picker error:', error);
-      Alert.alert('Error', 'Failed to pick documents');
+      Alert.alert('Error', 'Failed to pick documents. Please try again.');
     }
   };
 
   const handleMobileFiles = async (mobileFiles: any[]) => {
+    console.log('[Mobile Files] Processing files:', mobileFiles.length);
     const processedFiles: SecureFile[] = [];
 
     for (const file of mobileFiles) {
+      const error = validateFile(file, files.length + processedFiles.length);
+      if (error) {
+        setValidationError(error);
+        setTimeout(() => setValidationError(null), 5000);
+        continue;
+      }
+
       const id = `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       const secureFile: SecureFile = {
         id,
@@ -354,15 +380,19 @@ export function SecureFileUpload({
         size: file.size,
         type: file.type,
         previewUrl: file.uri,
-        uploadProgress: 0,
+        uploadProgress: 100,
         uploadStatus: 'success',
         cloudUrl: file.uri,
       };
+      console.log('[Mobile Files] Processed file:', secureFile.name, secureFile.size);
       processedFiles.push(secureFile);
     }
 
-    const newFiles = [...files, ...processedFiles];
-    onFilesChange(newFiles);
+    if (processedFiles.length > 0) {
+      const newFiles = [...files, ...processedFiles];
+      console.log('[Mobile Files] Total files after processing:', newFiles.length);
+      onFilesChange(newFiles);
+    }
   };
 
   return (

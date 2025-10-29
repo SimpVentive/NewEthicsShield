@@ -9,6 +9,7 @@ import { Calendar, CheckSquare, Square } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 export default function ComplaintDetailsScreen() {
   const { t } = useLanguage();
@@ -49,6 +50,19 @@ export default function ComplaintDetailsScreen() {
       input.click();
     } else {
       setShowDatePicker(true);
+    }
+  };
+
+  const handleDateChange = (event: any, selectedDate?: Date) => {
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
+    if (selectedDate) {
+      const dateString = selectedDate.toISOString().split('T')[0];
+      setDate(dateString);
+      if (Platform.OS === 'ios') {
+        setShowDatePicker(false);
+      }
     }
   };
 
@@ -165,6 +179,16 @@ export default function ComplaintDetailsScreen() {
               </Text>
               <Calendar size={20} color={theme.colors.mutedForeground} />
             </Pressable>
+            {showDatePicker && Platform.OS !== 'web' && (
+              <DateTimePicker
+                testID="dateTimePicker"
+                value={date ? new Date(date) : new Date()}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={handleDateChange}
+                maximumDate={new Date()}
+              />
+            )}
           </View>
 
           <View style={styles.field}>
