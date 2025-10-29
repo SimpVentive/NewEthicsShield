@@ -90,9 +90,15 @@ export const employeeLoginProcedure = publicProcedure
       );
 
       const token = crypto.randomBytes(32).toString('hex');
-
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
       console.log("[Auth] Login successful for user:", user.email);
+      if (user.two_factor_enabled) {
+        const istOffsetMs = 5.5 * 60 * 60 * 1000;
+        const nowIST = new Date(Date.now() + istOffsetMs);
+        const expiresAtIST = new Date(nowIST.getTime() + 15 * 60 * 1000); // 15 mins later
 
+        await mysql.execute(`INSERT INTO two_factor_codes (user_id, code, delivery_method, expires_at, created_at) VALUES (?, ?, ?, ?, NOW())`, [user.id, otp, 'app', expiresAtIST]);
+      }
       return {
         success: true,
         require2FA: user.two_factor_enabled,

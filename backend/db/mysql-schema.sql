@@ -1,4 +1,4 @@
-
+DROP TABLE IF EXISTS two_factor_codes;
 DROP TABLE IF EXISTS otp_verifications;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS documents;
@@ -19,6 +19,10 @@ DROP TABLE IF EXISTS icc_members;
 DROP TABLE IF EXISTS icc_committees;
 DROP TABLE IF EXISTS organizations;
 DROP TABLE IF EXISTS users;
+
+DROP VIEW IF EXISTS v_active_complaints_sla;
+DROP VIEW IF EXISTS v_icc_compliance;
+DROP VIEW IF EXISTS v_annual_report_summary;
 
 
 CREATE TABLE users (
@@ -591,6 +595,23 @@ CREATE TABLE otp_verifications (
     INDEX idx_otp_phone (phone_number),
     INDEX idx_otp_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE two_factor_codes (
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    user_id CHAR(36) NOT NULL,
+    code VARCHAR(10) NOT NULL,
+    delivery_method ENUM('email', 'sms', 'app') DEFAULT 'app',
+    is_used BOOLEAN DEFAULT FALSE,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    used_at DATETIME NULL,
+    ip_address VARCHAR(45) NULL,
+    user_agent TEXT NULL,
+
+    CONSTRAINT fk_2fa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_expires (user_id, expires_at),
+    INDEX idx_code (code)
+);
 
 
 ALTER TABLE complaints COMMENT = 'Main complaints table compliant with Sexual Harassment of Women at Workplace Act, 2013';
