@@ -97,6 +97,122 @@ export async function seedDatabase(): Promise<MigrationResult> {
     
     console.log('[Seed] Sample organization created');
     
+    const testPassword = 'password123';
+    const hashedPassword = await mysql.hashPassword(testPassword);
+    
+    const testUsers = [
+      {
+        id: mysql.generateUUID(),
+        employee_id: 'EMP001',
+        email: 'john.doe@aparna.com',
+        name: 'John Doe',
+        phone: '+919876543210',
+        role: 'employee',
+        user_type: 'internal',
+        department: 'Engineering',
+        designation: 'Software Engineer',
+        two_factor_enabled: false
+      },
+      {
+        id: mysql.generateUUID(),
+        employee_id: 'EMP002',
+        email: 'jane.smith@aparna.com',
+        name: 'Jane Smith',
+        phone: '+919876543211',
+        role: 'employee',
+        user_type: 'internal',
+        department: 'Human Resources',
+        designation: 'HR Manager',
+        two_factor_enabled: true
+      },
+      {
+        id: mysql.generateUUID(),
+        employee_id: 'ADMIN001',
+        email: 'admin@aparna.com',
+        name: 'Admin User',
+        phone: '+919876543212',
+        role: 'admin',
+        user_type: 'internal',
+        department: 'Administration',
+        designation: 'System Administrator',
+        two_factor_enabled: false
+      },
+      {
+        id: mysql.generateUUID(),
+        employee_id: 'CEO001',
+        email: 'ceo@aparna.com',
+        name: 'CEO User',
+        phone: '+919876543213',
+        role: 'ceo',
+        user_type: 'internal',
+        department: 'Executive',
+        designation: 'Chief Executive Officer',
+        two_factor_enabled: false
+      },
+      {
+        id: mysql.generateUUID(),
+        employee_id: 'CHRO001',
+        email: 'chro@aparna.com',
+        name: 'CHRO User',
+        phone: '+919876543214',
+        role: 'chro',
+        user_type: 'internal',
+        department: 'Human Resources',
+        designation: 'Chief Human Resources Officer',
+        two_factor_enabled: false
+      },
+    ];
+    
+    for (const user of testUsers) {
+      try {
+        await mysql.execute(
+          `INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, 
+           department, designation, is_active, two_factor_enabled)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE id=id`,
+          [
+            user.id,
+            user.employee_id,
+            user.email,
+            hashedPassword,
+            user.name,
+            user.phone,
+            user.role,
+            user.user_type,
+            user.department,
+            user.designation,
+            true,
+            user.two_factor_enabled
+          ]
+        );
+        console.log(`[Seed] Created test user: ${user.employee_id} (${user.email})`);
+      } catch (error: any) {
+        if (error.code === 'ER_DUP_ENTRY') {
+          console.log(`[Seed] User ${user.employee_id} already exists, skipping...`);
+        } else {
+          throw error;
+        }
+      }
+    }
+    
+    console.log('\n[Seed] ✅ Test credentials created:');
+    console.log('[Seed] Employee Login:');
+    console.log('[Seed]   Employee ID: EMP001 (or EMP002 for 2FA enabled)');
+    console.log('[Seed]   Mobile: +919876543210 (or +919876543211)');
+    console.log('[Seed]   Password: password123');
+    console.log('[Seed] ');
+    console.log('[Seed] Admin Login:');
+    console.log('[Seed]   Employee ID: ADMIN001');
+    console.log('[Seed]   Password: password123');
+    console.log('[Seed] ');
+    console.log('[Seed] CEO Login:');
+    console.log('[Seed]   Employee ID: CEO001');
+    console.log('[Seed]   Password: password123');
+    console.log('[Seed] ');
+    console.log('[Seed] CHRO Login:');
+    console.log('[Seed]   Employee ID: CHRO001');
+    console.log('[Seed]   Password: password123\n');
+    
     await mysql.disconnect();
     
     return {

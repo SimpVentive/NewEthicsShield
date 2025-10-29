@@ -69,8 +69,38 @@ export const trpcClient = trpc.createClient({
             try {
               const text = await clonedResponse.text();
               console.error('[tRPC] Error body:', text.substring(0, 500));
-            } catch {
-              console.error('[tRPC] Could not read error body');
+              
+              const contentType = response.headers.get('content-type');
+              console.error('[tRPC] Content-Type:', contentType);
+              
+              if (contentType?.includes('text/html')) {
+                console.error('[tRPC] ⚠️  Server returned HTML instead of JSON. This usually means:');
+                console.error('[tRPC]     - The API endpoint is not found (404)');
+                console.error('[tRPC]     - The backend is not running');
+                console.error('[tRPC]     - The backend URL is incorrect');
+                console.error('[tRPC] Check backend logs and verify URL:', trpcUrl);
+                
+                const errorResponse = new Response(
+                  JSON.stringify({
+                    error: {
+                      message: 'Backend server returned HTML instead of JSON. The API endpoint may not exist.',
+                      code: 'NOT_FOUND',
+                      data: {
+                        httpStatus: response.status,
+                      },
+                    },
+                  }),
+                  {
+                    status: response.status,
+                    headers: {
+                      'Content-Type': 'application/json',
+                    },
+                  }
+                );
+                return errorResponse;
+              }
+            } catch (err) {
+              console.error('[tRPC] Could not read error body:', err);
             }
           }
           

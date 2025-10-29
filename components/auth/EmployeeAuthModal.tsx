@@ -81,7 +81,11 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
       console.error('Error details:', JSON.stringify(error, null, 2));
       setIsLoading(false);
       
-      if (error.message) {
+      if (error.message.includes('HTML instead of JSON')) {
+        setError('Cannot connect to server. Please ensure the backend is running and the URL is correct.');
+      } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch')) {
+        setError('Network error. Please check your internet connection and try again.');
+      } else if (error.message) {
         setError(error.message);
       } else {
         setError('Unable to connect to server. Please check your connection.');
