@@ -10,7 +10,8 @@ import {
   Package,
   CheckCircle,
   Eye,
-  Clock
+  Clock,
+  Activity
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Card } from '@/components/ui/Card';
@@ -189,15 +190,28 @@ export default function LandingScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Pressable
-            onPress={() => router.push('/admin-login')}
-            style={styles.adminLink}
-            testID="admin-portal-link"
-          >
-            <Text style={styles.adminLinkText}>
-              Administrator Portal →
-            </Text>
-          </Pressable>
+          <View style={styles.footerLinks}>
+            <Pressable
+              onPress={() => router.push('/admin-login')}
+              style={styles.adminLink}
+              testID="admin-portal-link"
+            >
+              <Text style={styles.adminLinkText}>
+                Administrator Portal →
+              </Text>
+            </Pressable>
+            
+            <Pressable
+              onPress={() => router.push('/test-connection')}
+              style={[styles.adminLink, styles.testConnectionLink]}
+              testID="test-connection-link"
+            >
+              <Activity size={16} color="#059669" />
+              <Text style={[styles.adminLinkText, { color: '#059669' }]}>
+                Test Connection
+              </Text>
+            </Pressable>
+          </View>
           <Text style={styles.footerText}>
             © 2025 EthicsShield. All rights reserved.
           </Text>
@@ -365,14 +379,26 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     backgroundColor: '#ffffff',
   },
+  footerLinks: {
+    width: '100%',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
   adminLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
     backgroundColor: '#7c3aed10',
     borderRadius: borderRadius.lg,
     borderWidth: 1,
     borderColor: '#7c3aed30',
+  },
+  testConnectionLink: {
+    backgroundColor: '#05966910',
+    borderColor: '#05966930',
   },
   adminLinkText: {
     fontSize: fontSize.base,

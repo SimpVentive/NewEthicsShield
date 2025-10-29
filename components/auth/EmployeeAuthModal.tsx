@@ -81,14 +81,18 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
       console.error('Error details:', JSON.stringify(error, null, 2));
       setIsLoading(false);
       
+      const backendUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL || 'https://ay1uzrz7f89kt6s6wluod.rork.app';
+      
       if (error.message.includes('HTML instead of JSON')) {
-        setError('Cannot connect to server. Please ensure the backend is running and the URL is correct.');
-      } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch')) {
-        setError('Network error. Please check your internet connection and try again.');
+        setError(`Backend not responding correctly at ${backendUrl}. The API endpoint may not exist. Please contact support.`);
+      } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch') || error.message.includes('timeout')) {
+        setError(`Cannot reach backend at ${backendUrl}. Please check:\n\n1. Backend is deployed on Rork platform\n2. Internet connection is working\n3. URL is correct in .env file\n\nTry the test connection page for diagnostics.`);
+      } else if (error.message.includes('404')) {
+        setError(`Backend endpoint not found. The backend may not be deployed yet. Please ensure the backend is deployed on the Rork platform.`);
       } else if (error.message) {
         setError(error.message);
       } else {
-        setError('Unable to connect to server. Please check your connection.');
+        setError('Unable to connect to server. Navigate to /test-connection to diagnose the issue.');
       }
     },
   });
