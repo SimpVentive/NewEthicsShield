@@ -67,15 +67,25 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
     onSuccess: (data) => {
       console.log('Login successful:', data);
       setUserid(data.userId);
-      //setIsLoading(false);
-      //router.push('/welcome');
       setIsLoading(false);
-      setShow2FA(true);
+      if (data.require2FA) {
+        setShow2FA(true);
+      } else {
+        console.log('Login successful, no 2FA required');
+        onClose();
+        router.push('/welcome');
+      }
     },
     onError: (error) => {
       console.error('Login failed:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
       setIsLoading(false);
-      setError('Invalid credentials. Please try again.');
+      
+      if (error.message) {
+        setError(error.message);
+      } else {
+        setError('Unable to connect to server. Please check your connection.');
+      }
     },
   });
 

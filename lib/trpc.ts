@@ -64,8 +64,14 @@ export const trpcClient = trpc.createClient({
           console.log(`[tRPC] ✓ Response: ${response.status} (${duration}ms)`);
           
           if (!response.ok) {
-            const text = await response.text();
-            console.error('[tRPC] ❌ Response error:', response.status, text.substring(0, 200));
+            console.error('[tRPC] ❌ Response error:', response.status);
+            const clonedResponse = response.clone();
+            try {
+              const text = await clonedResponse.text();
+              console.error('[tRPC] Error body:', text.substring(0, 500));
+            } catch {
+              console.error('[tRPC] Could not read error body');
+            }
           }
           
           return response;
