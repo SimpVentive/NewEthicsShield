@@ -16,8 +16,18 @@ export async function initializeDatabase(): Promise<void> {
     return;
   }
 
+  if (!process.env.MYSQL_HOST) {
+    console.warn('[Database] MySQL configuration not found in environment variables');
+    console.warn('[Database] Server will run in demo mode without database');
+    throw new Error('MySQL configuration not found');
+  }
+
   try {
     console.log('[Database] Initializing MySQL connection...');
+    console.log('[Database] Connecting to:', process.env.MYSQL_HOST);
+    console.log('[Database] Database:', process.env.MYSQL_DATABASE);
+    console.log('[Database] User:', process.env.MYSQL_USER);
+    
     await connectMySQL();
     isInitialized = true;
     console.log('[Database] MySQL connection initialized successfully');
@@ -30,8 +40,11 @@ export async function initializeDatabase(): Promise<void> {
     }
     
     console.log('[Database] Health check passed ✓');
-  } catch (error) {
+  } catch (error: any) {
     console.error('[Database] Initialization failed:', error);
+    console.error('[Database] Error type:', error.constructor.name);
+    console.error('[Database] Error code:', error.code);
+    console.error('[Database] Error errno:', error.errno);
     throw error;
   }
 }

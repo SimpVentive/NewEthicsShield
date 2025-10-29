@@ -42,7 +42,8 @@ export default function TestConnectionScreen() {
     if (typeof window !== 'undefined') {
       return window.location.origin;
     }
-    return 'http://localhost:3000';
+    const projectId = 'ay1uzrz7f89kt6s6wluod';
+    return `https://${projectId}.rork.app`;
   };
 
   const runTests = async () => {
@@ -67,39 +68,70 @@ export default function TestConnectionScreen() {
         }
       },
       {
+        name: 'Network Connectivity',
+        test: async () => {
+          const testUrl = 'https://www.google.com/favicon.ico';
+          
+          try {
+            const response = await fetch(testUrl, { method: 'HEAD', mode: 'no-cors' });
+            return {
+              message: 'Internet connection is working',
+              details: { tested: testUrl }
+            };
+          } catch (error: any) {
+            throw new Error(`No internet connection: ${error.message}`);
+          }
+        }
+      },
+      {
         name: 'Backend API Health',
         test: async () => {
           const baseUrl = getBackendUrl();
           
           console.log('[Test] Testing backend at:', baseUrl);
+          console.log('[Test] Full URL:', baseUrl);
+          console.log('[Test] Timestamp:', new Date().toISOString());
           
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 10000);
+          const timeoutId = setTimeout(() => controller.abort(), 15000);
           
           try {
             const response = await fetch(baseUrl, {
               signal: controller.signal,
-              headers: { 'Accept': 'application/json' }
+              headers: { 
+                'Accept': 'application/json',
+                'Cache-Control': 'no-cache',
+              },
+              method: 'GET',
             });
             clearTimeout(timeoutId);
             
+            console.log('[Test] Response status:', response.status);
+            console.log('[Test] Response headers:', response.headers);
+            
             if (!response.ok) {
               const text = await response.text();
-              throw new Error(`HTTP ${response.status}: ${response.statusText}. Response: ${text.substring(0, 100)}`);
+              console.error('[Test] Error response body:', text);
+              throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
             
             const data = await response.json();
+            console.log('[Test] Response data:', data);
             
             return {
               message: 'Backend is responding',
-              details: { ...data, url: baseUrl, status: response.status }
+              details: { ...data, _requestUrl: baseUrl, _status: response.status }
             };
           } catch (error: any) {
             clearTimeout(timeoutId);
+            console.error('[Test] Fetch error:', error);
+            console.error('[Test] Error name:', error.name);
+            console.error('[Test] Error message:', error.message);
+            
             if (error.name === 'AbortError') {
-              throw new Error(`Request timeout after 10s. Backend may not be running at ${baseUrl}`);
+              throw new Error(`Timeout after 15s. Backend not responding at ${baseUrl}`);
             }
-            throw new Error(`Cannot reach backend at ${baseUrl}: ${error.message}`);
+            throw new Error(`Failed to reach ${baseUrl}: ${error.message}`);
           }
         }
       },
@@ -328,19 +360,19 @@ export default function TestConnectionScreen() {
           <Text style={styles.infoTitle}>Common Issues:</Text>
           <View style={styles.infoList}>
             <Text style={styles.infoItem}>
-              • Make sure EXPO_PUBLIC_RORK_API_BASE_URL is set in your environment
+              • Backend URL: {getBackendUrl()}
             </Text>
             <Text style={styles.infoItem}>
-              • Check that the backend server is running
+              • Project ID: ay1uzrz7f89kt6s6wluod
             </Text>
             <Text style={styles.infoItem}>
-              • Verify MySQL database is configured and accessible
+              • On Rork platform, backend runs automatically on same domain
             </Text>
             <Text style={styles.infoItem}>
-              • Ensure tRPC routes are properly registered
+              • Check browser console for detailed error logs
             </Text>
             <Text style={styles.infoItem}>
-              • Check browser console/React Native debugger for errors
+              • If backend is not responding, contact support
             </Text>
           </View>
         </View>
