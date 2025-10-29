@@ -12,7 +12,7 @@ const getBaseUrl = () => {
     return url;
   }
 
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && window.location) {
     const origin = window.location.origin;
     console.log('[tRPC] EXPO_PUBLIC_RORK_API_BASE_URL not set');
     console.log('[tRPC] Falling back to window.location.origin:', origin);
@@ -20,10 +20,11 @@ const getBaseUrl = () => {
     return origin;
   }
 
-  console.error('[tRPC] ⚠️  CRITICAL: Cannot determine backend URL');
-  console.error('[tRPC] Not in browser environment and EXPO_PUBLIC_RORK_API_BASE_URL not set');
-  console.error('[tRPC] Backend requests will fail');
-  return '';
+  const projectId = 'ay1uzrz7f89kt6s6wluod';
+  const fallbackUrl = `https://${projectId}.rork.app`;
+  console.warn('[tRPC] ⚠️  Using fallback Rork backend URL:', fallbackUrl);
+  console.warn('[tRPC] Set EXPO_PUBLIC_RORK_API_BASE_URL in .env for custom backend');
+  return fallbackUrl;
 };
 
 export const trpcClient = trpc.createClient({
