@@ -5,7 +5,11 @@ import { fontSize, fontWeight, spacing } from '@/theme';
 import { Video, ExternalLink, CheckCircle, Play } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
-export default function LearningVideoTab() {
+interface LearningVideoTabProps {
+  trainingType: 'posh' | 'safety';
+}
+
+export default function LearningVideoTab({ trainingType }: LearningVideoTabProps) {
   const { theme } = useTheme();
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set());
 
@@ -63,7 +67,7 @@ export default function LearningVideoTab() {
           <Video size={28} color={theme.colors.primary} />
           <View style={styles.headerText}>
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              Ethics Training Video
+              {trainingType === 'posh' ? 'Ethics Training Video' : 'Safety Training Video'}
             </Text>
             <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
               Watch the complete training to proceed to the quiz

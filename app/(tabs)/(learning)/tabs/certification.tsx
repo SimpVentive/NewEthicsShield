@@ -13,7 +13,11 @@ interface Certificate {
   downloadUrl?: string;
 }
 
-export default function CertificationTab() {
+interface CertificationTabProps {
+  trainingType: 'posh' | 'safety';
+}
+
+export default function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
   
   const certificatesQuery = trpc.learning.getCertificates.useQuery();
@@ -54,7 +58,7 @@ export default function CertificationTab() {
             My Certifications
           </Text>
           <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-            Your earned ethics certifications
+            {trainingType === 'posh' ? 'Your earned ethics certifications' : 'Your earned safety certifications'}
           </Text>
         </View>
       </View>
@@ -66,7 +70,9 @@ export default function CertificationTab() {
             No Certifications Yet
           </Text>
           <Text style={[styles.emptyText, { color: theme.colors.mutedForeground }]}>
-            Complete the Ethics Quiz with a score of 70% or higher to earn your certification.
+            {trainingType === 'posh' 
+              ? 'Complete the Ethics Quiz with a score of 70% or higher to earn your certification.'
+              : 'Complete the Safety Quiz with a score of 70% or higher to earn your certification.'}
           </Text>
           <View style={[styles.requirements, { backgroundColor: theme.colors.muted }]}>
             <Text style={[styles.requirementsTitle, { color: theme.colors.foreground }]}>
@@ -175,10 +181,12 @@ export default function CertificationTab() {
               has successfully completed the
             </Text>
             <Text style={[styles.certCourse, { color: theme.colors.foreground }]}>
-              Aparna Ethics Course
+              {trainingType === 'posh' ? 'Aparna Ethics Course' : 'Workplace Safety Training'}
             </Text>
             <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              and demonstrated proficiency in ethical workplace practices
+              {trainingType === 'posh' 
+                ? 'and demonstrated proficiency in ethical workplace practices'
+                : 'and demonstrated proficiency in workplace safety practices'}
             </Text>
           </View>
 
