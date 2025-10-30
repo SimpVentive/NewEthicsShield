@@ -36,6 +36,7 @@ export default function EvidenceScreen() {
 
   const handleFilesChange = (newFiles: SecureFile[]) => {
     setFiles(newFiles);
+    console.log('Updated files:', newFiles);
   };
 
   return (
