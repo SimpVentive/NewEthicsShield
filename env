@@ -1,4 +1,4 @@
-EXPO_PUBLIC_RORK_API_BASE_URL=https://dev-ay1uzrz7f89kt6s6wluod.rorktest.dev
+EXPO_PUBLIC_RORK_API_BASE_URL=https://ay1uzrz7f89kt6s6wluod.rork.app
 
 MYSQL_HOST=mysql.ay1uzrz7f89kt6s6wluod.rork.app
 MYSQL_PORT=3306
