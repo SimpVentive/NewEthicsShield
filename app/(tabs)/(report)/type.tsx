@@ -2,23 +2,25 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IndianRupee, Users, ShieldAlert, Lock, AlertTriangle, MoreHorizontal, ChevronRight } from 'lucide-react-native';
+import { IndianRupee, Users, ShieldAlert, Lock, AlertTriangle, MoreHorizontal, ChevronRight, ArrowDownToLine, TriangleAlert, Zap, LockKeyhole, ShieldCheck, Building2, Wind, Flame, Truck, Webhook, DoorClosed, Package, FlameKindling, Droplet, Ear, Shovel, Sparkles, Settings, Laptop, CheckSquare, Square } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { complaintCategories, Category, SubCategory } from '@/constants/complaintCategories';
+import { safetyCategories } from '@/constants/safetyCategories';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 
 export default function ComplaintTypeScreen() {
   const { t, language } = useLanguage();
   const { theme } = useTheme();
-  const { updateCategory } = useComplaint();
+  const { formData, updateCategory, updateSafetyCategories } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState<SubCategory | null>(null);
+  const [selectedSafetyCategories, setSelectedSafetyCategories] = useState<string[]>([]);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -28,23 +30,36 @@ export default function ComplaintTypeScreen() {
     { id: 'review', label: t.report.step5, icon: 'check' },
   ];
 
-  const getIconComponent = (iconName: string, size: number, color: string) => {
-    switch (iconName) {
-      case '₹':
-        return <IndianRupee size={size} color={color} />;
-      case 'users':
-        return <Users size={size} color={color} />;
-      case 'shield-alert':
-        return <ShieldAlert size={size} color={color} />;
-      case 'lock':
-        return <Lock size={size} color={color} />;
-      case 'alert-triangle':
-        return <AlertTriangle size={size} color={color} />;
-      case 'more-horizontal':
-        return <MoreHorizontal size={size} color={color} />;
-      default:
-        return <AlertTriangle size={size} color={color} />;
-    }
+  const getIconComponent = (iconName: string, size: number, color: string): React.ReactElement => {
+    const iconMap: Record<string, React.ReactElement> = {
+      '₹': <IndianRupee size={size} color={color} />,
+      'users': <Users size={size} color={color} />,
+      'shield-alert': <ShieldAlert size={size} color={color} />,
+      'lock': <Lock size={size} color={color} />,
+      'alert-triangle': <AlertTriangle size={size} color={color} />,
+      'more-horizontal': <MoreHorizontal size={size} color={color} />,
+      'arrow-down-to-line': <ArrowDownToLine size={size} color={color} />,
+      'triangle-alert': <TriangleAlert size={size} color={color} />,
+      'zap': <Zap size={size} color={color} />,
+      'lock-keyhole': <LockKeyhole size={size} color={color} />,
+      'shield-check': <ShieldCheck size={size} color={color} />,
+      'building-2': <Building2 size={size} color={color} />,
+      'wind': <Wind size={size} color={color} />,
+      'flame': <Flame size={size} color={color} />,
+      'truck': <Truck size={size} color={color} />,
+      'stairs': <Sparkles size={size} color={color} />,
+      'webhook': <Webhook size={size} color={color} />,
+      'door-closed': <DoorClosed size={size} color={color} />,
+      'package': <Package size={size} color={color} />,
+      'flame-kindling': <FlameKindling size={size} color={color} />,
+      'droplet': <Droplet size={size} color={color} />,
+      'ear': <Ear size={size} color={color} />,
+      'shovel': <Shovel size={size} color={color} />,
+      'sparkles': <Sparkles size={size} color={color} />,
+      'settings': <Settings size={size} color={color} />,
+      'laptop': <Laptop size={size} color={color} />,
+    };
+    return iconMap[iconName] || <AlertTriangle size={size} color={color} />;
   };
 
   const getCategoryName = (category: Category) => {
@@ -69,15 +84,31 @@ export default function ComplaintTypeScreen() {
     }
   };
 
+  const handleSafetyCategoryToggle = (categoryId: string) => {
+    setSelectedSafetyCategories(prev => {
+      if (prev.includes(categoryId)) {
+        return prev.filter(id => id !== categoryId);
+      } else {
+        return [...prev, categoryId];
+      }
+    });
+  };
+
   const handleContinue = () => {
-    if (!selectedCategory || !selectedSubCategory) return;
-    console.log('Selected:', selectedCategory.id, selectedSubCategory.id);
-    updateCategory(
-      selectedCategory.id,
-      getCategoryName(selectedCategory),
-      selectedSubCategory.id,
-      getSubCategoryName(selectedSubCategory)
-    );
+    if (formData.reportType === 'complaint') {
+      if (!selectedCategory || !selectedSubCategory) return;
+      console.log('Selected:', selectedCategory.id, selectedSubCategory.id);
+      updateCategory(
+        selectedCategory.id,
+        getCategoryName(selectedCategory),
+        selectedSubCategory.id,
+        getSubCategoryName(selectedSubCategory)
+      );
+    } else {
+      if (selectedSafetyCategories.length === 0) return;
+      console.log('Selected safety categories:', selectedSafetyCategories);
+      updateSafetyCategories(selectedSafetyCategories);
+    }
     router.push('/details');
   };
 
@@ -93,11 +124,17 @@ export default function ComplaintTypeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.title, { color: theme.colors.foreground }]}>
-          {t.report.selectCategory}
+          {formData.reportType === 'complaint' ? t.report.selectCategory : 'Select Safety Categories'}
         </Text>
 
+        {formData.reportType === 'safety' && (
+          <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
+            You can select multiple categories
+          </Text>
+        )}
+
         <View style={styles.categories}>
-          {complaintCategories.map((category) => (
+          {formData.reportType === 'complaint' ? complaintCategories.map((category) => (
             <Pressable
               key={category.id}
               style={({ pressed }) => [
@@ -115,8 +152,7 @@ export default function ComplaintTypeScreen() {
               }}
               testID={`category-${category.id}`}
             >
-              <View
-                style={[
+              <View style={[
                   styles.categoryIcon,
                   { backgroundColor: category.color + '20' },
                 ]}
@@ -132,6 +168,43 @@ export default function ComplaintTypeScreen() {
                 {getCategoryName(category)}
               </Text>
               <ChevronRight size={20} color={theme.colors.mutedForeground} />
+            </Pressable>
+          )) : safetyCategories.map((category) => (
+            <Pressable
+              key={category.id}
+              style={({ pressed }) => [
+                styles.categoryCard,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: selectedSafetyCategories.includes(category.id) ? category.color : theme.colors.border,
+                  borderWidth: selectedSafetyCategories.includes(category.id) ? 2 : 1,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+              onPress={() => handleSafetyCategoryToggle(category.id)}
+              testID={`safety-category-${category.id}`}
+            >
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: category.color + '20' },
+                ]}
+              >
+                {getIconComponent(category.icon, 24, category.color)}
+              </View>
+              <Text
+                style={[
+                  styles.categoryName,
+                  { color: theme.colors.cardForeground },
+                ]}
+              >
+                {category.name}
+              </Text>
+              {selectedSafetyCategories.includes(category.id) ? (
+                <CheckSquare size={20} color={category.color} />
+              ) : (
+                <Square size={20} color={theme.colors.mutedForeground} />
+              )}
             </Pressable>
           ))}
         </View>
@@ -198,7 +271,7 @@ export default function ComplaintTypeScreen() {
           size="lg"
           fullWidth
           onPress={handleContinue}
-          disabled={!selectedCategory || !selectedSubCategory}
+          disabled={formData.reportType === 'complaint' ? (!selectedCategory || !selectedSubCategory) : selectedSafetyCategories.length === 0}
           testID="continue-button"
         >
           <Text style={styles.buttonText}>{t.actions.continue}</Text>

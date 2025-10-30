@@ -10,35 +10,48 @@ export interface ComplaintPerson {
   location: string;
 }
 
+export type ReportType = 'complaint' | 'safety';
+export type SeverityLevel = 'low' | 'medium' | 'high';
+
 export interface ComplaintFormData {
+  reportType: ReportType;
   categoryId: string | null;
   categoryName: string | null;
   subCategoryId: string | null;
   subCategoryName: string | null;
+  safetyCategories: string[];
+  severity: SeverityLevel | null;
   title: string;
   description: string;
   location: string;
   date: string;
+  time: string;
   people: ComplaintPerson[];
   files: SecureFile[];
   isAnonymous: boolean;
   userName: string;
+  personInvolved: string;
 }
 
 export const [ComplaintProvider, useComplaint] = createContextHook(() => {
   const [formData, setFormData] = useState<ComplaintFormData>({
+    reportType: 'complaint',
     categoryId: null,
     categoryName: null,
     subCategoryId: null,
     subCategoryName: null,
+    safetyCategories: [],
+    severity: null,
     title: '',
     description: '',
     location: '',
     date: '',
+    time: '',
     people: [],
     files: [],
     isAnonymous: true,
     userName: '',
+    personInvolved: '',
   });
 
   const updateCategory = useCallback((categoryId: string, categoryName: string, subCategoryId: string, subCategoryName: string) => {
@@ -51,15 +64,38 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     }));
   }, []);
 
-  const updateDetails = useCallback((title: string, description: string, location: string, date: string, isAnonymous: boolean, userName: string) => {
+  const setReportType = useCallback((reportType: ReportType) => {
+    setFormData(prev => ({
+      ...prev,
+      reportType,
+    }));
+  }, []);
+
+  const updateSafetyCategories = useCallback((categories: string[]) => {
+    setFormData(prev => ({
+      ...prev,
+      safetyCategories: categories,
+    }));
+  }, []);
+
+  const updateSeverity = useCallback((severity: SeverityLevel) => {
+    setFormData(prev => ({
+      ...prev,
+      severity,
+    }));
+  }, []);
+
+  const updateDetails = useCallback((title: string, description: string, location: string, date: string, time: string, isAnonymous: boolean, userName: string, personInvolved: string) => {
     setFormData(prev => ({
       ...prev,
       title,
       description,
       location,
       date,
+      time,
       isAnonymous,
       userName,
+      personInvolved,
     }));
   }, []);
 
@@ -79,27 +115,35 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
 
   const resetForm = useCallback(() => {
     setFormData({
+      reportType: 'complaint',
       categoryId: null,
       categoryName: null,
       subCategoryId: null,
       subCategoryName: null,
+      safetyCategories: [],
+      severity: null,
       title: '',
       description: '',
       location: '',
       date: '',
+      time: '',
       people: [],
       files: [],
       isAnonymous: true,
       userName: '',
+      personInvolved: '',
     });
   }, []);
 
   return useMemo(() => ({
     formData,
+    setReportType,
     updateCategory,
+    updateSafetyCategories,
+    updateSeverity,
     updateDetails,
     updatePeople,
     updateFiles,
     resetForm,
-  }), [formData, updateCategory, updateDetails, updatePeople, updateFiles, resetForm]);
+  }), [formData, setReportType, updateCategory, updateSafetyCategories, updateSeverity, updateDetails, updatePeople, updateFiles, resetForm]);
 });

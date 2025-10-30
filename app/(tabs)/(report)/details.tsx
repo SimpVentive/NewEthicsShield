@@ -14,16 +14,20 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 export default function ComplaintDetailsScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
-  const { updateDetails, formData } = useComplaint();
+  const { updateDetails, updateSeverity, formData } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [title, setTitle] = useState(formData.title);
   const [description, setDescription] = useState(formData.description);
   const [location, setLocation] = useState(formData.location);
   const [date, setDate] = useState(formData.date);
+  const [time, setTime] = useState(formData.time);
   const [showDatePicker, setShowDatePicker] = useState(false);
+
   const [isAnonymous, setIsAnonymous] = useState(formData.isAnonymous);
   const [userName, setUserName] = useState(formData.userName);
+  const [personInvolved, setPersonInvolved] = useState(formData.personInvolved);
+  const [severity, setSeverity] = useState<'low' | 'medium' | 'high' | null>(formData.severity);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -34,24 +38,15 @@ export default function ComplaintDetailsScreen() {
   ];
 
   const handleContinue = () => {
-    console.log('Complaint details:', { title, description, location, date, isAnonymous, userName });
-    updateDetails(title, description, location, date, isAnonymous, userName);
-    router.push('/people');
+    console.log('Report details:', { title, description, location, date, time, isAnonymous, userName, personInvolved, severity });
+    updateDetails(title, description, location, date, time, isAnonymous, userName, personInvolved);
+    if (formData.reportType === 'safety' && severity) {
+      updateSeverity(severity);
+    }
+    router.push(formData.reportType === 'complaint' ? '/people' : '/evidence');
   };
 
-  const handleDatePress = () => {
-    if (Platform.OS === 'web') {
-      const input = document.createElement('input');
-      input.type = 'date';
-      input.value = date;
-      input.onchange = (e: any) => {
-        setDate(e.target.value);
-      };
-      input.click();
-    } else {
-      setShowDatePicker(true);
-    }
-  };
+
 
   const handleDateChange = (event: any, selectedDate?: Date) => {
     if (Platform.OS === 'android') {
@@ -72,7 +67,14 @@ export default function ComplaintDetailsScreen() {
     return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
-  const isFormValid = title.trim() !== '' && description.trim() !== '' && (isAnonymous || userName.trim() !== '');
+  const isFormValid = (() => {
+    const basicValid = title.trim() !== '' && description.trim() !== '';
+    if (formData.reportType === 'complaint') {
+      return basicValid && (isAnonymous || userName.trim() !== '');
+    } else {
+      return basicValid && date !== '' && time !== '' && severity !== null;
+    }
+  })();
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -86,7 +88,7 @@ export default function ComplaintDetailsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.title, { color: theme.colors.foreground }]}>
-          Complaint Details
+          {formData.reportType === 'complaint' ? 'Complaint Details' : 'Safety Report Details'}
         </Text>
 
         <View style={styles.form}>
@@ -138,7 +140,7 @@ export default function ComplaintDetailsScreen() {
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              Location
+              Location *
             </Text>
             <TextInput
               style={[
@@ -209,58 +211,157 @@ export default function ComplaintDetailsScreen() {
   </>
 )}
 
-          {/*<View style={styles.field}>
-            <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              Date
-            </Text>
-            <Pressable
-              onPress={handleDatePress}
-              style={({ pressed }) => [
-                styles.input,
-                styles.dateButton,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: theme.colors.border,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              testID="date-input"
-            >
-              <Text style={[styles.dateText, { color: date ? theme.colors.foreground : theme.colors.mutedForeground }]}>
-                {formatDate(date)}
+          {formData.reportType === 'safety' && (
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                Time *
               </Text>
-              <Calendar size={20} color={theme.colors.mutedForeground} />
-            </Pressable>
-            {showDatePicker && Platform.OS !== 'web' && (
-              <DateTimePicker
-                testID="dateTimePicker"
-                value={date ? new Date(date) : new Date()}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={handleDateChange}
-                maximumDate={new Date()}
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: theme.colors.card,
+                    borderColor: theme.colors.border,
+                    color: theme.colors.foreground,
+                  },
+                ]}
+                placeholder="HH:MM (e.g., 14:30)"
+                placeholderTextColor={theme.colors.mutedForeground}
+                value={time}
+                onChangeText={setTime}
+                testID="time-input"
               />
-            )}
-          </View>*/}
+            </View>
+          )}
 
-          <View style={styles.field}>
-            <Pressable
-              onPress={() => setIsAnonymous(!isAnonymous)}
-              style={styles.checkboxContainer}
-              testID="anonymous-checkbox"
-            >
-              {isAnonymous ? (
-                <CheckSquare size={24} color={theme.colors.primary} />
-              ) : (
-                <Square size={24} color={theme.colors.mutedForeground} />
-              )}
-              <Text style={[styles.checkboxLabel, { color: theme.colors.foreground }]}>
-                Post Anonymously (Recommended)
+          {formData.reportType === 'safety' && (
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                Name of Person Involved (Optional)
               </Text>
-            </Pressable>
-          </View>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: theme.colors.card,
+                    borderColor: theme.colors.border,
+                    color: theme.colors.foreground,
+                  },
+                ]}
+                placeholder="Enter name if applicable"
+                placeholderTextColor={theme.colors.mutedForeground}
+                value={personInvolved}
+                onChangeText={setPersonInvolved}
+                testID="person-involved-input"
+              />
+            </View>
+          )}
 
-          {!isAnonymous && (
+          {formData.reportType === 'safety' && (
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                Severity *
+              </Text>
+              <View style={styles.severityButtons}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.severityButton,
+                    {
+                      backgroundColor: severity === 'low' ? '#22c55e' + '20' : theme.colors.card,
+                      borderColor: severity === 'low' ? '#22c55e' : theme.colors.border,
+                      borderWidth: severity === 'low' ? 2 : 1,
+                      opacity: pressed ? 0.7 : 1,
+                    },
+                  ]}
+                  onPress={() => setSeverity('low')}
+                  testID="severity-low"
+                >
+                  <Text
+                    style={[
+                      styles.severityText,
+                      {
+                        color: severity === 'low' ? '#22c55e' : theme.colors.foreground,
+                        fontWeight: severity === 'low' ? '600' : '400',
+                      } as any,
+                    ]}
+                  >
+                    Low
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.severityButton,
+                    {
+                      backgroundColor: severity === 'medium' ? '#f59e0b' + '20' : theme.colors.card,
+                      borderColor: severity === 'medium' ? '#f59e0b' : theme.colors.border,
+                      borderWidth: severity === 'medium' ? 2 : 1,
+                      opacity: pressed ? 0.7 : 1,
+                    },
+                  ]}
+                  onPress={() => setSeverity('medium')}
+                  testID="severity-medium"
+                >
+                  <Text
+                    style={[
+                      styles.severityText,
+                      {
+                        color: severity === 'medium' ? '#f59e0b' : theme.colors.foreground,
+                        fontWeight: severity === 'medium' ? '600' : '400',
+                      } as any,
+                    ]}
+                  >
+                    Medium
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.severityButton,
+                    {
+                      backgroundColor: severity === 'high' ? '#ef4444' + '20' : theme.colors.card,
+                      borderColor: severity === 'high' ? '#ef4444' : theme.colors.border,
+                      borderWidth: severity === 'high' ? 2 : 1,
+                      opacity: pressed ? 0.7 : 1,
+                    },
+                  ]}
+                  onPress={() => setSeverity('high')}
+                  testID="severity-high"
+                >
+                  <Text
+                    style={[
+                      styles.severityText,
+                      {
+                        color: severity === 'high' ? '#ef4444' : theme.colors.foreground,
+                        fontWeight: severity === 'high' ? '600' : '400',
+                      } as any,
+                    ]}
+                  >
+                    High
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
+
+          {formData.reportType === 'complaint' && (
+            <View style={styles.field}>
+              <Pressable
+                onPress={() => setIsAnonymous(!isAnonymous)}
+                style={styles.checkboxContainer}
+                testID="anonymous-checkbox"
+              >
+                {isAnonymous ? (
+                  <CheckSquare size={24} color={theme.colors.primary} />
+                ) : (
+                  <Square size={24} color={theme.colors.mutedForeground} />
+                )}
+                <Text style={[styles.checkboxLabel, { color: theme.colors.foreground }]}>
+                  Post Anonymously (Recommended)
+                </Text>
+              </Pressable>
+            </View>
+          )}
+
+          {formData.reportType === 'complaint' && !isAnonymous && (
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.colors.foreground }]}>
                 Your Name *
@@ -402,5 +503,18 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold as any,
+  },
+  severityButtons: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  severityButton: {
+    flex: 1,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.lg,
+    alignItems: 'center',
+  },
+  severityText: {
+    fontSize: fontSize.base,
   },
 });
