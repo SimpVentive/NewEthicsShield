@@ -5,11 +5,147 @@ import { fontSize, fontWeight, spacing } from '@/theme';
 import { FileText, Download, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
-export default function PolicyTab() {
+interface PolicyTabProps {
+  trainingType: 'posh' | 'safety';
+}
+
+export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
   const policyQuery = trpc.learning.getPolicy.useQuery({ version: selectedVersion });
+
+  const safetyPolicyContent = `# Workplace Safety Policy
+
+## Purpose
+
+This Workplace Safety Policy establishes comprehensive guidelines to ensure a safe and healthy work environment for all employees, contractors, and visitors at our facilities.
+
+## Core Safety Principles
+
+### 1. Zero Harm
+- We are committed to preventing all accidents and injuries
+- Every incident is preventable
+- Safety is everyone's responsibility
+- Stop work authority - anyone can stop unsafe work
+
+### 2. Risk Management
+- Identify hazards before starting work
+- Assess and control risks
+- Use proper personal protective equipment (PPE)
+- Follow all safety procedures and protocols
+
+## Safety Categories and Requirements
+
+### Fall Protection
+- Use guardrails, safety nets, or personal fall arrest systems when working at heights above 6 feet
+- Inspect fall protection equipment before each use
+- Anchor points must support 5,000 lbs per person
+- Training required annually
+
+### Hazard Communication (HazCom)
+- All chemicals must be properly labeled
+- Safety Data Sheets (SDS) available for all chemicals
+- Workers trained on chemical hazards
+- Use appropriate PPE when handling hazardous materials
+
+### Electrical Safety
+- Only qualified electricians perform electrical work
+- Lockout/Tagout (LOTO) before servicing equipment
+- Maintain proper clearances from power lines
+- Ground fault circuit interrupters (GFCIs) required
+
+### Machine Guarding & LOTO
+- All moving parts must be guarded
+- Follow LOTO procedures before maintenance
+- De-energize, isolate, and verify zero energy
+- Personal locks - never remove someone else's lock
+
+### Personal Protective Equipment (PPE)
+- Hard hats in designated areas
+- Safety glasses with side shields
+- Steel-toed boots
+- Hearing protection in high-noise areas (>85 dB)
+- Respirators when required (fit testing mandatory)
+- High-visibility clothing in traffic areas
+
+### Fire Safety
+- Know location of fire extinguishers and exits
+- Report fire hazards immediately
+- Participate in fire drills
+- Hot work permits required for welding/cutting
+- Keep fire exits and extinguishers accessible
+
+### Emergency Preparedness
+- Emergency evacuation routes posted
+- Assembly points identified
+- Emergency contacts available
+- First aid kits and AEDs accessible
+- Emergency response team trained
+
+## Reporting Requirements
+
+### Incident Reporting
+- Report all injuries immediately, no matter how minor
+- Near-miss incidents must be reported within 24 hours
+- Use EthicsShield platform for safety concerns
+- Management investigates all incidents
+
+### Hazard Identification
+- Conduct daily safety inspections
+- Report unsafe conditions immediately
+- Participate in safety audits
+- Suggest safety improvements
+
+## Training Requirements
+
+All employees must complete:
+- General safety orientation
+- Job-specific safety training
+- Annual refresher training
+- Training after incidents or procedure changes
+- Certification for specialized equipment
+
+## Enforcement
+
+### Violations
+Safety violations may result in:
+- Verbal warning
+- Written warning
+- Suspension
+- Termination
+- Legal action (for willful violations)
+
+### Responsibilities
+
+**Management:**
+- Provide safe work environment
+- Supply necessary PPE
+- Conduct safety training
+- Investigate incidents
+- Enforce safety policies
+
+**Supervisors:**
+- Conduct daily safety briefings
+- Ensure workers follow procedures
+- Correct unsafe conditions
+- Recognize safe behavior
+
+**Employees:**
+- Follow all safety rules
+- Use required PPE
+- Report hazards
+- Participate in training
+- Look out for coworkers
+
+---
+
+**Version:** 2.0  
+**Effective Date:** January 1, 2025  
+**Last Updated:** January 1, 2025  
+**Next Review:** June 1, 2025  
+
+For safety concerns, use the EthicsShield platform or contact safety@aparna.com`;
 
   const dummyPolicyContent = `# Aparna Ethics Shield - Code of Conduct
 
@@ -147,7 +283,7 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
           <View style={styles.titleRow}>
             <FileText size={24} color={theme.colors.primary} />
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              Ethics Policy
+              {trainingType === 'posh' ? 'Ethics Policy' : 'Safety Policy'}
             </Text>
           </View>
           <TouchableOpacity
@@ -169,7 +305,7 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
 
       <View style={[styles.policyContent, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <Text style={[styles.markdown, { color: theme.colors.foreground }]}>
-          {policyQuery.data?.content || dummyPolicyContent}
+          {policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent)}
         </Text>
       </View>
 

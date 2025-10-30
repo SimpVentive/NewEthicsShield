@@ -15,7 +15,11 @@ interface Question {
 
 type QuizState = 'start' | 'in-progress' | 'completed' | 'review';
 
-export default function QuizTab() {
+interface QuizTabProps {
+  trainingType: 'posh' | 'safety';
+}
+
+export default function QuizTab({ trainingType }: QuizTabProps) {
   const { theme } = useTheme();
   const [quizState, setQuizState] = useState<QuizState>('start');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
@@ -27,6 +31,129 @@ export default function QuizTab() {
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 
   const passThreshold = 70;
+
+  const safetyQuestions: Question[] = [
+    {
+      id: '1',
+      question: 'At what height must fall protection be used?',
+      options: [
+        'Above 4 feet',
+        'Above 6 feet',
+        'Above 10 feet',
+        'Only above 20 feet',
+      ],
+      correctAnswer: 1,
+      explanation: 'OSHA requires fall protection for workers at heights of 6 feet or more in general industry.',
+    },
+    {
+      id: '2',
+      question: 'What does LOTO stand for?',
+      options: [
+        'Leave On, Tag Out',
+        'Lockout/Tagout',
+        'Lock Only, Tag Optional',
+        'Load Out, Test Out',
+      ],
+      correctAnswer: 1,
+      explanation: 'LOTO stands for Lockout/Tagout, a safety procedure to ensure equipment is properly shut off and cannot be started up before maintenance.',
+    },
+    {
+      id: '3',
+      question: 'Which is required PPE in most construction zones?',
+      options: [
+        'Only gloves',
+        'Hard hat, safety glasses, and steel-toed boots',
+        'Just safety glasses',
+        'No PPE needed if experienced',
+      ],
+      correctAnswer: 1,
+      explanation: 'Hard hats, safety glasses, and steel-toed boots are standard required PPE on most construction sites.',
+    },
+    {
+      id: '4',
+      question: 'At what noise level is hearing protection required?',
+      options: [
+        '70 decibels',
+        '75 decibels',
+        '85 decibels',
+        '100 decibels',
+      ],
+      correctAnswer: 2,
+      explanation: 'OSHA requires hearing protection when noise levels exceed 85 decibels for an 8-hour shift.',
+    },
+    {
+      id: '5',
+      question: 'What should you do if you find a damaged ladder?',
+      options: [
+        'Use it carefully',
+        'Report it and tag it out of service',
+        'Fix it yourself',
+        'Only use it for light work',
+      ],
+      correctAnswer: 1,
+      explanation: 'Damaged equipment should be immediately reported and removed from service to prevent accidents.',
+    },
+    {
+      id: '6',
+      question: 'How often should fire extinguishers be inspected?',
+      options: [
+        'Weekly',
+        'Monthly',
+        'Annually',
+        'Only when used',
+      ],
+      correctAnswer: 1,
+      explanation: 'Fire extinguishers must be visually inspected monthly and professionally serviced annually.',
+    },
+    {
+      id: '7',
+      question: 'What is the "Stop Work Authority"?',
+      options: [
+        'Only supervisors can stop work',
+        'Anyone can stop work if they see unsafe conditions',
+        'Work can only be stopped by safety officers',
+        'Work cannot be stopped once started',
+      ],
+      correctAnswer: 1,
+      explanation: 'Stop Work Authority means any employee has the right and responsibility to stop work if they observe unsafe conditions.',
+    },
+    {
+      id: '8',
+      question: 'When must a hot work permit be obtained?',
+      options: [
+        'Never needed',
+        'For any welding, cutting, or flame-producing work',
+        'Only for outdoor work',
+        'Only in specific zones',
+      ],
+      correctAnswer: 1,
+      explanation: 'Hot work permits are required for any work involving welding, cutting, grinding, or other flame/spark-producing activities.',
+    },
+    {
+      id: '9',
+      question: 'What is the minimum weight an anchor point must support for fall protection?',
+      options: [
+        '1,000 lbs',
+        '3,000 lbs',
+        '5,000 lbs',
+        '10,000 lbs',
+      ],
+      correctAnswer: 2,
+      explanation: 'Anchor points for fall protection must support at least 5,000 pounds per person attached.',
+    },
+    {
+      id: '10',
+      question: 'How should you report a near-miss incident?',
+      options: [
+        'Don\'t report if no one was injured',
+        'Report immediately within 24 hours',
+        'Wait until the end of the week',
+        'Only report if supervisor asks',
+      ],
+      correctAnswer: 1,
+      explanation: 'Near-miss incidents should be reported promptly (within 24 hours) as they help identify hazards before actual injuries occur.',
+    },
+  ];
 
   const defaultQuestions: Question[] = [
     {
@@ -151,7 +278,7 @@ export default function QuizTab() {
     },
   ];
 
-  const questions = questionsQuery.data?.questions || defaultQuestions;
+  const questions = questionsQuery.data?.questions || (trainingType === 'safety' ? safetyQuestions : defaultQuestions);
 
   const handleSubmitQuiz = useCallback(() => {
     let correct = 0;
@@ -235,10 +362,12 @@ export default function QuizTab() {
         <View style={[styles.startCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
           <ClipboardList size={64} color={theme.colors.primary} />
           <Text style={[styles.startTitle, { color: theme.colors.foreground }]}>
-            Ethics Certification Quiz
+            {trainingType === 'posh' ? 'Ethics Certification Quiz' : 'Safety Certification Quiz'}
           </Text>
           <Text style={[styles.startDescription, { color: theme.colors.mutedForeground }]}>
-            Test your understanding of ethical practices and workplace conduct
+            {trainingType === 'posh' 
+              ? 'Test your understanding of ethical practices and workplace conduct'
+              : 'Test your knowledge of workplace safety procedures and requirements'}
           </Text>
 
           <View style={styles.quizDetails}>
