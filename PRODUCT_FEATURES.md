@@ -1,11 +1,11 @@
-# EthicsShield - POSH Compliance Management Platform
+# EthicsShield - POSH & Workplace Safety Compliance Platform
 ## Product Features Document
 
 ---
 
 ## 🎯 Executive Summary
 
-**EthicsShield** is a comprehensive, enterprise-grade mobile and web application designed for organizations to comply with the **Indian Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013** and manage workplace ethics complaints. The platform provides end-to-end case management, statutory compliance tracking, investigation workflows, and multi-stakeholder dashboards.
+**EthicsShield** is a comprehensive, enterprise-grade mobile and web application designed for organizations to comply with the **Indian Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013** and **Workplace Safety Standards (OSHA-aligned)**. The platform provides end-to-end case management for POSH complaints, workplace safety incidents, ethics violations, statutory compliance tracking, investigation workflows, safety analytics, and multi-stakeholder dashboards.
 
 ---
 
@@ -13,10 +13,12 @@
 
 ### For Organizations
 - **100% PoSH Compliance** - Fully aligned with Sexual Harassment of Women at Workplace Act, 2013
+- **Workplace Safety Management** - 20 OSHA-aligned safety categories with incident tracking and investigation
 - **Statutory SLA Tracking** - Automated alerts for 7-day acknowledgment, 90-day inquiry completion, 60-day action implementation
+- **Safety Analytics** - TRIR, LTIR, DART rates with trend analysis and benchmarking
 - **Audit Trail** - Complete audit logs for legal defensibility
-- **Multi-Level Dashboards** - Separate dashboards for CEO, CHRO, Legal, and ICC Committee
-- **Annual Reporting** - Automated generation of Section 21 annual reports for District Officers
+- **Multi-Level Dashboards** - Separate dashboards for CEO, CHRO, Legal, ICC Committee, and Safety Managers
+- **Annual Reporting** - Automated generation of Section 21 annual reports for District Officers and safety compliance reports
 
 ### For Complainants
 - **Anonymous & Confidential Reporting** - Multiple filing modes with tracking IDs
@@ -102,11 +104,41 @@
 - Evidence attachment guidance
 
 **Step 2: Complaint Type Selection**
-- Category selection (POSH, Ethics Violation, Fraud, etc.)
+- Category selection:
+  - **POSH (Sexual Harassment)**
+  - **Safety Incidents** (20 OSHA-aligned categories)
+  - Ethics Violation
+  - Fraud
+  - Discrimination
+  - Other workplace concerns
 - Sub-category selection
 - Breadcrumb navigation
 
+**For Safety Incidents - 20 Categories:**
+1. Fall Protection
+2. Hazard Communication (HazCom)
+3. Electrical Safety
+4. Machine Guarding & LOTO
+5. Personal Protective Equipment (PPE)
+6. Scaffolding & Aerial Lift
+7. Respiratory Protection
+8. Fire Safety & Emergency Preparedness
+9. Powered Industrial Trucks (Forklifts)
+10. Ladders & Stairways
+11. Cranes, Hoists & Rigging
+12. Confined Space Entry
+13. Ergonomics & Material Handling
+14. Welding, Cutting & Hot Work
+15. Bloodborne Pathogens
+16. Noise & Hearing Conservation
+17. Trenching & Excavation
+18. General Housekeeping
+19. Process Safety Management (PSM)
+20. Cyber-Physical Safety
+
 **Step 3: Incident Details**
+
+**For POSH Complaints:**
 - Incident date, time, location
 - Harassment type:
   - Physical contact
@@ -117,6 +149,18 @@
 - Detailed description (minimum 100 words)
 - Repeat incident tracking
 - Severity classification
+
+**For Safety Incidents:**
+- Incident location (GPS/Manual entry)
+- Incident date (Date picker)
+- Incident time
+- Multiple category selection support
+- Detailed incident description with rich text
+- Photo/Video evidence upload
+- Severity assessment (Low, Medium, High)
+- People involved (Optional)
+- Immediate actions taken
+- Witness information
 
 **Step 4: People Involved**
 - Respondent information (name, designation, department, relation)
@@ -168,29 +212,37 @@
 - Back to dashboard navigation
 
 #### 6. **Learning & Certification Module**
-Separate section for employee training and awareness:
+Comprehensive training for POSH and Safety compliance:
+
+**Training Type Selection:**
+- POSH Training (Sexual Harassment Prevention)
+- Safety Training (Workplace Safety & OSHA Standards)
 
 **Policy Tab:**
 - View organization's POSH policy
+- View workplace safety policies by category
 - Policy acknowledgment tracking
 - Version control
 
 **Learning Videos Tab:**
 - Educational content on workplace harassment
+- Safety training videos by category
 - Video playback with progress tracking
 - Multi-language support
 
 **Quiz Tab:**
 - Assessment questions on POSH awareness
+- Safety quiz by category (Fall Protection, PPE, Fire Safety, etc.)
 - Multiple choice questions
 - Score tracking
-- Passing percentage requirement
+- Passing percentage requirement (70%+)
 
 **Certification Tab:**
-- View completed certifications
+- View completed certifications (POSH & Safety)
 - Download certificate (PDF)
 - Certificate validity tracking
 - Training history
+- Category-specific certifications
 
 ---
 
@@ -204,16 +256,39 @@ Separate section for employee training and awareness:
 
 #### 2. **Case Management System**
 
-**Complaint Lifecycle Management:**
-- View all complaints across organization
+**Unified Incident Management:**
+- View all incidents across organization (POSH + Safety)
 - Filter by:
+  - Type (POSH/Safety)
   - Status
   - Date range
   - Severity
   - Location/Department
-  - Respondent
+  - Category/Sub-category
+  - Respondent/Person Involved
 - Bulk operations
-- Export functionality
+- Export functionality (CSV, Excel, PDF)
+
+**Safety Incident Management:**
+- Incident detail modal/page with:
+  - Full incident information (read-only)
+  - Investigation section:
+    * Assign investigator dropdown (with SME support)
+    * Investigation deadline date picker
+    * Root cause analysis textarea
+    * Corrective actions textarea
+    * Contributing factors checkboxes
+    * Status update dropdown
+  - File attachments viewer
+  - Comments/notes with timestamps
+  - Activity log
+  - Save and close actions
+
+**Investigation Workflow:**
+- Incident submitted → Auto-notify department manager
+- Assigned → Email investigator
+- Deadline approaching (3 days) → Send reminder
+- Closed → Auto-calculate TRIR/LTIR metrics
 
 **Status Workflow:**
 1. Submitted
@@ -384,25 +459,33 @@ Tracking:
 High-level organizational view:
 
 **Metrics:**
-- Total complaints (current year)
+- Total complaints (current year) - POSH + Safety combined
 - Pending investigations
 - Closed cases
 - SLA compliance rate
 - High-risk cases
+- TRIR (Total Recordable Incident Rate)
+- LTIR (Lost Time Incident Rate)
+- DART (Days Away, Restricted, or Transferred Rate)
 - Trend analysis (month-over-month, year-over-year)
 
 **Visualizations:**
-- Complaints by category (chart)
+- Complaints by category (POSH vs Safety) - chart
+- Safety incidents by category (20 categories) - bar chart
 - Status distribution (pie chart)
 - Time to resolution (bar chart)
 - Department-wise breakdown
 - Severity heatmap
+- Leading vs Lagging indicators
+- Safety performance trends
 
 **Alerts:**
 - Cases exceeding 90 days
 - Unacknowledged complaints
 - Committee reconstitution due
 - Training overdue
+- High-severity safety incidents
+- Investigation deadlines approaching
 
 #### 2. **CHRO Dashboard**
 People and culture focus:
@@ -459,7 +542,46 @@ Compliance and risk management:
 
 ### D. REPORTING & ANALYTICS
 
-#### 1. **Annual Reports**
+#### 1. **Safety Reports & Analytics**
+
+**Report Generator Section:**
+- Report type dropdown:
+  - Monthly Safety Summary
+  - Quarterly Safety Review
+  - Annual Safety Report
+  - Custom Date Range
+- Date range selector (from/to)
+- Department multi-select (or "All")
+- Metrics to include (checkboxes):
+  - Lag indicators (TRIR, LTIR, DART, incident counts)
+  - Lead indicators (training hours, audits, observations, near misses)
+  - Trends and comparisons
+  - Category breakdown (20 safety categories)
+
+**Report Preview/Output:**
+- Executive summary card with key highlights
+- Comparison tables: Current period vs previous period
+- Trend visualizations for selected metrics
+- Department performance breakdown
+- Top 5 hazards/incident types
+- Training completion status by department
+- Recommendations section (AI-generated based on data)
+- Goal tracking:
+  - Set monthly/quarterly targets for TRIR, training hours, audit completion
+  - Progress bars toward goals
+  - Alerts when off-track
+
+**Export Options:**
+- PDF (formatted report with charts)
+- Excel (raw data + charts)
+- PowerPoint (executive presentation)
+
+**Saved Reports Section:**
+- List of previously generated reports
+- Date, type, created by
+- Quick view/download buttons
+
+#### 2. **POSH Annual Reports**
 (As per Section 21 - Submission to District Officer)
 
 **Report Contents:**
@@ -838,7 +960,7 @@ Comprehensive audit trail:
 4. Identifies sales department needs additional training
 5. Approves CHRO recommendation for workshop
 
-### Use Case 4: Annual Report Submission
+### Use Case 4: POSH Annual Report Submission
 1. Legal head generates annual report (31st March)
 2. System auto-compiles all data
 3. Reviews report:
@@ -852,6 +974,35 @@ Comprehensive audit trail:
 5. Submits to District Officer
 6. Uploads acknowledgment
 
+### Use Case 5: Safety Incident Investigation
+1. Employee reports electrical safety incident via mobile app
+2. Uploads photos of exposed wiring
+3. Safety manager receives instant notification
+4. Assigns electrical safety SME as investigator
+5. Sets 14-day investigation deadline
+6. Investigator:
+   - Visits site and documents findings
+   - Identifies root cause: Lack of lockout/tagout procedures
+   - Recommends corrective actions
+   - Updates system with findings
+7. Safety manager reviews and approves recommendations
+8. System tracks implementation of corrective actions
+9. TRIR automatically updated
+10. Trending analysis shows electrical category needs focus
+
+### Use Case 6: Quarterly Safety Performance Review
+1. Safety manager generates quarterly report
+2. Reviews metrics:
+   - TRIR: 3.2 (vs target: 3.0)
+   - LTIR: 1.5 (meeting target)
+   - 127 incidents (15% increase from Q3)
+   - Top category: Fall Protection (23 incidents)
+   - Department: Manufacturing (68% of incidents)
+3. Drills into Fall Protection trend
+4. Identifies need for refresher training
+5. Schedules training for manufacturing team
+6. Sets goal to reduce Fall Protection incidents by 30% in Q2
+
 ---
 
 ## 🔮 Future Roadmap
@@ -861,11 +1012,15 @@ Comprehensive audit trail:
   - Sentiment analysis of complaints
   - Pattern detection for proactive intervention
   - Risk scoring for departments/individuals
+  - Predictive safety analytics using machine learning
+  - Hazard prediction modeling
   
 - **Advanced Analytics**
-  - Predictive modeling for complaint trends
+  - Predictive modeling for complaint and incident trends
   - What-if scenario analysis
-  - Benchmark comparison (industry averages)
+  - Benchmark comparison (industry averages for safety metrics)
+  - Safety leading indicator correlation analysis
+  - Near-miss prediction algorithms
 
 - **Integration Enhancements**
   - Microsoft Teams/Slack notifications
@@ -898,15 +1053,18 @@ Comprehensive audit trail:
 ## 💡 Competitive Advantages
 
 1. **100% Statutory Compliance** - Built by legal experts, validated against PoSH Act 2013
-2. **Multi-Lingual from Day 1** - Supports 70%+ of Indian population
-3. **True Mobile-First** - Not a mobile-responsive web app, but native mobile experience
-4. **Anonymous + Secure** - Military-grade encryption with anonymity preservation
-5. **All-in-One Platform** - From complaint to closure, no external tools needed
-6. **Pre-Built Reports** - Annual reports, investigation reports ready to submit
-7. **Real-Time SLA Tracking** - Never miss a statutory deadline
-8. **Role-Based Dashboards** - Each stakeholder sees what matters to them
-9. **Learning Built-In** - Compliance training and certification included
-10. **Audit-Ready** - Complete audit trail for legal defensibility
+2. **Unified POSH + Safety Platform** - Single platform for ethics and safety compliance
+3. **20 OSHA-Aligned Safety Categories** - Comprehensive workplace safety incident management
+4. **Multi-Lingual from Day 1** - Supports 70%+ of Indian population
+5. **True Mobile-First** - Not a mobile-responsive web app, but native mobile experience
+6. **Anonymous + Secure** - Military-grade encryption with anonymity preservation
+7. **All-in-One Platform** - From complaint to closure, no external tools needed
+8. **Pre-Built Reports** - Annual reports, investigation reports, safety analytics ready to submit
+9. **Real-Time SLA Tracking** - Never miss a statutory deadline
+10. **Safety Analytics Dashboard** - TRIR, LTIR, DART with automatic calculations
+11. **Role-Based Dashboards** - Each stakeholder sees what matters to them
+12. **Dual Training System** - POSH compliance and Safety training with certification
+13. **Audit-Ready** - Complete audit trail for legal defensibility
 
 ---
 
@@ -966,6 +1124,16 @@ This platform ensures compliance with the following PoSH Act requirements:
 - ✅ Section 14: False complaint provisions
 - ✅ Section 19: Awareness programs and policy display
 - ✅ Section 21: Annual report submission to District Officer
+
+**Safety Compliance:**
+- ✅ OSHA-aligned 20 safety categories
+- ✅ Incident investigation workflows
+- ✅ Root cause analysis documentation
+- ✅ Corrective action tracking
+- ✅ TRIR, LTIR, DART calculations
+- ✅ Leading and lagging indicator tracking
+- ✅ Safety training and certification
+- ✅ Department-level safety analytics
 
 ---
 

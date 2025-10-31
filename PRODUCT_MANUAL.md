@@ -1,7 +1,7 @@
 # EthicsShield - Product Manual
 
 ## Document Information
-- **Product**: EthicsShield - POSH Compliance Management Platform
+- **Product**: EthicsShield - POSH & Workplace Safety Compliance Platform
 - **Version**: 1.0
 - **Last Updated**: January 2025
 - **Audience**: System Administrators, IT Teams, Operations, Product Managers
@@ -33,29 +33,38 @@
 
 ### What is EthicsShield?
 
-EthicsShield is an enterprise-grade, cross-platform mobile and web application designed to ensure 100% compliance with India's **Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013** (POSH Act). The platform provides end-to-end case management, statutory compliance tracking, investigation workflows, and multi-stakeholder dashboards.
+EthicsShield is an enterprise-grade, cross-platform mobile and web application designed to ensure 100% compliance with India's **Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013** (POSH Act) and **Workplace Safety Standards (OSHA-aligned)**. The platform provides end-to-end case management for POSH complaints and safety incidents, statutory compliance tracking, investigation workflows, safety analytics (TRIR, LTIR, DART), and multi-stakeholder dashboards.
 
 ### Key Capabilities
 
-**For Complainants:**
-- Anonymous and identified complaint filing
+**For Complainants/Employees:**
+- Anonymous and identified complaint filing for POSH
+- Safety incident reporting with 20 OSHA-aligned categories
 - Multi-lingual support (English, Hindi, Telugu)
-- Secure evidence upload with 256-bit encryption
+- Secure evidence upload with 256-bit encryption (photos, videos)
 - Real-time case tracking
-- Secure communication with ICC
+- Secure communication with ICC and Safety Managers
+- Dual training system (POSH + Safety certification)
 
 **For ICC & Administrators:**
+- Unified incident management (POSH + Safety)
 - Complete case management lifecycle
 - Investigation report builder
+- Safety incident investigation workflow with SME assignment
 - SLA tracking (7-day acknowledgment, 90-day inquiry, 60-day action)
 - Statutory compliance automation
+- Safety analytics dashboard with TRIR, LTIR, DART
+- Root cause analysis and corrective action tracking
 - Audit trail and reporting
 
 **For Executives:**
-- CEO, CHRO, and Legal dashboards
-- Real-time compliance metrics
+- CEO, CHRO, Legal, and Safety Manager dashboards
+- Real-time compliance metrics (POSH + Safety)
+- Safety performance metrics (TRIR, LTIR, DART)
 - Risk assessment and analytics
-- Annual report generation
+- Leading and lagging indicator tracking
+- Annual report generation (POSH + Safety compliance)
+- Department-level safety performance
 
 ### Technical Specifications
 
@@ -73,9 +82,9 @@ EthicsShield is an enterprise-grade, cross-platform mobile and web application d
 - Language: TypeScript v5.8.3
 
 **Database:**
-- Primary: PostgreSQL v15+
+- Primary: PostgreSQL v15+ (with MySQL compatibility layer)
 - Caching: Redis v7+ (optional)
-- Storage: AWS S3 / Google Cloud Storage
+- Storage: AWS S3 / Google Cloud Storage for evidence files
 
 **Infrastructure:**
 - Containerization: Docker
@@ -2378,15 +2387,30 @@ Escalate to development team
 
 ## Appendix C: Glossary
 
-**ICC** - Internal Complaints Committee  
-**LCC** - Local Complaints Committee  
-**POSH** - Prevention of Sexual Harassment  
-**SLA** - Service Level Agreement (Statutory deadlines)  
-**RTO** - Recovery Time Objective  
-**RPO** - Recovery Point Objective  
-**WAL** - Write-Ahead Logging  
-**OTP** - One-Time Password  
-**2FA** - Two-Factor Authentication  
+**POSH Terms:**
+- **ICC** - Internal Complaints Committee  
+- **LCC** - Local Complaints Committee  
+- **POSH** - Prevention of Sexual Harassment  
+- **SLA** - Service Level Agreement (Statutory deadlines)
+
+**Safety Terms:**
+- **TRIR** - Total Recordable Incident Rate
+- **LTIR** - Lost Time Incident Rate
+- **DART** - Days Away, Restricted, or Transferred Rate
+- **OSHA** - Occupational Safety and Health Administration
+- **LOTO** - Lockout/Tagout
+- **PPE** - Personal Protective Equipment
+- **HazCom** - Hazard Communication
+- **PSM** - Process Safety Management
+- **SME** - Subject Matter Expert
+- **RCA** - Root Cause Analysis
+
+**Technical Terms:**
+- **RTO** - Recovery Time Objective  
+- **RPO** - Recovery Point Objective  
+- **WAL** - Write-Ahead Logging  
+- **OTP** - One-Time Password  
+- **2FA** - Two-Factor Authentication  
 
 ---
 
