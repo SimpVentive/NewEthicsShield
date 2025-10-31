@@ -158,58 +158,64 @@ export default function ComplaintDetailsScreen() {
               testID="location-input"
             />
           </View>
-              {Platform.OS === 'web' ? (
-  <input
-    type="date"
-    value={date}
-    onChange={(e) => setDate(e.target.value)}
-    max={new Date().toISOString().split('T')[0]}
-    style={{
-      width: '100%',
-      padding: 10,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      backgroundColor: theme.colors.card,
-      color: theme.colors.foreground,
-    }}
-  />
-) : (
-  <>
-    <Pressable
-      onPress={() => setShowDatePicker(true)}
-      style={({ pressed }) => [
-        styles.input,
-        styles.dateButton,
-        {
-          backgroundColor: theme.colors.card,
-          borderColor: theme.colors.border,
-          opacity: pressed ? 0.7 : 1,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          styles.dateText,
-          { color: date ? theme.colors.foreground : theme.colors.mutedForeground },
-        ]}
-      >
-        {formatDate(date)}
-      </Text>
-      <Calendar size={20} color={theme.colors.mutedForeground} />
-    </Pressable>
 
-    {showDatePicker && (
-      <DateTimePicker
-        value={date ? new Date(date) : new Date()}
-        mode="date"
-        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-        onChange={handleDateChange}
-        maximumDate={new Date()}
-      />
-    )}
-  </>
-)}
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: theme.colors.foreground }]}>
+              Date *
+            </Text>
+            {Platform.OS === 'web' ? (
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                max={new Date().toISOString().split('T')[0]}
+                style={{
+                  width: '100%',
+                  padding: 10,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  backgroundColor: theme.colors.card,
+                  color: theme.colors.foreground,
+                }}
+              />
+            ) : (
+              <>
+                <Pressable
+                  onPress={() => setShowDatePicker(true)}
+                  style={({ pressed }) => [
+                    styles.input,
+                    styles.dateButton,
+                    {
+                      backgroundColor: theme.colors.card,
+                      borderColor: theme.colors.border,
+                      opacity: pressed ? 0.7 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.dateText,
+                      { color: date ? theme.colors.foreground : theme.colors.mutedForeground },
+                    ]}
+                  >
+                    {formatDate(date)}
+                  </Text>
+                  <Calendar size={20} color={theme.colors.mutedForeground} />
+                </Pressable>
+
+                {showDatePicker && (
+                  <DateTimePicker
+                    value={date ? new Date(date) : new Date()}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={handleDateChange}
+                    maximumDate={new Date()}
+                  />
+                )}
+              </>
+            )}
+          </View>
 
           {formData.reportType === 'safety' && (
             <View style={styles.field}>

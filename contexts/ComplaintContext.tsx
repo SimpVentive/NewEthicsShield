@@ -19,7 +19,7 @@ export interface ComplaintFormData {
   categoryName: string | null;
   subCategoryId: string | null;
   subCategoryName: string | null;
-  safetyCategories: string[];
+  safetyCategories: {id: string; name: string}[];
   severity: SeverityLevel | null;
   title: string;
   description: string;
@@ -71,7 +71,7 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     }));
   }, []);
 
-  const updateSafetyCategories = useCallback((categories: string[]) => {
+  const updateSafetyCategories = useCallback((categories: {id: string; name: string}[]) => {
     setFormData(prev => ({
       ...prev,
       safetyCategories: categories,

@@ -2,12 +2,17 @@ import { z } from 'zod';
 import { publicProcedure } from '../../../create-context';
 
 const createComplaintSchema = z.object({
+  reportType: z.enum(['complaint', 'safety']).optional(),
   categoryId: z.string(),
+  categoryName: z.string().optional(),
   subCategoryId: z.string(),
   title: z.string(),
   description: z.string(),
   location: z.string().optional(),
   date: z.string().optional(),
+  time: z.string().optional(),
+  severity: z.enum(['low', 'medium', 'high']).nullable().optional(),
+  personInvolved: z.string().optional(),
   isAnonymous: z.boolean(),
   userName: z.string().optional(),
   people: z.array(
@@ -30,28 +35,37 @@ const createComplaintSchema = z.object({
 export const createComplaintProcedure = publicProcedure
   .input(createComplaintSchema)
   .mutation(async ({ input }: { input: z.infer<typeof createComplaintSchema> }) => {
-    console.log('[Create Complaint] Received complaint data:', {
+    console.log('[Create Report] Received report data:', {
+      reportType: input.reportType || 'complaint',
       title: input.title,
       isAnonymous: input.isAnonymous,
       userName: input.userName,
       categoryId: input.categoryId,
+      categoryName: input.categoryName,
+      severity: input.severity,
       people: input.people.length,
       evidence: input.evidence?.length || 0,
     });
 
-    const complaintId = `COMP-${Date.now()}`;
+    const reportType = input.reportType || 'complaint';
+    const complaintId = `${reportType === 'safety' ? 'SAFE' : 'COMP'}-${Date.now()}`;
     const trackingId = `TRACK-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
 
     const complaint = {
       id: Date.now().toString(),
       complaintId,
       trackingId,
+      reportType,
       categoryId: input.categoryId,
+      categoryName: input.categoryName,
       subCategoryId: input.subCategoryId,
       title: input.title,
       description: input.description,
       location: input.location || '',
       date: input.date || new Date().toISOString(),
+      time: input.time || '',
+      severity: input.severity,
+      personInvolved: input.personInvolved,
       isAnonymous: input.isAnonymous,
       userName: input.userName || 'Anonymous',
       people: input.people,
@@ -61,7 +75,8 @@ export const createComplaintProcedure = publicProcedure
       updatedAt: new Date().toISOString(),
     };
 
-    console.log('[Create Complaint] Complaint created successfully:', {
+    console.log('[Create Report] Report created successfully:', {
+      reportType: complaint.reportType,
       complaintId: complaint.complaintId,
       trackingId: complaint.trackingId,
       isAnonymous: complaint.isAnonymous,
@@ -71,6 +86,6 @@ export const createComplaintProcedure = publicProcedure
       success: true,
       complaintId: complaint.complaintId,
       trackingId: complaint.trackingId,
-      message: 'Complaint submitted successfully',
+      message: `${reportType === 'safety' ? 'Safety report' : 'Complaint'} submitted successfully`,
     };
   });

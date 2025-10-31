@@ -29,7 +29,7 @@ export default function ReviewSubmitScreen() {
 
   const createComplaintMutation = trpc.complaints.create.useMutation({
     onSuccess: (data) => {
-      console.log('Complaint created successfully:', data);
+      console.log('Report created successfully:', data);
       setIsSubmitting(false);
       resetForm();
       router.push({
@@ -38,37 +38,66 @@ export default function ReviewSubmitScreen() {
       });
     },
     onError: (error) => {
-      console.error('Failed to create complaint:', error);
+      console.error('Failed to create report:', error);
       setIsSubmitting(false);
-      Alert.alert('Error', 'Failed to submit complaint. Please try again.');
+      Alert.alert('Error', 'Failed to submit report. Please try again.');
     },
   });
 
   const handleSubmit = () => {
-    console.log('Submitting complaint...', formData);
+    console.log('Submitting report...', formData);
     setIsSubmitting(true);
     
-    createComplaintMutation.mutate({
-      categoryId: formData.categoryId || 'unknown',
-      subCategoryId: formData.subCategoryId || 'unknown',
-      title: formData.title,
-      description: formData.description,
-      location: formData.location,
-      date: formData.date,
-      isAnonymous: formData.isAnonymous,
-      userName: formData.userName,
-      people: formData.people.map(p => ({
-        name: p.name,
-        role: p.designation || 'Not specified',
-        department: p.department,
-        location: p.location,
-      })),
-      evidence: formData.files.map(f => ({
-        name: f.name,
-        size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
-        url: f.cloudUrl || '',
-      })),
-    });
+    if (formData.reportType === 'safety') {
+      createComplaintMutation.mutate({
+        reportType: 'safety',
+        categoryId: formData.safetyCategories.map(c => c.id).join(','),
+        categoryName: formData.safetyCategories.map(c => c.name).join(', '),
+        subCategoryId: '',
+        title: formData.title,
+        description: formData.description,
+        location: formData.location,
+        date: formData.date,
+        time: formData.time,
+        severity: formData.severity || 'low',
+        personInvolved: formData.personInvolved,
+        isAnonymous: true,
+        userName: '',
+        people: [],
+        evidence: formData.files.map(f => ({
+          name: f.name,
+          size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
+          url: f.cloudUrl || '',
+        })),
+      });
+    } else {
+      createComplaintMutation.mutate({
+        reportType: 'complaint',
+        categoryId: formData.categoryId || 'unknown',
+        categoryName: formData.categoryName || 'Unknown',
+        subCategoryId: formData.subCategoryId || 'unknown',
+        title: formData.title,
+        description: formData.description,
+        location: formData.location,
+        date: formData.date,
+        time: '',
+        severity: null,
+        personInvolved: '',
+        isAnonymous: formData.isAnonymous,
+        userName: formData.userName,
+        people: formData.people.map(p => ({
+          name: p.name,
+          role: p.designation || 'Not specified',
+          department: p.department,
+          location: p.location,
+        })),
+        evidence: formData.files.map(f => ({
+          name: f.name,
+          size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
+          url: f.cloudUrl || '',
+        })),
+      });
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -92,59 +121,61 @@ export default function ReviewSubmitScreen() {
           Review & Submit
         </Text>
         <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-          Please review your complaint before submitting
+          Please review your {formData.reportType === 'safety' ? 'safety report' : 'complaint'} before submitting
         </Text>
 
         <View style={styles.reviewSections}>
-          <View
-            style={[
-              styles.section,
-              {
-                backgroundColor: theme.colors.card,
-                borderColor: theme.colors.border,
-              },
-            ]}
-          >
-            <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-              Submission Type
-            </Text>
-            <View style={styles.anonymousStatus}>
-              {formData.isAnonymous ? (
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      backgroundColor: '#10b981' + '20',
-                      borderColor: '#10b981',
-                    },
-                  ]}
-                >
-                  <Text style={[styles.badgeText, { color: '#10b981' }]}>
-                    Anonymous Submission
-                  </Text>
-                </View>
-              ) : (
-                <View>
+          {formData.reportType === 'complaint' && (
+            <View
+              style={[
+                styles.section,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
+                Submission Type
+              </Text>
+              <View style={styles.anonymousStatus}>
+                {formData.isAnonymous ? (
                   <View
                     style={[
                       styles.badge,
                       {
-                        backgroundColor: '#f59e0b' + '20',
-                        borderColor: '#f59e0b',
+                        backgroundColor: '#10b981' + '20',
+                        borderColor: '#10b981',
                       },
                     ]}
                   >
-                    <Text style={[styles.badgeText, { color: '#f59e0b' }]}>
-                      Posting with your name
+                    <Text style={[styles.badgeText, { color: '#10b981' }]}>
+                      Anonymous Submission
                     </Text>
                   </View>
-                  <Text style={[styles.sectionValue, { color: theme.colors.foreground, marginTop: spacing.xs }]}>
-                    Name: {formData.userName}
-                  </Text>
-                </View>
-              )}
+                ) : (
+                  <View>
+                    <View
+                      style={[
+                        styles.badge,
+                        {
+                          backgroundColor: '#f59e0b' + '20',
+                          borderColor: '#f59e0b',
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.badgeText, { color: '#f59e0b' }]}>
+                        Posting with your name
+                      </Text>
+                    </View>
+                    <Text style={[styles.sectionValue, { color: theme.colors.foreground, marginTop: spacing.xs }]}>
+                      Name: {formData.userName}
+                    </Text>
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
+          )}
 
           <View
             style={[
@@ -156,11 +187,21 @@ export default function ReviewSubmitScreen() {
             ]}
           >
             <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-              Complaint Type
+              {formData.reportType === 'safety' ? 'Safety Categories' : 'Complaint Type'}
             </Text>
-            <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
-              {formData.categoryName || 'Not specified'} → {formData.subCategoryName || 'Not specified'}
-            </Text>
+            {formData.reportType === 'safety' ? (
+              <View style={styles.categoriesList}>
+                {formData.safetyCategories.map((cat) => (
+                  <View key={cat.id} style={[styles.categoryBadge, { backgroundColor: theme.colors.primary + '20', borderColor: theme.colors.primary }]}>
+                    <Text style={[styles.categoryBadgeText, { color: theme.colors.primary }]}>{cat.name}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
+                {formData.categoryName || 'Not specified'} → {formData.subCategoryName || 'Not specified'}
+              </Text>
+            )}
           </View>
 
           <View
@@ -210,50 +251,92 @@ export default function ReviewSubmitScreen() {
                   {formatDate(formData.date)}
                 </Text>
               </View>
+              {formData.reportType === 'safety' && (
+                <>
+                  <View style={styles.detailRow}>
+                    <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                      Time:
+                    </Text>
+                    <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                      {formData.time || 'Not specified'}
+                    </Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                      Severity:
+                    </Text>
+                    <View style={[
+                      styles.severityBadge,
+                      {
+                        backgroundColor: formData.severity === 'high' ? '#ef4444' + '20' : formData.severity === 'medium' ? '#f59e0b' + '20' : '#22c55e' + '20',
+                        borderColor: formData.severity === 'high' ? '#ef4444' : formData.severity === 'medium' ? '#f59e0b' : '#22c55e',
+                      },
+                    ]}>
+                      <Text style={[styles.severityBadgeText, {
+                        color: formData.severity === 'high' ? '#ef4444' : formData.severity === 'medium' ? '#f59e0b' : '#22c55e',
+                      }]}>
+                        {formData.severity?.toUpperCase() || 'NOT SET'}
+                      </Text>
+                    </View>
+                  </View>
+                  {formData.personInvolved && (
+                    <View style={styles.detailRow}>
+                      <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                        Person Involved:
+                      </Text>
+                      <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                        {formData.personInvolved}
+                      </Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
           </View>
 
-          <View
-            style={[
-              styles.section,
-              {
-                backgroundColor: theme.colors.card,
-                borderColor: theme.colors.border,
-              },
-            ]}
-          >
-            <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-              People Involved
-            </Text>
-            {formData.people.length > 0 ? (
-              <View style={styles.peopleList}>
-                {formData.people.map((person, index) => (
-                  <View key={person.id} style={styles.personItem}>
-                    <Text style={[styles.sectionValue, { color: theme.colors.foreground, fontWeight: fontWeight.semibold as any }]}>
-                      {index + 1}. {person.name}
-                    </Text>
-                    {person.designation && (
-                      <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
-                        • {person.designation}
-                      </Text>
-                    )}
-                    {person.department && (
-                      <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
-                        • {person.department}
-                      </Text>
-                    )}
-                    <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
-                      • {person.location}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
-                No people listed
+          {formData.reportType === 'complaint' && (
+            <View
+              style={[
+                styles.section,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
+                People Involved
               </Text>
-            )}
-          </View>
+              {formData.people.length > 0 ? (
+                <View style={styles.peopleList}>
+                  {formData.people.map((person, index) => (
+                    <View key={person.id} style={styles.personItem}>
+                      <Text style={[styles.sectionValue, { color: theme.colors.foreground, fontWeight: fontWeight.semibold as any }]}>
+                        {index + 1}. {person.name}
+                      </Text>
+                      {person.designation && (
+                        <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                          • {person.designation}
+                        </Text>
+                      )}
+                      {person.department && (
+                        <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                          • {person.department}
+                        </Text>
+                      )}
+                      <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                        • {person.location}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
+                  No people listed
+                </Text>
+              )}
+            </View>
+          )}
 
           <View
             style={[
@@ -307,7 +390,7 @@ export default function ReviewSubmitScreen() {
           disabled={isSubmitting}
           testID="submit-button"
         >
-          <Text style={styles.buttonText}>{t.actions.submit}</Text>
+          <Text style={styles.buttonText}>{isSubmitting ? 'Submitting...' : t.actions.submit}</Text>
         </Button>
       </View>
     </View>
@@ -358,6 +441,7 @@ const styles = StyleSheet.create({
   detailRow: {
     flexDirection: 'row',
     gap: spacing.xs,
+    alignItems: 'center',
   },
   detailLabel: {
     fontSize: fontSize.sm,
@@ -372,6 +456,31 @@ const styles = StyleSheet.create({
   },
   personItem: {
     gap: 2,
+  },
+  categoriesList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  categoryBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+  },
+  categoryBadgeText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.semibold as any,
+  },
+  severityBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+  },
+  severityBadgeText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.bold as any,
   },
   anonymousStatus: {
     gap: spacing.xs,

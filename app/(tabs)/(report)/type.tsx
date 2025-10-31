@@ -20,7 +20,7 @@ export default function ComplaintTypeScreen() {
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState<SubCategory | null>(null);
-  const [selectedSafetyCategories, setSelectedSafetyCategories] = useState<string[]>([]);
+  const [selectedSafetyCategories, setSelectedSafetyCategories] = useState<{id: string; name: string}[]>([]);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -84,12 +84,13 @@ export default function ComplaintTypeScreen() {
     }
   };
 
-  const handleSafetyCategoryToggle = (categoryId: string) => {
+  const handleSafetyCategoryToggle = (categoryId: string, categoryName: string) => {
     setSelectedSafetyCategories(prev => {
-      if (prev.includes(categoryId)) {
-        return prev.filter(id => id !== categoryId);
+      const exists = prev.find(c => c.id === categoryId);
+      if (exists) {
+        return prev.filter(c => c.id !== categoryId);
       } else {
-        return [...prev, categoryId];
+        return [...prev, {id: categoryId, name: categoryName}];
       }
     });
   };
@@ -176,12 +177,12 @@ export default function ComplaintTypeScreen() {
                 styles.categoryCard,
                 {
                   backgroundColor: theme.colors.card,
-                  borderColor: selectedSafetyCategories.includes(category.id) ? category.color : theme.colors.border,
-                  borderWidth: selectedSafetyCategories.includes(category.id) ? 2 : 1,
+                  borderColor: selectedSafetyCategories.find(c => c.id === category.id) ? category.color : theme.colors.border,
+                  borderWidth: selectedSafetyCategories.find(c => c.id === category.id) ? 2 : 1,
                   opacity: pressed ? 0.7 : 1,
                 },
               ]}
-              onPress={() => handleSafetyCategoryToggle(category.id)}
+              onPress={() => handleSafetyCategoryToggle(category.id, category.name)}
               testID={`safety-category-${category.id}`}
             >
               <View
@@ -200,7 +201,7 @@ export default function ComplaintTypeScreen() {
               >
                 {category.name}
               </Text>
-              {selectedSafetyCategories.includes(category.id) ? (
+              {selectedSafetyCategories.find(c => c.id === category.id) ? (
                 <CheckSquare size={20} color={category.color} />
               ) : (
                 <Square size={20} color={theme.colors.mutedForeground} />
