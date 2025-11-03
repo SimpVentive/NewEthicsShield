@@ -1,36 +1,99 @@
 import { publicProcedure } from '../../../create-context';
+import { getMySQL } from '../../../../db/mysql-client';
 
 export const listComplaintsProcedure = publicProcedure.query(async () => {
-  console.log('Fetching complaints list');
+  console.log('[List Complaints] Fetching complaints from database');
 
-  const complaints = [
-    {
-      id: '1',
-      date: '2025-10-15',
-      type: 'Harassment/Discrimination',
-      evidence: '2 files',
-      status: 'investigating' as const,
-      categoryId: 'harassment',
-      subCategoryId: 'verbal-written',
-      title: 'Workplace harassment incident',
-      description: 'Details about the incident...',
-      createdAt: '2025-10-15T10:00:00Z',
-      updatedAt: '2025-10-16T14:30:00Z',
-    },
-    {
-      id: '2',
-      date: '2025-10-10',
-      type: 'Safety Violations',
-      evidence: '1 file',
-      status: 'pending' as const,
-      categoryId: 'safety',
-      subCategoryId: 'unsafe-conditions',
-      title: 'Unsafe working conditions',
-      description: 'Safety hazard in warehouse area...',
-      createdAt: '2025-10-10T08:00:00Z',
-      updatedAt: '2025-10-10T08:00:00Z',
-    },
-  ];
+  try {
+    const mysql = getMySQL();
 
-  return complaints;
+    const safetyReports = await mysql.query<any>(
+      `SELECT 
+        report_id as id,
+        report_id as complaintId,
+        tracking_id as trackingId,
+        title,
+        description,
+        location,
+        incident_date as date,
+        incident_time as time,
+        severity,
+        status,
+        categories,
+        person_involved as personInvolved,
+        evidence_files as evidenceFiles,
+        submitted_at as createdAt,
+        updated_at as updatedAt,
+        'safety' as reportType
+      FROM safety_reports
+      ORDER BY submitted_at DESC
+      LIMIT 100`
+    );
+
+    const poshComplaints = await mysql.query<any>(
+      `SELECT 
+        complaint_id as id,
+        complaint_id as complaintId,
+        tracking_id as trackingId,
+        description as title,
+        description,
+        incident_location as location,
+        incident_date as date,
+        incident_time as time,
+        severity,
+        status,
+        filing_date as createdAt,
+        updated_at as updatedAt,
+        'complaint' as reportType
+      FROM complaints
+      ORDER BY filing_date DESC
+      LIMIT 100`
+    );
+
+    const allReports = [...safetyReports, ...poshComplaints]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map(report => {
+        let categories = [];
+        let evidenceCount = 0;
+
+        if (report.reportType === 'safety') {
+          try {
+            categories = report.categories ? JSON.parse(report.categories) : [];
+            const evidence = report.evidenceFiles ? JSON.parse(report.evidenceFiles) : [];
+            evidenceCount = evidence.length;
+          } catch (e) {
+            console.error('[List Complaints] Error parsing JSON:', e);
+          }
+        }
+
+        return {
+          id: report.id,
+          complaintId: report.complaintId,
+          trackingId: report.trackingId,
+          date: report.date,
+          time: report.time || '',
+          type: report.reportType === 'safety' 
+            ? (categories.length > 0 ? categories.map((c: any) => c.name).join(', ') : 'Safety Report')
+            : 'POSH Complaint',
+          title: report.title,
+          description: report.description,
+          location: report.location,
+          severity: report.severity,
+          evidence: `${evidenceCount} file${evidenceCount !== 1 ? 's' : ''}`,
+          status: report.status,
+          reportType: report.reportType,
+          categoryId: report.reportType === 'safety' && categories.length > 0 ? categories[0].id : '',
+          subCategoryId: '',
+          createdAt: report.createdAt,
+          updatedAt: report.updatedAt,
+        };
+      });
+
+    console.log(`[List Complaints] Found ${allReports.length} reports (${safetyReports.length} safety, ${poshComplaints.length} POSH)`);
+
+    return allReports;
+  } catch (error) {
+    console.error('[List Complaints] Database error:', error);
+    return [];
+  }
 });

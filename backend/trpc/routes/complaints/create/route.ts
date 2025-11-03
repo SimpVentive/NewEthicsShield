@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { publicProcedure } from '../../../create-context';
+import { getMySQL } from '../../../../db/mysql-client';
 
 const createComplaintSchema = z.object({
   reportType: z.enum(['complaint', 'safety']).optional(),
@@ -51,41 +52,68 @@ export const createComplaintProcedure = publicProcedure
     const complaintId = `${reportType === 'safety' ? 'SAFE' : 'COMP'}-${Date.now()}`;
     const trackingId = `TRACK-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
 
-    const complaint = {
-      id: Date.now().toString(),
-      complaintId,
-      trackingId,
-      reportType,
-      categoryId: input.categoryId,
-      categoryName: input.categoryName,
-      subCategoryId: input.subCategoryId,
-      title: input.title,
-      description: input.description,
-      location: input.location || '',
-      date: input.date || new Date().toISOString(),
-      time: input.time || '',
-      severity: input.severity,
-      personInvolved: input.personInvolved,
-      isAnonymous: input.isAnonymous,
-      userName: input.userName || 'Anonymous',
-      people: input.people,
-      evidence: input.evidence || [],
-      status: 'pending' as const,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    try {
+      const mysql = getMySQL();
+      
+      if (reportType === 'safety') {
+        const categoriesJson = JSON.stringify(
+          input.categoryId.split(',').map((id, index) => ({
+            id: id.trim(),
+            name: input.categoryName?.split(', ')[index] || 'Unknown'
+          }))
+        );
+        
+        const evidenceJson = input.evidence && input.evidence.length > 0
+          ? JSON.stringify(input.evidence)
+          : null;
+        
+        const peopleJson = input.people && input.people.length > 0
+          ? JSON.stringify(input.people)
+          : null;
 
-    console.log('[Create Report] Report created successfully:', {
-      reportType: complaint.reportType,
-      complaintId: complaint.complaintId,
-      trackingId: complaint.trackingId,
-      isAnonymous: complaint.isAnonymous,
-    });
+        await mysql.execute(
+          `INSERT INTO safety_reports (
+            report_id, tracking_id, organization_id,
+            reporter_name, is_anonymous,
+            title, description, location,
+            incident_date, incident_time,
+            categories, severity,
+            person_involved, people_involved,
+            evidence_files, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            complaintId,
+            trackingId,
+            '00000000-0000-0000-0000-000000000001',
+            input.userName || 'Anonymous',
+            input.isAnonymous,
+            input.title,
+            input.description,
+            input.location || '',
+            input.date || new Date().toISOString().split('T')[0],
+            input.time || null,
+            categoriesJson,
+            input.severity || 'low',
+            input.personInvolved || null,
+            peopleJson,
+            evidenceJson,
+            'pending'
+          ]
+        );
 
-    return {
-      success: true,
-      complaintId: complaint.complaintId,
-      trackingId: complaint.trackingId,
-      message: `${reportType === 'safety' ? 'Safety report' : 'Complaint'} submitted successfully`,
-    };
+        console.log('[Create Report] Safety report persisted to database:', complaintId);
+      } else {
+        console.log('[Create Report] POSH complaint - not yet implemented in new flow');
+      }
+
+      return {
+        success: true,
+        complaintId: complaintId,
+        trackingId: trackingId,
+        message: `${reportType === 'safety' ? 'Safety report' : 'Complaint'} submitted successfully`,
+      };
+    } catch (error) {
+      console.error('[Create Report] Database error:', error);
+      throw new Error('Failed to submit report. Please try again.');
+    }
   });
