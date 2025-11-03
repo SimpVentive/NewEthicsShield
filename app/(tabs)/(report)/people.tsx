@@ -115,11 +115,12 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Full name"
+                  placeholder="Enter full name"
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.name}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'name', value)}
                   testID={`name-input-${person.id}`}
+                  autoCapitalize="words"
                 />
               </View>
 
@@ -136,11 +137,12 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Department name"
+                  placeholder="Enter department"
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.department}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'department', value)}
                   testID={`department-input-${person.id}`}
+                  autoCapitalize="words"
                 />
               </View>
 
@@ -157,11 +159,12 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Job title or position"
+                  placeholder="Enter designation"
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.designation}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'designation', value)}
                   testID={`designation-input-${person.id}`}
+                  autoCapitalize="words"
                 />
               </View>
 
@@ -178,11 +181,12 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Work location or office"
+                  placeholder="Enter location"
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.location}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'location', value)}
                   testID={`location-input-${person.id}`}
+                  autoCapitalize="words"
                 />
               </View>
             </View>
@@ -256,9 +260,10 @@ const styles = StyleSheet.create({
   },
   personCard: {
     padding: spacing.lg,
-    borderRadius: borderRadius.xl,
+    borderRadius: borderRadius.lg,
     borderWidth: 1,
     gap: spacing.md,
+    marginBottom: spacing.xs,
   },
   personHeader: {
     flexDirection: 'row',
@@ -281,10 +286,11 @@ const styles = StyleSheet.create({
   },
   input: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.lg,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.md,
     borderWidth: 1,
     fontSize: fontSize.base,
+    minHeight: 44,
   },
   addButton: {
     flexDirection: 'row',
