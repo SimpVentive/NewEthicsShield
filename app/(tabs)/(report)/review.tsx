@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, Alert } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckCircle } from 'lucide-react-native';
@@ -9,7 +9,7 @@ import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
-import { trpc } from '@/lib/trpc';
+import { baseUrl, trpc } from '@/lib/trpc';
 
 export default function ReviewSubmitScreen() {
   const { t } = useLanguage();
@@ -43,11 +43,55 @@ export default function ReviewSubmitScreen() {
       Alert.alert('Error', 'Failed to submit report. Please try again.');
     },
   });
+  async function uploadEvidence(file: any) {
+    console.log("Uploading file:", file);
 
-  const handleSubmit = () => {
+    // 1. Get presigned URL
+    const res = await fetch(`${baseUrl}/api/s3-presign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fileName: file.name,
+        fileType: file.type || "application/octet-stream",
+      }),
+    });
+
+    const { uploadUrl, fileUrl } = await res.json();
+
+    if (Platform.OS === "web") {
+      // ✅ Use the actual File object from file.file
+      const blob = file.file ?? file; 
+
+      await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: blob,
+      });
+    } else {
+      // ✅ Native (DocumentPicker): fetch uri → blob
+      const response = await fetch(file.uri);
+      const blob = await response.blob();
+
+      await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: blob,
+      });
+    }
+
+    return fileUrl;
+  }
+  const handleSubmit = async () => {
     console.log('Submitting report...', formData);
     setIsSubmitting(true);
     
+
+    const evidenceUrls = [];
+      for (const file of formData.files) {
+        const url = await uploadEvidence(file);
+        evidenceUrls.push({ name: file.name, url, type: file.type, size: file.size });
+      }
+
     if (formData.reportType === 'safety') {
       createComplaintMutation.mutate({
         reportType: 'safety',
@@ -63,12 +107,13 @@ export default function ReviewSubmitScreen() {
         personInvolved: formData.personInvolved,
         isAnonymous: true,
         userName: '',
-        people: [],
-        evidence: formData.files.map(f => ({
-          name: f.name,
-          size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
-          url: f.cloudUrl || '',
+        people: formData.people.map(p => ({
+          name: p.name,
+          role: p.designation || 'Not specified',
+          department: p.department,
+          location: p.location,
         })),
+        evidence: evidenceUrls,
       });
     } else {
       createComplaintMutation.mutate({
@@ -91,13 +136,14 @@ export default function ReviewSubmitScreen() {
           department: p.department,
           location: p.location,
         })),
-        evidence: formData.files.map(f => ({
+        evidence: evidenceUrls,
+      });
+    }
+    /*evidence: formData.files.map(f => ({
           name: f.name,
           size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
           url: f.cloudUrl || '',
-        })),
-      });
-    }
+        })),*/
   };
 
   const formatDate = (dateString: string) => {
@@ -294,7 +340,7 @@ export default function ReviewSubmitScreen() {
             </View>
           </View>
 
-          {formData.reportType === 'complaint' && (
+          {(formData.reportType === 'complaint' || formData.reportType === 'safety') && (
             <View
               style={[
                 styles.section,

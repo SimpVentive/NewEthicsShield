@@ -1,9 +1,18 @@
 import { Hono } from "hono";
+import { s3Client } from "./s3";
 import { trpcServer } from "@hono/trpc-server";
 import { cors } from "hono/cors";
 import { appRouter } from "./trpc/app-router";
 import { createContext } from "./trpc/create-context";
 import { initializeDatabase } from "./db/client";
+
+
+import fs from "fs";
+import mime from "mime";
+import path from "path";
+
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const app = new Hono();
 
@@ -120,6 +129,71 @@ app.get("/api/db-test", async (c) => {
       error: error.message || String(error),
       timestamp: new Date().toISOString(),
     }, 500);
+  }
+});
+
+const s3 = new S3Client({
+  region: process.env.AWS_REGION!,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+  },
+});
+
+app.post('/api/s3-presign', async (c) => {
+  const { fileName, fileType } = await c.req.json();
+
+  if (!fileName || !fileType) {
+    return c.json({ error: 'fileName and fileType required' }, 400);
+  }
+
+  const key = `complaints/${Date.now()}-${fileName}`;
+  
+  const command = new PutObjectCommand({
+    Bucket: process.env.AWS_BUCKET_NAME!,
+    Key: key,
+    ContentType: fileType,
+  });
+
+  const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
+
+  return c.json({
+    uploadUrl,
+    fileUrl: `https://${process.env.AWS_BUCKET_NAME}.s3.amazonaws.com/${key}`,
+  });
+});
+
+app.post("/upload-evidence", async (c) => {
+  try {
+    // Parse complaint from request body
+    const complaint = await c.req.json();
+    const evidenceFile = complaint.evidence[0]; // Assuming single file
+    const localPath = evidenceFile.uri.replace("file://", "");
+
+    // Read file from local path
+    const fileBuffer = fs.readFileSync(localPath);
+    const fileMime = mime.getType(localPath) || "application/octet-stream";
+
+    // Upload to S3
+    const bucketName = process.env.AWS_BUCKET_NAME!;
+    const s3Key = `evidence/${Date.now()}_${path.basename(localPath)}`;
+
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: bucketName,
+        Key: s3Key,
+        Body: fileBuffer,
+        ContentType: fileMime,
+      })
+    );
+
+    // Get public file URL (if bucket is public)
+    const fileUrl = `https://${bucketName}.s3.${process.env.AWS_REGION}.amazonaws.com/${s3Key}`;
+
+    return c.json({ success: true, fileUrl });
+  } catch (err) {
+    console.error("Upload Error:", err);
+    return c.json({ success: false, error: err instanceof Error ? err.message : 'Upload failed' }, 500);
   }
 });
 

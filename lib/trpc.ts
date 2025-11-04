@@ -28,7 +28,7 @@ const getBaseUrl = () => {
   return fallbackUrl;
 };
 
-const baseUrl = getBaseUrl();
+export const baseUrl = getBaseUrl();
 const trpcUrl = `${baseUrl}/api/trpc`;
 
 console.log('[tRPC] Initializing tRPC client');

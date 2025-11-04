@@ -43,7 +43,7 @@ export default function ComplaintDetailsScreen() {
     if (formData.reportType === 'safety' && severity) {
       updateSeverity(severity);
     }
-    router.push(formData.reportType === 'complaint' ? '/people' : '/evidence');
+    router.push(formData.reportType === 'complaint' ? '/people' : '/people');
   };
 
 
@@ -240,7 +240,7 @@ export default function ComplaintDetailsScreen() {
             </View>
           )}
 
-          {formData.reportType === 'safety' && (
+          {/*formData.reportType === 'safety' && (
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.colors.foreground }]}>
                 Name of Person Involved (Optional)
@@ -261,7 +261,7 @@ export default function ComplaintDetailsScreen() {
                 testID="person-involved-input"
               />
             </View>
-          )}
+          )*/}
 
           {formData.reportType === 'safety' && (
             <View style={styles.field}>

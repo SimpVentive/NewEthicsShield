@@ -7,7 +7,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
-import { SecureFileUpload, SecureFile } from '@/components/upload/SecureFileUpload';
+import SecureFileUpload, { SecureFile } from '@/components/upload/SecureFileUpload';
 import { fontSize, fontWeight, spacing } from '@/theme';
 
 export default function EvidenceScreen() {

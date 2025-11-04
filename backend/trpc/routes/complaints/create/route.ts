@@ -27,7 +27,8 @@ const createComplaintSchema = z.object({
   evidence: z.array(
     z.object({
       name: z.string(),
-      size: z.string(),
+      size: z.number().int().optional(),
+      type: z.string().optional(),
       url: z.string(),
     })
   ).optional(),

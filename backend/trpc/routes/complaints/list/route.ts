@@ -65,12 +65,12 @@ export const listComplaintsProcedure = publicProcedure.query(async () => {
             console.error('[List Complaints] Error parsing JSON:', e);
           }
         }
-
+        console.log(report);
         return {
           id: report.id,
           complaintId: report.complaintId,
           trackingId: report.trackingId,
-          date: report.date,
+          date: report.date ? new Date(report.date).toISOString().split('T')[0] : '', // ✅ YYYY-MM-DD format
           time: report.time || '',
           type: report.reportType === 'safety' 
             ? (categories.length > 0 ? categories.map((c: any) => c.name).join(', ') : 'Safety Report')
