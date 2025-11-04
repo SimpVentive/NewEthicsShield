@@ -104,7 +104,65 @@ export const createComplaintProcedure = publicProcedure
 
         console.log('[Create Report] Safety report persisted to database:', complaintId);
       } else {
-        console.log('[Create Report] POSH complaint - not yet implemented in new flow');
+
+        const categoriesJson = JSON.stringify(
+          input.categoryId.split(',').map((id, index) => ({
+            id: id.trim(),
+            name: input.categoryName?.split(', ')[index] || 'Unknown'
+          }))
+        );
+        
+        const evidenceJson = input.evidence && input.evidence.length > 0
+          ? JSON.stringify(input.evidence)
+          : null;
+        
+        const peopleJson = input.people && input.people.length > 0
+          ? JSON.stringify(input.people)
+          : null;
+        console.log('[Create Report] POSH complaint prepared data:', 
+            complaintId,
+            trackingId,
+            '00000000-0000-0000-0000-000000000001',
+            input.userName || 'Anonymous',
+            input.isAnonymous,
+            input.title,
+            input.description,
+            input.location || '',
+            input.date || new Date().toISOString().split('T')[0],
+            categoriesJson,
+            peopleJson,
+            evidenceJson,
+            'pending'
+          );
+
+        await mysql.execute(
+          `INSERT INTO complaints (
+            complaint_id, tracking_id, organization_id,
+            reporter_name, is_anonymous,
+            title, description, incident_location,
+            incident_date, 
+            categories,
+            people_involved,
+            evidence_files, status
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            complaintId,
+            trackingId,
+            '00000000-0000-0000-0000-000000000001',
+            input.userName || 'Anonymous',
+            input.isAnonymous,
+            input.title,
+            input.description,
+            input.location || '',
+            input.date || new Date().toISOString().split('T')[0],
+            categoriesJson,
+            peopleJson,
+            evidenceJson,
+            'submitted'
+          ]
+        );
+
+        console.log('[Create Report] POSH complaint report persisted to database:', complaintId);
       }
 
       return {

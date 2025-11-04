@@ -19,7 +19,8 @@ export const sendOTPProcedure = publicProcedure
       role: input.role,
     });
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    //const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = 123456; // For testing purposesconst otp = Math.floor(100000 + Math.random() * 900000).toString();
     const sessionId = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 

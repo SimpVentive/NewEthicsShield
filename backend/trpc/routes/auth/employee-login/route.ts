@@ -90,7 +90,8 @@ export const employeeLoginProcedure = publicProcedure
       );
 
       const token = crypto.randomBytes(32).toString('hex');
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      //const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const otp = 123456; // For testing purposes
       console.log("[Auth] Login successful for user:", user.email);
       if (user.two_factor_enabled) {
         const istOffsetMs = 5.5 * 60 * 60 * 1000;
