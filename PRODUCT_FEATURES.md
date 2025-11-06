@@ -41,7 +41,7 @@
 ### Technology Stack
 - **Frontend:** React Native (Expo v53) - Cross-platform mobile app
 - **Backend:** Node.js with Hono framework + tRPC for type-safe APIs
-- **Database:** PostgreSQL with comprehensive POSH schema
+- **Database:** MySQL 8.0+ with comprehensive schema for POSH and Safety compliance
 - **Security:** 256-bit encryption, ISO 27001 certified processes
 - **Deployment:** Web and Mobile (iOS/Android via Expo Go)
 
@@ -68,6 +68,7 @@
 - **Legal** - Compliance and risk management dashboard
 - **ICC Committee Members** - Case investigation and management
 - **Presiding Officer** - Committee oversight and report approval
+- **Safety Manager** - Safety incident management and analytics
 
 ### 3. System Administrators
 - User management
@@ -152,7 +153,7 @@
 
 **For Safety Incidents:**
 - Incident location (GPS/Manual entry)
-- Incident date (Date picker)
+- Incident date (Date picker with calendar UI)
 - Incident time
 - Multiple category selection support
 - Detailed incident description with rich text
@@ -179,7 +180,7 @@
 - Complete complaint summary
 - Terms acknowledgment
 - Anonymous vs. identified filing option
-- Complaint ID generation (Format: POSH/LOCATION/YYYY/NUMBER)
+- Complaint ID generation (Format: POSH/LOCATION/YYYY/NUMBER or SAFETY/LOCATION/YYYY/NUMBER)
 
 #### 4. **Dashboard - "My Complaints"**
 - **List View** of all filed complaints
@@ -602,7 +603,7 @@ Compliance and risk management:
 - Acknowledgment file upload
 - NIL report support (if zero complaints)
 
-#### 2. **Awareness Programs Tracking**
+#### 3. **Awareness Programs Tracking**
 (As per Section 19)
 
 **Program Management:**
@@ -615,7 +616,7 @@ Compliance and risk management:
 - Attendance sheet upload
 - ICC-specific training flag
 
-#### 3. **Policy Display Compliance**
+#### 4. **Policy Display Compliance**
 (As per Section 19(g))
 
 **Display Tracking:**
@@ -630,7 +631,7 @@ Compliance and risk management:
 - Verification photo upload
 - Verified by and date
 
-#### 4. **Audit Logs**
+#### 5. **Audit Logs**
 Comprehensive audit trail:
 
 **Logged Events:**
@@ -874,6 +875,14 @@ Comprehensive audit trail:
 - Post-training assessment scores
 - Recertification tracking
 
+### Safety Analytics
+- TRIR, LTIR, DART calculation and tracking
+- Leading vs lagging indicators
+- Department safety performance
+- Category-wise incident trends
+- Near-miss to incident ratio
+- Training hours vs incident reduction
+
 ---
 
 ## 🚀 Deployment & Scalability
@@ -1091,7 +1100,7 @@ Comprehensive audit trail:
 - Sections 4, 9, 10, 11, 12, 13, 14, 19, 21
 
 ### Appendix B: Database Schema
-- 16 main tables
+- 17+ main tables
 - 20+ indexes for performance
 - 15+ validation constraints
 - 3 views for common queries
@@ -1146,11 +1155,14 @@ This platform ensures compliance with the following PoSH Act requirements:
 
 **Version 1.0** (Current)
 - Initial release with core POSH compliance features
+- Comprehensive safety module with 20 OSHA-aligned categories
 - Multi-lingual support (3 languages)
 - Mobile + Web platform
-- Basic dashboards for CEO, CHRO, Legal
+- Basic dashboards for CEO, CHRO, Legal, Safety Manager
 - Investigation report generation
 - Annual report automation
+- Safety analytics (TRIR, LTIR, DART)
+- Dual training system (POSH + Safety)
 
 ---
 
