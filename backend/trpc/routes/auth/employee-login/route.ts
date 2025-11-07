@@ -107,13 +107,11 @@ export const employeeLoginProcedure = publicProcedure
         token: !user.two_factor_enabled ? token : undefined,
         user: !user.two_factor_enabled ? {
           id: user.id,
-          email: user.email,
+          user_type: user.role,
           name: user.name,
-          role: user.role,
-          userType: user.user_type,
-          department: user.department,
-          designation: user.designation,
-          employeeId: user.employee_id,
+          email: user.email,
+          mobile: user.phone,
+          role: 'user',
         } : undefined,
         message: user.two_factor_enabled ? "2FA required" : "Login successful",
       };

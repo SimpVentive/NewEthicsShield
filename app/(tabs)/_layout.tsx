@@ -4,14 +4,17 @@ import { LayoutDashboard, FileText, BookOpen, Award, LogOut } from 'lucide-react
 import { useRouter } from 'expo-router';
 import { Platform, Dimensions } from 'react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/hooks/auth-store';
 
 export default function TabsLayout() {
+  const { logout } = useAuth();
   const router = useRouter();
   const { t } = useLanguage();
   const windowWidth = Dimensions.get('window').width;
 
   const handleLogout = () => {
     console.log('User logging out');
+    logout();
     router.replace('/');
   };
 

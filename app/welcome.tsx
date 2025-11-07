@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,12 +16,15 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { Button } from '@/components/ui/Button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { AuthContext, useAuth } from '@/hooks/auth-store';
 
 export default function WelcomeScreen() {
+  const { isAuthenticated,user } = useAuth();
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
 
   const expectations = [
     { icon: Lock, text: t.expectations.confidential, color: '#10b981' },
@@ -29,6 +32,34 @@ export default function WelcomeScreen() {
     { icon: Search, text: t.expectations.investigation, color: '#f59e0b' },
     { icon: Bell, text: t.expectations.updates, color: '#8b5cf6' },
   ];
+
+  useEffect(() => {
+    let isMounted = true;
+    
+    const checkAuth = () => {
+      try {
+        if (!isMounted) return;
+        
+        if (!isAuthenticated) {
+          router.replace('/');
+        } else {
+          console.log('User is authenticated:', user?.id);
+          setIsLoading(false);
+        }
+      } catch (error) {
+        console.error('Dashboard auth check error:', error);
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+    
+    checkAuth();
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated, router]);
 
   const handleProceed = () => {
     console.log('Proceeding to tabs');

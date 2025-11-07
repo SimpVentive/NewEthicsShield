@@ -2,14 +2,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ComplaintProvider } from "@/contexts/ComplaintContext";
 import { trpc, trpcClient } from "@/lib/trpc";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { AuthContext, useAuth } from "@/hooks/auth-store"; 
 
+// Prevent auto hide splash screen until app is ready
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({
@@ -48,7 +50,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   useEffect(() => {
-    SplashScreen.hideAsync();
+    // Mock async initialization (e.g., check auth state, etc.)
+    const initializeApp = async () => {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate async load
+      SplashScreen.hideAsync(); // Hide splash screen once ready
+    };
+    initializeApp();
   }, []);
 
   return (
@@ -57,11 +64,15 @@ export default function RootLayout() {
         <trpc.Provider client={trpcClient} queryClient={queryClient}>
           <ThemeProvider>
             <LanguageProvider>
+              <AuthContext>
               <ComplaintProvider>
+                
                 <GestureHandlerRootView style={styles.gestureHandler}>
                   <RootLayoutNav />
                 </GestureHandlerRootView>
+                
               </ComplaintProvider>
+              </AuthContext>
             </LanguageProvider>
           </ThemeProvider>
         </trpc.Provider>

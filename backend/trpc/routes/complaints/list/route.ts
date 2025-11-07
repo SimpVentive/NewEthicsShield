@@ -1,8 +1,80 @@
 import { publicProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
+import z from 'zod';
 
-export const listComplaintsProcedure = publicProcedure.query(async () => {
-  console.log('[List Complaints] Fetching complaints from database');
+/*
+export const listComplaintsProcedure = publicProcedure
+  .input(z.object({
+    userId: z.string(), // Add userId as an input parameter
+  }))
+  .query(async ({ input }) => {
+    console.log('[List Complaints] Fetching complaints for user:', input.userId);
+    
+    try {
+      const mysql = getMySQL();
+
+      // Modify queries to include userId if needed, for example, filter by userId
+      const safetyReports = await mysql.query<any>(
+        `SELECT 
+          report_id as id,
+          report_id as complaintId,
+          tracking_id as trackingId,
+          title,
+          description,
+          location,
+          incident_date as date,
+          incident_time as time,
+          severity,
+          status,
+          categories,
+          person_involved as personInvolved,
+          evidence_files as evidenceFiles,
+          submitted_at as createdAt,
+          updated_at as updatedAt,
+          'safety' as reportType
+        FROM safety_reports
+        WHERE user_id = ?  -- Filter by userId
+        ORDER BY submitted_at DESC
+        LIMIT 100`,
+        [input.userId]  // Pass userId to the query
+      );
+
+      const poshComplaints = await mysql.query<any>(
+        `SELECT 
+          complaint_id as id,
+          complaint_id as complaintId,
+          tracking_id as trackingId,
+          description as title,
+          description,
+          incident_location as location,
+          incident_date as date,
+          incident_time as time,
+          severity,
+          status,
+          filing_date as createdAt,
+          updated_at as updatedAt,
+          'complaint' as reportType
+        FROM complaints
+        WHERE user_id = ?  -- Filter by userId
+        ORDER BY filing_date DESC
+        LIMIT 100`,
+        [input.userId]  // Pass userId to the query
+      );
+
+      // The rest of the code remains the same...
+    } catch (error) {
+      console.error('[List Complaints] Database error:', error);
+      return [];
+    }
+  });
+*/
+//export const listComplaintsProcedure = publicProcedure.query(async () => {
+export const listComplaintsProcedure = publicProcedure
+  .input(z.object({
+    userId: z.string(), // Add userId as an input parameter
+  }))
+  .query(async ({ input }) => {
+    console.log('[List Complaints] Fetching complaints for user:', input.userId);
 
   try {
     const mysql = getMySQL();
@@ -26,8 +98,10 @@ export const listComplaintsProcedure = publicProcedure.query(async () => {
         updated_at as updatedAt,
         'safety' as reportType
       FROM safety_reports
-      ORDER BY submitted_at DESC
-      LIMIT 100`
+      WHERE user_id = ?  -- Filter by userId
+        ORDER BY submitted_at DESC
+        LIMIT 100`,
+        [input.userId]  // Pass userId to the query
     );
 
     const poshComplaints = await mysql.query<any>(
@@ -46,8 +120,10 @@ export const listComplaintsProcedure = publicProcedure.query(async () => {
         updated_at as updatedAt,
         'complaint' as reportType
       FROM complaints
-      ORDER BY filing_date DESC
-      LIMIT 100`
+      WHERE user_id = ?  -- Filter by userId
+        ORDER BY filing_date DESC
+        LIMIT 100`,
+        [input.userId]  // Pass userId to the query
     );
 
     const allReports = [...safetyReports, ...poshComplaints]

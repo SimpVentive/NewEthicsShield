@@ -17,7 +17,7 @@ export default function AdminLayout() {
         ),
       }}
     >
-      <Stack.Screen name="dashboard" options={{ headerShown: false }} />
+      <Stack.Screen name="admin-dashboard" options={{ headerShown: false }} />
       <Stack.Screen name="ceo-dashboard" />
       <Stack.Screen name="chro-dashboard" />
       <Stack.Screen name="legal-dashboard" />

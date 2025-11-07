@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText } from 'lucide-react-native';
@@ -6,6 +6,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/hooks/auth-store';
+import { useRouter } from 'expo-router';
 
 interface Complaint {
   id: string;
@@ -16,6 +18,7 @@ interface Complaint {
 }
 
 export default function DashboardScreen() {
+  const { isAuthenticated,user } = useAuth();
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -23,9 +26,47 @@ export default function DashboardScreen() {
   const isSmallScreen = windowWidth < 375;
   const isMediumScreen = windowWidth >= 375 && windowWidth < 768;
 
-  const complaintsQuery = trpc.complaints.list.useQuery();
-  const complaints = complaintsQuery.data || [];
+  //const complaintsQuery = trpc.complaints.list.useQuery();
+  //const complaints = complaintsQuery.data || [];
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+      let isMounted = true;
+      
+      const checkAuth = () => {
+        try {
+          if (!isMounted) return;
+          
+          if (!isAuthenticated) {
+            router.replace('/');
+          } else {
+            console.log('User is authenticated:', user?.id);
+            setIsLoading(false);
+          }
+        } catch (error) {
+          console.error('Dashboard auth check error:', error);
+          if (isMounted) {
+            setIsLoading(false);
+          }
+        }
+      };
+      
+      checkAuth();
+      
+      return () => {
+        isMounted = false;
+      };
+    }, [isAuthenticated, router]);
+    
+    const userId = user?.id;  // Extract user.id
 
+    // Ensure userId exists before querying
+    const complaintsQuery = trpc.complaints.list.useQuery(
+      { userId },  // Pass user.id as a parameter to the query
+      {
+        enabled: !!userId,  // Only run the query if userId is available
+      }
+    );
   const getStatusColor = (status: Complaint['status']) => {
     switch (status) {
       case 'pending':
@@ -55,7 +96,15 @@ export default function DashboardScreen() {
         return status;
     }
   };
+  const complaints = complaintsQuery.data || [];
 
+  if (complaintsQuery.isLoading) {
+    return <Text>Loading...</Text>;
+  }
+
+  if (complaintsQuery.isError) {
+    return <Text>Error: {complaintsQuery.error.message}</Text>;
+  }
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView
@@ -309,3 +358,4 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold as any,
   },
 });
+

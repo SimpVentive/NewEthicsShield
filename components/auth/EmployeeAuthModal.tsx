@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '@/hooks/auth-store';
 
 type LoginMethod = 'employeeId' | 'mobile';
 
@@ -30,6 +32,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
   const [show2FA, setShow2FA] = useState(false);
   const [twoFACode, setTwoFACode] = useState('');
   const [userid, setUserid] = useState('');
+  const { createVerify2FAMutation  } = useAuth();
 
   const [forgotPasswordVisible, setForgotPasswordVisible] = useState(false);
 
@@ -53,15 +56,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
     return true;
   };
 
-  const createVerify2FAMutation = trpc.auth.verify2FA.useMutation({
-    onSuccess: (data) => {
-      console.log('2FA verification successful:', data);
-      setIsLoading(false);
-      console.log('Login successful');
-      onClose();
-      router.push('/welcome');
-    },
-  });
+  
 
   const createLoginMutation = trpc.auth.employeeLogin.useMutation({
     onSuccess: (data) => {
@@ -127,10 +122,25 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
 
     setIsLoading(true);
     console.log('Verifying 2FA:', twoFACode);
-    createVerify2FAMutation.mutate({
-      userId: userid,
-      code: twoFACode,
-    });
+
+    try {
+      const result = await createVerify2FAMutation.mutateAsync({
+        userId: userid,
+        code: twoFACode,
+      });
+
+      if (result) {
+        setIsLoading(false);
+        console.log('2FA verification successful');
+        onClose();
+        router.push('/welcome');
+      }
+    } catch (err: any) {
+      console.error('2FA verification failed:', err);
+      setError(err?.message ? String(err.message) : '2FA verification failed');
+      setIsLoading(false);
+    }
+
     /*setTimeout(() => {
       setIsLoading(false);
       console.log('Login successful');

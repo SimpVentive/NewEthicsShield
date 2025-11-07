@@ -19,6 +19,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { EmployeeAuthModal } from '@/components/auth/EmployeeAuthModal';
 import { OTPAuthModal } from '@/components/auth/OTPAuthModal';
+import { AuthContext, useAuth } from '@/hooks/auth-store';
 
 type UserRole = 'employee' | 'contractor' | 'customer' | 'ex-employee' | 'supplier';
 
@@ -221,19 +222,20 @@ export default function LandingScreen() {
         </View>
       </ScrollView>
 
-      <EmployeeAuthModal
-        visible={employeeModalVisible}
-        onClose={handleEmployeeClose}
-      />
-
-      {selectedRole && selectedRole !== 'employee' && (
-        <OTPAuthModal
-          visible={otpModalVisible}
-          onClose={handleOtpClose}
-          role={selectedRole}
-          roleTitle={roleConfig[selectedRole].title}
+     
+        <EmployeeAuthModal
+          visible={employeeModalVisible}
+          onClose={handleEmployeeClose}
         />
-      )}
+        {selectedRole && selectedRole !== 'employee' && (
+          <OTPAuthModal
+            visible={otpModalVisible}
+            onClose={handleOtpClose}
+            role={selectedRole}
+            roleTitle={roleConfig[selectedRole].title}
+          />
+        )}
+      
     </View>
   );
 }

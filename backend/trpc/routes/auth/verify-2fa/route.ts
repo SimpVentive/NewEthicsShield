@@ -17,7 +17,7 @@ export const verify2FAProcedure = publicProcedure
     console.log("[2FA] Verifying 2FA code:", { userId: input.userId, code: input.code });
 
     const user = await mysql.queryOne<any>(
-      `SELECT id, email, name, role, two_factor_secret FROM users WHERE id = ? AND is_active = TRUE`,
+      `SELECT id, email, name, phone, role, two_factor_secret FROM users WHERE id = ? AND is_active = TRUE`,
       [input.userId]
     );
 
@@ -64,9 +64,11 @@ export const verify2FAProcedure = publicProcedure
       token,
       user: {
         id: user.id,
-        role: user.role,
+        user_type: user.role,
         name: user.name,
         email: user.email,
+        mobile: user.phone,
+        role: 'user',
       },
     };
   });

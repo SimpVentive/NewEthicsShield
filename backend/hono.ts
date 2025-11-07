@@ -15,7 +15,17 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const app = new Hono();
-
+app.use(
+  '*',
+  cors({
+    origin: '*', // Or specify your exact origin: 'https://psmxspe-srikanthmath149-8081.exp.direct'
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    credentials: true, // only if you need cookies/auth headers
+  })
+);
+// Enable CORS for all routes
+app.use("*", cors());
 console.log('='.repeat(60));
 console.log('[Backend] Starting backend server...');
 console.log('[Backend] Environment:', process.env.NODE_ENV || 'development');
