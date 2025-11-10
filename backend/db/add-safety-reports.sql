@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS safety_reports (
     organization_id CHAR(36) NOT NULL DEFAULT '00000000-0000-0000-0000-000000000001',
     
     -- Reporter Information
+    user_id CHAR(36) COMMENT 'Links to users.id for user-specific filtering',
     employee_id VARCHAR(100),
     reporter_name VARCHAR(300),
     is_anonymous BOOLEAN DEFAULT FALSE,
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS safety_reports (
     
     -- Foreign Keys
     CONSTRAINT fk_safety_organization FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+    CONSTRAINT fk_safety_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
     
     -- Indexes for performance
     INDEX idx_safety_report_id (report_id),
@@ -65,6 +67,7 @@ CREATE TABLE IF NOT EXISTS safety_reports (
     INDEX idx_safety_incident_date (incident_date),
     INDEX idx_safety_submitted_at (submitted_at),
     INDEX idx_safety_organization (organization_id),
+    INDEX idx_safety_user (user_id),
     INDEX idx_safety_assigned (assigned_investigator_id),
     INDEX idx_safety_composite (organization_id, status, incident_date),
     FULLTEXT INDEX idx_safety_search (title, description, location)

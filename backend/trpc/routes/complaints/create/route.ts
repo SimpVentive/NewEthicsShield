@@ -3,6 +3,7 @@ import { publicProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
 
 const createComplaintSchema = z.object({
+  userId: z.string().optional(),
   reportType: z.enum(['complaint', 'safety']).optional(),
   categoryId: z.string(),
   categoryName: z.string().optional(),
@@ -75,17 +76,18 @@ export const createComplaintProcedure = publicProcedure
         await mysql.execute(
           `INSERT INTO safety_reports (
             report_id, tracking_id, organization_id,
-            reporter_name, is_anonymous,
+            user_id, reporter_name, is_anonymous,
             title, description, location,
             incident_date, incident_time,
             categories, severity,
             person_involved, people_involved,
             evidence_files, status
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             complaintId,
             trackingId,
             '00000000-0000-0000-0000-000000000001',
+            input.userId || null,
             input.userName || 'Anonymous',
             input.isAnonymous,
             input.title,
@@ -138,17 +140,18 @@ export const createComplaintProcedure = publicProcedure
         await mysql.execute(
           `INSERT INTO complaints (
             complaint_id, tracking_id, organization_id,
-            reporter_name, is_anonymous,
+            user_id, reporter_name, is_anonymous,
             title, description, incident_location,
             incident_date, 
             categories,
             people_involved,
             evidence_files, status
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             complaintId,
             trackingId,
             '00000000-0000-0000-0000-000000000001',
+            input.userId || null,
             input.userName || 'Anonymous',
             input.isAnonymous,
             input.title,

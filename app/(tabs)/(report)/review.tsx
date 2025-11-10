@@ -6,6 +6,7 @@ import { CheckCircle } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
+import { useAuth } from '@/hooks/auth-store';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -15,6 +16,7 @@ export default function ReviewSubmitScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const { formData, resetForm } = useComplaint();
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,6 +96,7 @@ export default function ReviewSubmitScreen() {
 
     if (formData.reportType === 'safety') {
       createComplaintMutation.mutate({
+        userId: user?.id,
         reportType: 'safety',
         categoryId: formData.safetyCategories.map(c => c.id).join(','),
         categoryName: formData.safetyCategories.map(c => c.name).join(', '),
@@ -117,6 +120,7 @@ export default function ReviewSubmitScreen() {
       });
     } else {
       createComplaintMutation.mutate({
+        userId: user?.id,
         reportType: 'complaint',
         categoryId: formData.categoryId || 'unknown',
         categoryName: formData.categoryName || 'Unknown',
