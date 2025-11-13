@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS safety_reports (
     organization_id CHAR(36) NOT NULL DEFAULT '00000000-0000-0000-0000-000000000001',
     
     -- Reporter Information
-    user_id CHAR(36) COMMENT 'Links to users.id for user-specific filtering',
+    user_id CHAR(36) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Links to users.id for user-specific filtering',
     employee_id VARCHAR(100),
     reporter_name VARCHAR(300),
     is_anonymous BOOLEAN DEFAULT FALSE,

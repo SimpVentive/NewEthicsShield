@@ -4,7 +4,7 @@
 
 -- Add user_id to safety_reports if it doesn't exist
 ALTER TABLE safety_reports 
-ADD COLUMN IF NOT EXISTS user_id CHAR(36) COMMENT 'Links to users.id for user-specific filtering' AFTER organization_id;
+ADD COLUMN IF NOT EXISTS user_id CHAR(36) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Links to users.id for user-specific filtering' AFTER organization_id;
 
 -- Add foreign key constraint for safety_reports.user_id
 ALTER TABLE safety_reports 
@@ -15,7 +15,7 @@ CREATE INDEX IF NOT EXISTS idx_safety_user ON safety_reports(user_id);
 
 -- Add user_id to complaints if it doesn't exist
 ALTER TABLE complaints 
-ADD COLUMN IF NOT EXISTS user_id CHAR(36) COMMENT 'Links to users.id for user-specific filtering' AFTER filing_mode;
+ADD COLUMN IF NOT EXISTS user_id CHAR(36) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Links to users.id for user-specific filtering' AFTER filing_mode;
 
 -- Add foreign key constraint for complaints.user_id
 ALTER TABLE complaints 

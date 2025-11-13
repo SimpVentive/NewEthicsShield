@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { publicProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
+import nodemailer from 'nodemailer';
 
 const createComplaintSchema = z.object({
   userId: z.string().optional(),
@@ -34,6 +35,159 @@ const createComplaintSchema = z.object({
     })
   ).optional(),
 });
+
+const createTransporter = () => {
+  return nodemailer.createTransport({
+    host: process.env.SES_HOST || "email-smtp.us-east-1.amazonaws.com", // Change region if needed
+    port: 587, // 465 for secure SSL, 587 for STARTTLS
+    secure: false, // true for port 465
+    auth: {
+      user: process.env.SES_USER, // SMTP Username from AWS SES
+      pass: process.env.SES_PASS, // SMTP Password from AWS SES
+    },
+  });
+};
+
+
+const generateReferenceNumber = () => {
+  const timestamp = Date.now().toString(36);
+  const random = Math.random().toString(36).substring(2, 8);
+  return `COMP-${timestamp}-${random}`.toUpperCase();
+};
+
+const formatComplaintEmail = (complaint: any, referenceNumber: string) => {
+  const complaintTypeLabels: Record<string, string> = {
+    'financial_misconduct': 'Financial Misconduct',
+    'harassment_discrimination': 'Harassment & Discrimination',
+    'safety_violations': 'Safety Violations',
+    'data_privacy_breach': 'Data Privacy Breach',
+    'corruption_bribery': 'Corruption & Bribery',
+    'other': 'Other'
+  };
+  const reportType = complaint.reportType || 'complaint';
+  const severityLabels: Record<string, string> = {
+    'low': 'Low',
+    'medium': 'Medium',
+    'high': 'High',
+    'critical': 'Critical'
+  };
+
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>New Complaint Submission</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .header { background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .content { padding: 20px; }
+        .field { margin-bottom: 15px; }
+        .label { font-weight: bold; color: #555; }
+        .value { margin-top: 5px; }
+        .severity-high { color: #dc3545; font-weight: bold; }
+        .severity-critical { color: #dc3545; font-weight: bold; background-color: #f8d7da; padding: 2px 6px; border-radius: 4px; }
+        .anonymous { background-color: #fff3cd; padding: 10px; border-radius: 4px; border-left: 4px solid #ffc107; }
+        .footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6; font-size: 12px; color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🚨 New Complaint Submission</h2>
+        <p><strong>Reference Number:</strong> ${referenceNumber}</p>
+        <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+    </div>
+    
+    <div class="content">
+        ${complaint.isAnonymous ? '<div class="anonymous"><strong>⚠️ ANONYMOUS SUBMISSION</strong><br>The identity of the complainant is protected.</div>' : ''}
+        
+        <div class="field">
+            <div class="label">Complaint Type:</div>
+            <div class="value">${reportType}</div>
+        </div>
+        ${complaint.categoryName ? `
+        <div class="field">
+            <div class="label">Category:</div>
+            <div class="value">${complaint.categoryName}</div>
+        </div>
+        ` : ''}
+        ${complaint.subCategoryId ? `
+        <div class="field">
+            <div class="label">Sub-Category:</div>
+            <div class="value">${complaint.subCategoryId}</div>
+        </div>
+        ` : ''}
+
+        
+        ${complaint.severity ? `
+        <div class="field">
+            <div class="label">Severity Level:</div>
+            <div class="value ${complaint.severity === 'high' ? 'severity-high' : complaint.severity === 'critical' ? 'severity-critical' : ''}">
+                ${severityLabels[complaint.severity] || complaint.severity}
+            </div>
+        </div>
+        ` : ''}
+        
+        <div class="field">
+            <div class="label">Incident Date:</div>
+            <div class="value">${complaint.date}</div>
+        </div>
+        
+        <div class="field">
+            <div class="label">Details:</div>
+            <div class="value" style="white-space: pre-wrap; background-color: #f8f9fa; padding: 15px; border-radius: 4px;">${complaint.description}</div>
+        </div>
+        
+        ${complaint.people.length > 0 ? `
+        <div class="field">
+            <div class="label">People Involved:</div>
+            <div class="value">
+                <ul>
+                    ${complaint.people.map((person: any) => `
+                        <li>
+                            <strong>${person.name}</strong>
+                            ${person.role ? `<br>Role: ${person.role}` : ''}
+                            ${person.department ? `<br>Department: ${person.department}` : ''}
+                            ${person.location ? `<br>Location: ${person.location}` : ''}
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+        </div>
+        ` : ''}
+        
+        ${complaint.evidence.length > 0 ? `
+        <div class="field">
+            <div class="label">Evidence Attached:</div>
+            <div class="value">
+                <ul>
+                    ${complaint.evidence.map((file: any) => `
+                        <li><a href="${file.url}">${file.name} (${(file.size / 1024).toFixed(1)} KB)</a></li>
+                    `).join('')}
+                </ul>
+            </div>
+        </div>
+        ` : ''}
+        
+        ${!complaint.isAnonymous && complaint.userName ? `
+        <div class="field">
+            <div class="label">Submitted By:</div>
+            <div class="value">
+                <strong>${complaint.userName}</strong>
+            </div>
+        </div>
+        ` : ''}
+    </div>
+    
+    <div class="footer">
+        <p>This complaint has been automatically logged in the system and will be reviewed by the appropriate committee.</p>
+        <p><strong>Important:</strong> Please treat this information as confidential and handle according to company policies.</p>
+    </div>
+</body>
+</html>
+  `;
+};
+
 
 export const createComplaintProcedure = publicProcedure
   .input(createComplaintSchema)
@@ -86,7 +240,7 @@ export const createComplaintProcedure = publicProcedure
           [
             complaintId,
             trackingId,
-            '00000000-0000-0000-0000-000000000001',
+            'b2c88101-7e1b-4e72-afc8-52eb86a670ca',
             input.userId || null,
             input.userName || 'Anonymous',
             input.isAnonymous,
@@ -124,7 +278,7 @@ export const createComplaintProcedure = publicProcedure
         console.log('[Create Report] POSH complaint prepared data:', 
             complaintId,
             trackingId,
-            '00000000-0000-0000-0000-000000000001',
+            'b2c88101-7e1b-4e72-afc8-52eb86a670ca',
             input.userName || 'Anonymous',
             input.isAnonymous,
             input.title,
@@ -150,7 +304,7 @@ export const createComplaintProcedure = publicProcedure
           [
             complaintId,
             trackingId,
-            '00000000-0000-0000-0000-000000000001',
+            'b2c88101-7e1b-4e72-afc8-52eb86a670ca',
             input.userId || null,
             input.userName || 'Anonymous',
             input.isAnonymous,
@@ -168,6 +322,44 @@ export const createComplaintProcedure = publicProcedure
         console.log('[Create Report] POSH complaint report persisted to database:', complaintId);
       }
 
+
+      // Create email transporter
+      const transporter = createTransporter();
+      
+      // Format email content
+      const emailHtml = formatComplaintEmail(input, complaintId);
+      
+      // Email configuration
+      const mailOptions = {
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: 'aparnaethics@gmail.com',
+        subject: `🚨 New Complaint Submission - ${complaintId}`,
+        html: emailHtml,
+        // Add text version for better compatibility
+        text: `
+        New Complaint Submission
+        Reference: ${complaintId}
+        Type: ${reportType}
+        Date: ${input.date || new Date().toISOString().split('T')[0]}
+
+        Details:
+        ${input.description}
+
+        ${input.isAnonymous ? 'This is an anonymous submission.' : `Submitted by: ${input.userName} (${input.userId})`}
+                `,
+      };
+      
+      // Send email
+      try {
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Email sent successfully:', info.messageId);
+      } catch (emailError) {
+        console.error('Failed to send email:', emailError);
+        // Don't fail the entire submission if email fails
+        // In production, you might want to queue this for retry
+      }
+      
+      // Return success response
       return {
         success: true,
         complaintId: complaintId,
