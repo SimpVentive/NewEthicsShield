@@ -28,10 +28,18 @@ export const verify2FAProcedure = publicProcedure
       });
     }
 
-    const twoFactorRecord = await mysql.queryOne<any>(
-      `SELECT * FROM two_factor_codes WHERE user_id = ? AND code = ? AND is_used = FALSE AND expires_at > NOW()`,
-      [input.userId, input.code]
+    const twoFactorRecords = await mysql.query<any>(
+      `SELECT * FROM two_factor_codes WHERE user_id = ? AND is_used = FALSE AND expires_at > NOW() ORDER BY created_at DESC`,
+      [input.userId]
     );
+    
+    console.log("[2FA] Found records:", twoFactorRecords.length);
+    
+    const twoFactorRecord = twoFactorRecords.find((record: any) => 
+      record.code.toString().trim() === input.code.toString().trim()
+    );
+    
+    console.log("[2FA] Matching record found:", !!twoFactorRecord);
 
     if (!twoFactorRecord) {
       await mysql.execute(

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type RoleType = 'contractor' | 'customer' | 'ex-employee' | 'supplier';
 
@@ -99,9 +100,16 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
   };
 
   const createVerifyOTPMutation = trpc.auth.verifyOTP.useMutation({
-      onSuccess: (data) => {
+      onSuccess: async (data) => {
+        console.log('OTP verification successful:', data);
+        await AsyncStorage.setItem('user', JSON.stringify(data.user));
         setIsLoading(false);
         setStep('success');
+      },
+      onError: (error) => {
+        console.error('OTP verification failed:', error);
+        setIsLoading(false);
+        setError(error.message || 'Invalid OTP. Please try again.');
       },
     });
 

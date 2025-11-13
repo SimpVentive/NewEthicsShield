@@ -19,12 +19,12 @@ export const sendOTPProcedure = publicProcedure
       role: input.role,
     });
 
-    //const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otp = 123456; // For testing purposesconst otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const sessionId = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     console.log("[OTP] Generated OTP:", otp, "Valid until:", expiresAt.toISOString());
+    console.log("[OTP] ⚠️  FOR TESTING ONLY - OTP Code:", otp);
 
     await mysql.execute(
       `DELETE FROM otp_verifications 
@@ -35,7 +35,7 @@ export const sendOTPProcedure = publicProcedure
     await mysql.execute(
       `INSERT INTO otp_verifications (id, session_id, phone_number, country_code, otp_code, user_role, expires_at)
        VALUES (UUID(), ?, ?, ?, ?, ?, ?)`,
-      [sessionId, input.phoneNumber, input.countryCode, otp, input.role, expiresAt]
+      [sessionId, input.phoneNumber, input.countryCode, otp.toString(), input.role, expiresAt]
     );
 
     console.log("[OTP] OTP stored in database with session:", sessionId);

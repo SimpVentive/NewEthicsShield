@@ -59,7 +59,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
   
 
   const createLoginMutation = trpc.auth.employeeLogin.useMutation({
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       console.log('Login successful:', data);
       setUserid(data.userId);
       setIsLoading(false);
@@ -67,6 +67,9 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
         setShow2FA(true);
       } else {
         console.log('Login successful, no 2FA required');
+        if (data.user) {
+          await AsyncStorage.setItem('user', JSON.stringify(data.user));
+        }
         onClose();
         router.push('/welcome');
       }

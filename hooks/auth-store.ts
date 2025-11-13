@@ -1,9 +1,8 @@
 import { trpc } from "@/lib/trpc";
-import { AuthState, LoginCredentials, OtpVerification } from "@/types/auth";
+import { AuthState } from "@/types/auth";
 import createContextHook from "@nkzw/create-context-hook";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
-import { tr } from "zod/v4/locales";
 
 
 export const [AuthContext, useAuth] = createContextHook(() => {
@@ -56,59 +55,6 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     };
   }, []);
 
-  const login = async (credentials: LoginCredentials) => {
-    setState(prevState => ({ ...prevState, isLoading: true, error: null }));
-    try {
-      const user = await authenticateUser(credentials);
-      
-      if (credentials.rememberMe) {
-        await AsyncStorage.setItem('user', JSON.stringify(user));
-      }
-      console.log("User authenticated:", user);
-      setState({
-        user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      });
-      
-      return user;
-    } catch (error) {
-      setState(prevState => ({
-        ...prevState,
-        isLoading: false,
-        error: error instanceof Error ? error.message : 'Login failed',
-      }));
-      throw error;
-    }
-  };
-
-  const verifyOtp = async (verification: OtpVerification) => {
-    setState(prevState => ({ ...prevState, isLoading: true, error: null }));
-    try {
-      const user = await verifyOtpAuth(verification);
-      
-      await AsyncStorage.setItem('user', JSON.stringify(user));
-      
-      setState({
-        user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      });
-      
-      return user;
-    } catch (error) {
-      setState(prevState => ({
-        ...prevState,
-        isLoading: false,
-        error: error instanceof Error ? error.message : 'OTP verification failed',
-      }));
-      throw error;
-    }
-  };
-  
-
   const logout = async () => {
     setState(prevState => ({ ...prevState, isLoading: true }));
     try {
@@ -156,8 +102,6 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     isAuthenticated: state.isAuthenticated,
     isLoading: state.isLoading,
     error: state.error,
-    login,
-    verifyOtp,
     createVerify2FAMutation,
     logout,
     clearError,

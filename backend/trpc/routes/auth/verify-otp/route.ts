@@ -54,7 +54,12 @@ export const verifyOTPProcedure = publicProcedure
       });
     }
 
-    if (otpRecord.otp_code !== input.otp) {
+    const storedOtp = otpRecord.otp_code.toString().trim();
+    const inputOtp = input.otp.toString().trim();
+    
+    console.log("[OTP] Comparing:", { stored: storedOtp, input: inputOtp, match: storedOtp === inputOtp });
+    
+    if (storedOtp !== inputOtp) {
       await mysql.execute(
         `UPDATE otp_verifications SET attempts = attempts + 1 WHERE session_id = ?`,
         [input.sessionId]
