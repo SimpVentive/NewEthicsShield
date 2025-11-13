@@ -3,8 +3,25 @@ import React from 'react';
 
 export default function CertificationLayout() {
   return (
-    <Stack>
-      <Stack.Screen name="certification" options={{ title: 'Certification' }} />
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: '#ffffff',
+        },
+        headerTintColor: '#1e3a8a',
+        headerTitleStyle: {
+          fontWeight: '600',
+        },
+        headerBackTitle: 'Back',
+      }}
+    >
+      <Stack.Screen 
+        name="certification" 
+        options={{ 
+          title: 'Certification',
+          headerBackVisible: false 
+        }} 
+      />
     </Stack>
   );
 }
