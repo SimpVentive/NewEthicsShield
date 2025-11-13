@@ -78,6 +78,10 @@ export const verifyOTPProcedure = publicProcedure
 
     const token = crypto.randomBytes(32).toString('hex');
     const userId = crypto.randomUUID();
+    const user = await mysql.queryOne<any>(
+      `SELECT id, email, name, phone, role, two_factor_secret FROM users WHERE phone = ? AND role  = ? AND is_active = TRUE`,
+      [otpRecord.phone_number, otpRecord.user_role]
+    );
 
     console.log("[OTP] OTP verified successfully for:", otpRecord.phone_number);
 
@@ -85,10 +89,12 @@ export const verifyOTPProcedure = publicProcedure
       success: true,
       token,
       user: {
-        id: userId,
-        role: otpRecord.user_role,
-        phone: otpRecord.country_code + otpRecord.phone_number,
-        phoneVerified: true,
+        id: user.id,
+        user_type: user.role,
+        name: user.name,
+        email: user.email,
+        mobile: user.phone,
+        role: 'user',
       },
     };
   });
