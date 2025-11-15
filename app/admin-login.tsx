@@ -14,6 +14,9 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/hooks/auth-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AdminLoginScreen() {
   const { theme } = useTheme();
@@ -23,10 +26,30 @@ export default function AdminLoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [show2FA, setShow2FA] = useState(false);
   const [twoFACode, setTwoFACode] = useState('');
+  const [userId, setUserId] = useState<number | null>(null);
+  
+  const { createVerify2FAMutation } = useAuth();
+  
+  const adminLoginMutation = trpc.auth.adminLogin.useMutation({
+    onSuccess: async (data) => {
+      console.log('Admin login response:', data);
+      
+      if (data.require2FA) {
+        setShow2FA(true);
+        setUserId(data.userId);
+      } else {
+        await AsyncStorage.setItem('user', JSON.stringify(data.user));
+        router.replace('/(admin)/admin-dashboard');
+      }
+    },
+    onError: (error) => {
+      console.error('Admin login error:', error);
+      setError(error.message || 'Login failed. Please try again.');
+    },
+  });
 
   const validateForm = () => {
     if (!email.trim()) {
@@ -55,13 +78,8 @@ export default function AdminLoginScreen() {
       return;
     }
 
-    setIsLoading(true);
     console.log('Admin logging in:', { email });
-
-    setTimeout(() => {
-      setIsLoading(false);
-      setShow2FA(true);
-    }, 1500);
+    adminLoginMutation.mutate({ email, password });
   };
 
   const handleVerify2FA = async () => {
@@ -69,15 +87,26 @@ export default function AdminLoginScreen() {
       setError('Please enter a valid 6-digit code');
       return;
     }
+    
+    if (!userId) {
+      setError('Session expired. Please login again.');
+      return;
+    }
 
-    setIsLoading(true);
     console.log('Verifying admin 2FA:', twoFACode);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      console.log('Admin login successful');
-      router.replace('/(admin)/dashboard');
-    }, 1500);
+    createVerify2FAMutation.mutate(
+      { userId, code: twoFACode },
+      {
+        onSuccess: () => {
+          console.log('Admin 2FA verification successful');
+          router.replace('/(admin)/admin-dashboard');
+        },
+        onError: (error) => {
+          console.error('Admin 2FA verification error:', error);
+          setError(error.message || 'Invalid code. Please try again.');
+        },
+      }
+    );
   };
 
   const handleBackToEmployeeLogin = () => {
@@ -151,7 +180,7 @@ export default function AdminLoginScreen() {
               size="lg"
               fullWidth
               onPress={handleVerify2FA}
-              loading={isLoading}
+              loading={createVerify2FAMutation.isPending}
               testID="verify-2fa-button"
               style={{ backgroundColor: '#7c3aed' }}
             >
@@ -290,7 +319,7 @@ export default function AdminLoginScreen() {
             size="lg"
             fullWidth
             onPress={handleLogin}
-            loading={isLoading}
+            loading={adminLoginMutation.isPending}
             testID="admin-login-button"
             style={{ backgroundColor: '#7c3aed' }}
           >

@@ -1,6 +1,7 @@
 import { createTRPCRouter } from "./create-context";
 import hiRoute from "./routes/example/hi/route";
 import { employeeLoginProcedure } from "./routes/auth/employee-login/route";
+import { adminLoginProcedure } from "./routes/auth/admin-login/route";
 import { verify2FAProcedure } from "./routes/auth/verify-2fa/route";
 import { sendOTPProcedure } from "./routes/auth/send-otp/route";
 import { verifyOTPProcedure } from "./routes/auth/verify-otp/route";
@@ -62,6 +63,7 @@ export const appRouter = createTRPCRouter({
   }),
   auth: createTRPCRouter({
     employeeLogin: employeeLoginProcedure,
+    adminLogin: adminLoginProcedure,
     verify2FA: verify2FAProcedure,
     sendOTP: sendOTPProcedure,
     verifyOTP: verifyOTPProcedure,
