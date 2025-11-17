@@ -6,7 +6,7 @@ import crypto from 'crypto';
 
 const adminLoginSchema = z.object({
   email: z.string().email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z.string().min(7, "Password must be at least 7 characters"),
 });
 
 export const adminLoginProcedure = publicProcedure

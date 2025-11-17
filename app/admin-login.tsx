@@ -64,8 +64,8 @@ export default function AdminLoginScreen() {
       setError('Password is required');
       return false;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters');
+    if (password.length < 7) {
+      setError('Password must be at least 7 characters');
       return false;
     }
     return true;
