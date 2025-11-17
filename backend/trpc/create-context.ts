@@ -7,6 +7,8 @@ export const createContext = async (opts: FetchCreateContextFnOptions) => {
   let user = null;
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.substring(7);
+    console.log('[Context] Auth token received:', token.substring(0, 10) + '...');
     user = { id: 'USER_123', name: 'Test User', email: 'test@aparna.com' };
   }
 
@@ -24,4 +26,15 @@ const t = initTRPC.context<Context>().create({
 
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
-export const protectedProcedure = t.procedure;
+
+export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
+  if (!ctx.user) {
+    throw new Error('Unauthorized - Admin authentication required');
+  }
+  return next({
+    ctx: {
+      ...ctx,
+      user: ctx.user,
+    },
+  });
+});
