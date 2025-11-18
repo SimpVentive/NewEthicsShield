@@ -1,7 +1,7 @@
-import { protectedProcedure } from '../../../../create-context';
+import { protectedProcedure, publicProcedure } from '../../../../create-context';
 import { db } from '../../../../../db/client';
 
-export const getNewComplaintsProcedure = protectedProcedure.query(async () => {
+export const getNewComplaintsProcedure = publicProcedure.query(async () => {
   const newComplaints = await db.getNewComplaints();
 
   return {
