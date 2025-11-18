@@ -56,7 +56,7 @@ export default function LearningScreen() {
             POSH Training
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={[
             styles.typeButton,
             trainingType === 'safety' && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
@@ -79,7 +79,7 @@ export default function LearningScreen() {
           >
             Safety Training
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       
       <View style={[styles.tabBar, { borderBottomColor: theme.colors.border }]}>
