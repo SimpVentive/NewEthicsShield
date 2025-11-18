@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { 
   ArrowLeft, 
-  Clock, 
-  MapPin, 
   Building2, 
   AlertCircle, 
   User, 
@@ -21,7 +18,6 @@ import {
   Edit3,
   Save,
   PlayCircle,
-  PauseCircle,
   XCircle
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
@@ -38,31 +34,11 @@ export default function CaseDetailScreen() {
   const [isEditingStatus, setIsEditingStatus] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('');
 
-  const { data, isLoading, refetch } = trpc.admin.cases.getDetails.useQuery({
+  const { data, isLoading } = trpc.admin.cases.getDetails.useQuery({
     caseId,
   });
 
-  const { data: availableMembers } = trpc.admin.cases.getAvailableCommitteeMembers.useQuery({});
 
-  const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
-    onSuccess: () => {
-      Alert.alert('Success', 'Committee assigned successfully');
-      refetch();
-    },
-    onError: (error) => {
-      Alert.alert('Error', error.message);
-    },
-  });
-
-  const assignInvestigatorMutation = trpc.admin.cases.assignInvestigator.useMutation({
-    onSuccess: () => {
-      Alert.alert('Success', 'Investigator assigned successfully');
-      refetch();
-    },
-    onError: (error) => {
-      Alert.alert('Error', error.message);
-    },
-  });
 
   const tabs: { label: string; value: TabType }[] = [
     { label: 'Overview', value: 'overview' },
@@ -130,44 +106,44 @@ export default function CaseDetailScreen() {
         <View style={styles.infoGrid}>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Case ID</Text>
-            <Text style={styles.infoValue}>{data?.caseId}</Text>
+            <Text style={styles.infoValue}>{data?.case.caseId}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Category</Text>
-            <Text style={styles.infoValue}>{data?.category}</Text>
+            <Text style={styles.infoValue}>{data?.case.category}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Priority</Text>
-            <View style={[styles.priorityBadge, getPriorityStyle(data?.priority)]}>
-              <Text style={[styles.priorityText, getPriorityTextStyle(data?.priority)]}>
-                {data?.priority}
+            <View style={[styles.priorityBadge, getPriorityStyle(data?.case.priority)]}>
+              <Text style={[styles.priorityText, getPriorityTextStyle(data?.case.priority)]}>
+                {data?.case.priority}
               </Text>
             </View>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Status</Text>
-            <View style={[styles.statusBadge, getStatusStyle(data?.status)]}>
-              <Text style={[styles.statusText, getStatusTextStyle(data?.status)]}>
-                {data?.status}
+            <View style={[styles.statusBadge, getStatusStyle(data?.case.status)]}>
+              <Text style={[styles.statusText, getStatusTextStyle(data?.case.status)]}>
+                {data?.case.status}
               </Text>
             </View>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Location</Text>
-            <Text style={styles.infoValue}>{data?.location}</Text>
+            <Text style={styles.infoValue}>{data?.case.location}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Department</Text>
-            <Text style={styles.infoValue}>{data?.department}</Text>
+            <Text style={styles.infoValue}>{data?.case.department}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Days Open</Text>
-            <Text style={styles.infoValue}>{data?.daysOpen} days</Text>
+            <Text style={styles.infoValue}>{data?.case.daysOpen} days</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>SLA Status</Text>
-            <Text style={[styles.infoValue, data?.slaStatus === 'Breached' && { color: '#ef4444' }]}>
-              {data?.slaStatus}
+            <Text style={[styles.infoValue, data?.case.slaStatus === 'Breached' && { color: '#ef4444' }]}>
+              {data?.case.slaStatus}
             </Text>
           </View>
         </View>
@@ -175,7 +151,7 @@ export default function CaseDetailScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Description</Text>
-        <Text style={styles.description}>{data?.description}</Text>
+        <Text style={styles.description}>{data?.case.description}</Text>
       </View>
 
       <View style={styles.section}>
@@ -188,20 +164,18 @@ export default function CaseDetailScreen() {
             </View>
             <Text style={styles.partyRole}>Complainant</Text>
           </View>
-          <Text style={styles.partyName}>{data?.complainant.name}</Text>
+          <Text style={styles.partyName}>{data?.case.complainant?.name}</Text>
           <View style={styles.partyDetails}>
             <View style={styles.partyDetail}>
               <Building2 size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.complainant.department}</Text>
+              <Text style={styles.partyDetailText}>{data?.case.complainant?.department}</Text>
             </View>
-            <View style={styles.partyDetail}>
-              <MapPin size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.complainant.location}</Text>
-            </View>
+            {data?.case.complainant?.department && (
             <View style={styles.partyDetail}>
               <Briefcase size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.complainant.designation}</Text>
+              <Text style={styles.partyDetailText}>{data?.case.complainant?.designation || 'N/A'}</Text>
             </View>
+            )}
           </View>
         </View>
 
@@ -212,30 +186,28 @@ export default function CaseDetailScreen() {
             </View>
             <Text style={styles.partyRole}>Respondent</Text>
           </View>
-          <Text style={styles.partyName}>{data?.respondent.name}</Text>
+          <Text style={styles.partyName}>{data?.case.respondent?.name}</Text>
           <View style={styles.partyDetails}>
             <View style={styles.partyDetail}>
               <Building2 size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.respondent.department}</Text>
+              <Text style={styles.partyDetailText}>{data?.case.respondent?.department}</Text>
             </View>
-            <View style={styles.partyDetail}>
-              <MapPin size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.respondent.location}</Text>
-            </View>
+            {data?.case.respondent?.designation && (
             <View style={styles.partyDetail}>
               <Briefcase size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.respondent.designation}</Text>
+              <Text style={styles.partyDetailText}>{data?.case.respondent?.designation}</Text>
             </View>
+            )}
           </View>
         </View>
       </View>
 
+      {data?.investigator && (
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Investigator</Text>
         <View style={styles.investigatorCard}>
           <Text style={styles.investigatorName}>{data?.investigator.name}</Text>
-          <Text style={styles.investigatorExp}>{data?.investigator.experience}</Text>
-          <Text style={styles.investigatorAreas}>Areas: {data?.investigator.areas.join(', ')}</Text>
+          <Text style={styles.investigatorExp}>{data?.investigator.department || ''} - {data?.investigator.designation || ''}</Text>
           <View style={styles.investigatorContact}>
             <View style={styles.contactItem}>
               <Phone size={14} color="#6b7280" />
@@ -248,6 +220,7 @@ export default function CaseDetailScreen() {
           </View>
         </View>
       </View>
+      )}
     </View>
   );
 
@@ -282,7 +255,7 @@ export default function CaseDetailScreen() {
 
   const renderCommittee = () => (
     <View style={styles.content}>
-      {data?.committee.map((member, index) => (
+      {data?.committeeMembers?.map((member: any, index: number) => (
         <View key={index} style={styles.committeeCard}>
           <View style={styles.committeeHeader}>
             <View style={styles.committeeIcon}>
@@ -350,28 +323,30 @@ export default function CaseDetailScreen() {
     <View style={styles.content}>
       <View style={styles.findingsCard}>
         <View style={styles.findingsHeader}>
-          <Text style={styles.findingsStatus}>Status: {data?.findings.status}</Text>
+          <Text style={styles.findingsStatus}>Investigation Status: {data?.inquiry?.complaintClassification || 'In Progress'}</Text>
         </View>
         
         <View style={styles.findingsSection}>
           <Text style={styles.findingsSectionTitle}>Summary</Text>
-          <Text style={styles.findingsText}>{data?.findings.summary}</Text>
+          <Text style={styles.findingsText}>{data?.inquiry?.complaintSummary || data?.inquiry?.findings || 'No summary available'}</Text>
         </View>
         
+        {data?.inquiry?.keyIssuesInvestigated && data.inquiry.keyIssuesInvestigated.length > 0 && (
         <View style={styles.findingsSection}>
-          <Text style={styles.findingsSectionTitle}>Evidence</Text>
-          {data?.findings.evidence.map((item, index) => (
+          <Text style={styles.findingsSectionTitle}>Key Issues Investigated</Text>
+          {data?.inquiry?.keyIssuesInvestigated?.map((item: any, index: number) => (
             <View key={index} style={styles.evidenceItem}>
               <View style={styles.evidenceDot} />
               <Text style={styles.evidenceText}>{item}</Text>
             </View>
           ))}
         </View>
+        )}
         
         <View style={styles.findingsSection}>
           <Text style={styles.findingsSectionTitle}>Recommendation</Text>
           <Text style={[styles.findingsText, { color: '#059669', fontWeight: '600' as any }]}>
-            {data?.findings.recommendation}
+            {data?.inquiry?.recommendedAction || data?.inquiry?.recommendations || 'No recommendation yet'}
           </Text>
         </View>
       </View>
@@ -397,7 +372,7 @@ export default function CaseDetailScreen() {
             style={styles.editButton}
             onPress={() => {
               setIsEditingStatus(!isEditingStatus);
-              setSelectedStatus(data?.status || '');
+              setSelectedStatus(data?.case.status || '');
             }}
             activeOpacity={0.7}
           >
@@ -450,9 +425,9 @@ export default function CaseDetailScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={[styles.currentStatusBadge, getStatusStyle(data?.status)]}>
-            <Text style={[styles.currentStatusText, getStatusTextStyle(data?.status)]}>
-              {data?.status}
+          <View style={[styles.currentStatusBadge, getStatusStyle(data?.case.status)]}>
+            <Text style={[styles.currentStatusText, getStatusTextStyle(data?.case.status)]}>
+              {data?.case.status}
             </Text>
           </View>
         )}
@@ -538,7 +513,7 @@ export default function CaseDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <View style={styles.container}>
       <Stack.Screen
         options={{
           title: 'Case Details',
@@ -594,7 +569,7 @@ export default function CaseDetailScreen() {
           </ScrollView>
         </>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
