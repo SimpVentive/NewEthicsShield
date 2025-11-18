@@ -26,7 +26,7 @@ import {
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
-type TabType = 'overview' | 'timeline' | 'committee' | 'documents' | 'findings' | 'tracker';
+type TabType = 'overview' | 'timeline' | 'committee' | 'documents' | 'findings' | 'tracker' | 'assign';
 
 export default function CaseDetailScreen() {
   const router = useRouter();
@@ -38,16 +38,38 @@ export default function CaseDetailScreen() {
   const [isEditingStatus, setIsEditingStatus] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('');
 
-  const { data, isLoading } = trpc.admin.dashboard.caseDetail.useQuery({
+  const { data, isLoading, refetch } = trpc.admin.cases.getDetails.useQuery({
     caseId,
+  });
+
+  const { data: availableMembers } = trpc.admin.cases.getAvailableCommitteeMembers.useQuery({});
+
+  const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
+    onSuccess: () => {
+      Alert.alert('Success', 'Committee assigned successfully');
+      refetch();
+    },
+    onError: (error) => {
+      Alert.alert('Error', error.message);
+    },
+  });
+
+  const assignInvestigatorMutation = trpc.admin.cases.assignInvestigator.useMutation({
+    onSuccess: () => {
+      Alert.alert('Success', 'Investigator assigned successfully');
+      refetch();
+    },
+    onError: (error) => {
+      Alert.alert('Error', error.message);
+    },
   });
 
   const tabs: { label: string; value: TabType }[] = [
     { label: 'Overview', value: 'overview' },
     { label: 'Timeline', value: 'timeline' },
-    { label: 'Committee', value: 'committee' },
+    { label: data?.caseType === 'complaint' ? 'Committee' : 'Investigator', value: data?.caseType === 'complaint' ? 'committee' : 'assign' },
     { label: 'Documents', value: 'documents' },
-    { label: 'Findings', value: 'findings' },
+    ...(data?.inquiry || data?.investigation ? [{ label: 'Investigation', value: 'findings' as TabType }] : []),
     { label: 'Update Tracker', value: 'tracker' },
   ];
 

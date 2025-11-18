@@ -106,7 +106,7 @@ export default function LandingScreen() {
             <View style={styles.logoCircle}>
               <Shield size={56} color="#ffffff" strokeWidth={2.5} />
             </View>
-            <Text style={styles.title}>Aparna EthicsShield</Text>
+            <Text style={styles.title}>EthicsShield</Text>
             <Text style={styles.subtitle}>
               Confidential Ethics Reporting Platform
             </Text>

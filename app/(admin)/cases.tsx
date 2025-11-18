@@ -15,7 +15,7 @@ import {
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
-type StatusFilter = 'open' | 'under_investigation' | 'pending_action' | 'closed' | 'not_taken_up' | undefined;
+type StatusFilter = 'submitted' | 'acknowledged' | 'under_inquiry' | 'inquiry_completed' | 'resolved' | 'closed' | undefined;
 type PriorityFilter = 'low' | 'medium' | 'high' | 'critical' | undefined;
 type SLAFilter = 'within_sla' | 'approaching_deadline' | 'overdue' | undefined;
 
@@ -27,10 +27,10 @@ export default function CaseManagement() {
   const [slaFilter, setSLAFilter] = useState<SLAFilter>(undefined);
   const [showFilters, setShowFilters] = useState(false);
 
-  const { data, isLoading } = trpc.admin.cases.list.useQuery({
+  const { data, isLoading } = trpc.admin.cases.listAll.useQuery({
     status: statusFilter,
     priority: priorityFilter,
-    slaStatus: slaFilter,
+    category: 'all',
     search: searchText,
     page: 1,
     limit: 50,
@@ -53,10 +53,12 @@ export default function CaseManagement() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'closed': return '#10b981';
+      case 'resolved': return '#059669';
+      case 'inquiry_completed': return '#10b981';
+      case 'under_inquiry': return '#f59e0b';
       case 'under_investigation': return '#f59e0b';
-      case 'pending_action': return '#ef4444';
-      case 'open': return '#3b82f6';
-      case 'not_taken_up': return '#6b7280';
+      case 'acknowledged': return '#3b82f6';
+      case 'submitted': return '#6366f1';
       default: return '#6b7280';
     }
   };
@@ -88,11 +90,11 @@ export default function CaseManagement() {
 
   const statusOptions: { label: string; value: StatusFilter }[] = [
     { label: 'All', value: undefined },
-    { label: 'Open', value: 'open' },
-    { label: 'Under Investigation', value: 'under_investigation' },
-    { label: 'Pending Action', value: 'pending_action' },
+    { label: 'Submitted', value: 'submitted' },
+    { label: 'Acknowledged', value: 'acknowledged' },
+    { label: 'Under Investigation', value: 'under_inquiry' },
+    { label: 'Completed', value: 'inquiry_completed' },
     { label: 'Closed', value: 'closed' },
-    { label: 'Not Taken Up', value: 'not_taken_up' },
   ];
 
   const priorityOptions: { label: string; value: PriorityFilter }[] = [
@@ -246,8 +248,8 @@ export default function CaseManagement() {
             </View>
             <View style={styles.summaryDivider} />
             <View style={styles.summaryItem}>
-              <Text style={[styles.summaryValue, { color: '#3b82f6' }]}>{data?.summary.open || 0}</Text>
-              <Text style={styles.summaryLabel}>Open</Text>
+              <Text style={[styles.summaryValue, { color: '#3b82f6' }]}>{data?.summary.submitted || 0}</Text>
+              <Text style={styles.summaryLabel}>New</Text>
             </View>
             <View style={styles.summaryDivider} />
             <View style={styles.summaryItem}>

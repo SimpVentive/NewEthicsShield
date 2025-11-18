@@ -201,7 +201,7 @@ export default function SuccessScreen() {
                 {t.success.contact.email}
               </Text>
             </View>
-            {/* <View style={styles.contactRow}>
+            <View style={styles.contactRow}>
               <Phone size={20} color={theme.colors.primary} />
               <Text style={[styles.contactText, { color: theme.colors.foreground }]}>
                 {t.success.contact.phone}
@@ -212,7 +212,7 @@ export default function SuccessScreen() {
               <Text style={[styles.contactText, { color: theme.colors.primary }]}>
                 {t.success.contact.portal}
               </Text>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
           </View>
         </Card>
 

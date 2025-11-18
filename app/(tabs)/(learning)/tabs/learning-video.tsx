@@ -6,9 +6,9 @@ import { Video, ExternalLink, CheckCircle, Play } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface LearningVideoTabProps {
-  trainingType: 'posh';
+  trainingType: 'posh' | 'safety';
 }
-// | 'safety'
+
 export default function LearningVideoTab({ trainingType }: LearningVideoTabProps) {
   const { theme } = useTheme();
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set());
