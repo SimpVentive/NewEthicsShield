@@ -28,14 +28,12 @@ export const listAllCasesProcedure = publicProcedure
         c.severity,
         c.filing_date as created_at,
         c.updated_at,
-        c.respondent_name,
         c.reporter_name,
         c.is_anonymous,
         c.tracking_id,
         c.harassment_type as sub_category,
         c.incident_location as location,
-        c.respondent_department as department,
-        i.inquiry_committee_members,
+        i.inquiry_committee_members as member,
         'complaint' as case_type
       FROM complaints c
       LEFT JOIN inquiries i ON c.id = i.complaint_id
@@ -57,7 +55,7 @@ export const listAllCasesProcedure = publicProcedure
         sr.tracking_id,
         sr.categories as sub_category,
         sr.location,
-        sr.assigned_investigator_id,
+        sr.assigned_investigator_id as member,
         'safety' as case_type
       FROM safety_reports sr
       WHERE 1=1
@@ -176,6 +174,7 @@ export const listAllCasesProcedure = publicProcedure
           hoursRemaining,
           lastUpdated: caseItem.updated_at,
           tags: [caseItem.case_type],
+          case_type: caseItem.case_type,
           location: caseItem.location || '',
           department: caseItem.department || '',
         };

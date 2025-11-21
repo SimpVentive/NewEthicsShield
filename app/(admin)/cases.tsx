@@ -36,8 +36,8 @@ export default function CaseManagement() {
     limit: 50,
   });
 
-  const handleCaseClick = (caseId: string) => {
-    router.push(`/(admin)/case-detail?caseId=${caseId}` as any);
+  const handleCaseClick = (caseId: string, caseType: string) => {
+    router.push(`/(admin)/case-detail?caseId=${caseId}&caseType=${caseType}` as any);
   };
 
   const getPriorityColor = (priority: string) => {
@@ -273,7 +273,7 @@ export default function CaseManagement() {
                     styles.caseCard,
                     case_.slaStatus === 'overdue' && styles.caseCardOverdue,
                   ]}
-                  onPress={() => handleCaseClick(case_.id)}
+                  onPress={() => handleCaseClick(case_.id,case_.case_type)}
                   activeOpacity={0.7}
                 >
                   <View style={styles.caseHeader}>
