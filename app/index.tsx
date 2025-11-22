@@ -11,7 +11,9 @@ import {
   CheckCircle,
   Eye,
   Clock,
-  Activity
+  Activity,
+  FileText,
+  GraduationCap
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Card } from '@/components/ui/Card';
@@ -19,7 +21,6 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { EmployeeAuthModal } from '@/components/auth/EmployeeAuthModal';
 import { OTPAuthModal } from '@/components/auth/OTPAuthModal';
-import { AuthContext, useAuth } from '@/hooks/auth-store';
 
 type UserRole = 'employee' | 'contractor' | 'customer' | 'ex-employee' | 'supplier';
 
@@ -70,6 +71,17 @@ export default function LandingScreen() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [employeeModalVisible, setEmployeeModalVisible] = useState(false);
   const [otpModalVisible, setOtpModalVisible] = useState(false);
+  const [showRoleSelection, setShowRoleSelection] = useState(false);
+
+  const handleRaiseComplaint = () => {
+    console.log('Raise complaint clicked');
+    setShowRoleSelection(true);
+  };
+
+  const handleAwareness = () => {
+    console.log('Awareness clicked');
+    router.push('/(tabs)/(learning)/learning');
+  };
 
   const handleRoleSelect = (role: UserRole) => {
     console.log('Role selected:', role);
@@ -133,62 +145,96 @@ export default function LandingScreen() {
               );
             })}
           </View>
-        </View>
 
-        <View style={styles.authSection}>
-          <Text style={styles.authTitle}>Select Your Role to Continue</Text>
-          <Text style={styles.authDescription}>
-            Choose the option that best describes your relationship with the organization
-          </Text>
+          <View style={styles.actionButtons}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.actionButton,
+                styles.complaintButton,
+                pressed && styles.buttonPressed,
+              ]}
+              onPress={handleRaiseComplaint}
+              testID="raise-complaint-button"
+            >
+              <View style={styles.actionButtonIcon}>
+                <FileText size={28} color="#ffffff" strokeWidth={2} />
+              </View>
+              <Text style={styles.actionButtonTitle}>Raise a{'\n'}Complaint</Text>
+            </Pressable>
 
-          <View style={styles.roleCards}>
-            {(Object.keys(roleConfig) as UserRole[]).map((role) => {
-              const config = roleConfig[role];
-              const Icon = config.icon;
-              return (
-                <Card
-                  key={role}
-                  elevation="lg"
-                  onPress={() => handleRoleSelect(role)}
-                  style={styles.roleCard}
-                  testID={`role-card-${role}`}
-                >
-                  <View style={styles.roleCardContent}>
-                    <View
-                      style={[
-                        styles.roleIconContainer,
-                        { backgroundColor: config.color },
-                      ]}
-                    >
-                      <Icon size={28} color="#ffffff" />
-                    </View>
-                    <View style={styles.roleTextContent}>
-                      <Text
-                        style={[
-                          styles.roleTitle,
-                          {
-                            color: theme.colors.cardForeground,
-                            fontWeight: fontWeight.bold,
-                          },
-                        ]}
-                      >
-                        {config.title}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.roleDescription,
-                          { color: theme.colors.mutedForeground },
-                        ]}
-                      >
-                        {config.description}
-                      </Text>
-                    </View>
-                  </View>
-                </Card>
-              );
-            })}
+            <Pressable
+              style={({ pressed }) => [
+                styles.actionButton,
+                styles.awarenessButton,
+                pressed && styles.buttonPressed,
+              ]}
+              onPress={handleAwareness}
+              testID="awareness-button"
+            >
+              <View style={styles.actionButtonIcon}>
+                <GraduationCap size={28} color="#ffffff" strokeWidth={2} />
+              </View>
+              <Text style={styles.actionButtonTitle}>Awareness</Text>
+            </Pressable>
           </View>
         </View>
+
+        {showRoleSelection && (
+          <View style={styles.authSection}>
+            <Text style={styles.authTitle}>Select Your Role to Continue</Text>
+            <Text style={styles.authDescription}>
+              Choose the option that best describes your relationship with the organization
+            </Text>
+
+            <View style={styles.roleCards}>
+              {(Object.keys(roleConfig) as UserRole[]).map((role) => {
+                const config = roleConfig[role];
+                const Icon = config.icon;
+                return (
+                  <Card
+                    key={role}
+                    elevation="lg"
+                    onPress={() => handleRoleSelect(role)}
+                    style={styles.roleCard}
+                    testID={`role-card-${role}`}
+                  >
+                    <View style={styles.roleCardContent}>
+                      <View
+                        style={[
+                          styles.roleIconContainer,
+                          { backgroundColor: config.color },
+                        ]}
+                      >
+                        <Icon size={28} color="#ffffff" />
+                      </View>
+                      <View style={styles.roleTextContent}>
+                        <Text
+                          style={[
+                            styles.roleTitle,
+                            {
+                              color: theme.colors.cardForeground,
+                              fontWeight: fontWeight.bold,
+                            },
+                          ]}
+                        >
+                          {config.title}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.roleDescription,
+                            { color: theme.colors.mutedForeground },
+                          ]}
+                        >
+                          {config.description}
+                        </Text>
+                      </View>
+                    </View>
+                  </Card>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         <View style={styles.footer}>
           <View style={styles.footerLinks}>
@@ -410,5 +456,49 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: fontSize.sm,
     color: '#737373',
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    width: '100%',
+    paddingHorizontal: spacing.md,
+  },
+  actionButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xl,
+    borderRadius: borderRadius.xl,
+    gap: spacing.sm,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  complaintButton: {
+    backgroundColor: '#dc2626',
+  },
+  awarenessButton: {
+    backgroundColor: '#059669',
+  },
+  buttonPressed: {
+    opacity: 0.8,
+    transform: [{ scale: 0.98 }],
+  },
+  actionButtonIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actionButtonTitle: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.bold as any,
+    color: '#ffffff',
+    textAlign: 'center',
+    lineHeight: 20,
   },
 });
