@@ -16,12 +16,19 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const app = new Hono();
 app.use(
-  '*',
+  "*",
   cors({
-    origin: '*', // Or specify your exact origin: 'https://psmxspe-srikanthmath149-8081.exp.direct'
-    allowHeaders: ['Content-Type', 'Authorization'],
-    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    credentials: true, // only if you need cookies/auth headers
+    origin: "*", // Update this later to production URL
+    allowHeaders: [
+      "Content-Type",
+      "Authorization",
+      "Cache-Control",
+      "X-Requested-With",
+    ],
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    exposeHeaders: ["Content-Length"],
+    maxAge: 600,
+    credentials: false // change to true only if using cookies/tokens
   })
 );
 // Enable CORS for all routes
