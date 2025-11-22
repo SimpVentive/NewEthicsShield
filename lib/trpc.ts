@@ -53,8 +53,8 @@ export const trpcClient = trpc.createClient({
         const controller = new AbortController();
         const timeoutId = setTimeout(() => {
           controller.abort();
-          console.error('[tRPC] ❌ Request timeout after 30 seconds');
-        }, 30000);
+          console.error('[tRPC] ❌ Request timeout after 60 seconds');
+        }, 60000);
         
         try {
           const response = await fetch(url, {
@@ -128,9 +128,11 @@ export const trpcClient = trpc.createClient({
           console.error('[tRPC] 3. On Android, check network permissions in app.json');
           console.error('[tRPC] 4. Try opening', trpcUrl, 'in a browser');
           console.error('[tRPC] 5. Check if your device/emulator has internet access');
+          console.error('[tRPC] 6. Current env var EXPO_PUBLIC_RORK_API_BASE_URL:', process.env.EXPO_PUBLIC_RORK_API_BASE_URL);
+          console.error('[tRPC] 7. Restart the app to pick up new environment variables');
           
           if (error.name === 'AbortError') {
-            throw new Error(`Request timeout after ${duration}ms. Backend may be unreachable at ${trpcUrl}`);
+            throw new Error(`Request timeout after ${duration}ms. Backend may be unreachable at ${trpcUrl}. Please check if the backend is deployed and accessible.`);
           }
           
           throw error;
