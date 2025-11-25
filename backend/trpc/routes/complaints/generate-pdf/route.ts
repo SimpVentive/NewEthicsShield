@@ -1,139 +1,116 @@
-import { z } from 'zod';
-import { publicProcedure } from '../../../create-context';
-import { getMySQL } from '../../../../db/mysql-client';
+import { z } from "zod";
+import { publicProcedure } from "../../../create-context";
+import { getMySQL } from "../../../../db/mysql-client";
+import PDFDocument from "pdfkit";
 
 const generatePDFSchema = z.object({
   complaintId: z.string(),
 });
 
+// 📌 Helper → Convert PDF Stream → Buffer
+function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const chunks: Uint8Array[] = [];
+    stream.on("data", (chunk) => chunks.push(chunk));
+    stream.on("end", () => resolve(Buffer.concat(chunks)));
+    stream.on("error", reject);
+  });
+}
+
 export const generatePDFProcedure = publicProcedure
   .input(generatePDFSchema)
   .mutation(async ({ input }: { input: z.infer<typeof generatePDFSchema> }) => {
-    console.log('[PDF Generation] Generating PDF for:', input.complaintId);
+    console.log("[PDF Generation] Start:", input.complaintId);
 
     try {
       const mysql = getMySQL();
       let reportData = null;
-      let reportType = 'complaint';
+      let reportType = "complaint";
 
-      if (input.complaintId.startsWith('SAFE-')) {
-        reportType = 'safety';
+      if (input.complaintId.startsWith("SAFE-")) {
+        reportType = "safety";
         reportData = await mysql.queryOne(
-          'SELECT * FROM safety_reports WHERE report_id = ?',
+          "SELECT * FROM safety_reports WHERE report_id = ?",
           [input.complaintId]
         );
       } else {
         reportData = await mysql.queryOne(
-          'SELECT * FROM complaints WHERE complaint_id = ?',
+          "SELECT * FROM complaints WHERE complaint_id = ?",
           [input.complaintId]
         );
       }
 
-      if (!reportData) {
-        throw new Error('Report not found');
-      }
+      if (!reportData) throw new Error("Report not found");
 
-      let pdfContent = '';
+      // 👉 Create PDF document
+      const doc = new PDFDocument({ margin: 40 });
+      const bufferPromise = streamToBuffer(doc);
 
-      if (reportType === 'safety') {
-        const categories = JSON.parse(reportData.categories || '[]');
-        const categoryNames = categories.map((c: any) => c.name).join(', ');
-        
-        pdfContent = `
-ETHICS SHIELD - SAFETY REPORT SUMMARY
-======================================
+      // --- HEADER ---
+      doc.fontSize(18).text(
+        reportType === "safety"
+          ? "ETHICS SHIELD - SAFETY REPORT SUMMARY"
+          : "ETHICS SHIELD - COMPLAINT REPORT SUMMARY",
+        { underline: true }
+      );
+      doc.moveDown();
 
-Report Reference: ${reportData.report_id}
-Tracking ID: ${reportData.tracking_id}
-Date Submitted: ${new Date(reportData.submitted_at).toLocaleDateString()}
+      // --- BODY ---
+      if (reportType === "safety") {
+        const categories = JSON.parse(reportData.categories || "[]");
+        const categoryNames = categories.map((c: any) => c.name).join(", ");
 
-REPORT DETAILS
---------------
-Title: ${reportData.title}
-Location: ${reportData.location}
-Incident Date: ${new Date(reportData.incident_date).toLocaleDateString()}
-Incident Time: ${reportData.incident_time || 'Not specified'}
-Severity: ${reportData.severity?.toUpperCase()}
-Status: ${reportData.status}
+        doc.fontSize(12).text(`Report Reference: ${reportData.report_id}`);
+        doc.text(`Tracking ID: ${reportData.tracking_id}`);
+        doc.text(`Submitted: ${new Date(reportData.submitted_at).toLocaleDateString()}`);
+        doc.moveDown();
 
-SAFETY CATEGORIES
------------------
-${categoryNames}
+        doc.text("REPORT DETAILS", { underline: true });
+        doc.text(`Title: ${reportData.title}`);
+        doc.text(`Location: ${reportData.location}`);
+        doc.text(`Incident Date: ${new Date(reportData.incident_date).toLocaleDateString()}`);
+        doc.text(`Incident Time: ${reportData.incident_time || "Not specified"}`);
+        doc.text(`Severity: ${reportData.severity?.toUpperCase()}`);
+        doc.text(`Status: ${reportData.status}`);
+        doc.moveDown();
 
-DESCRIPTION
------------
-${reportData.description}
+        doc.text("SAFETY CATEGORIES", { underline: true });
+        doc.text(categoryNames);
+        doc.moveDown();
 
-PERSON INVOLVED
----------------
-${reportData.person_involved || 'Not specified'}
-
-NEXT STEPS
-----------
-1. Your report will be reviewed within 24-48 hours
-2. A safety investigator will be assigned to your case
-3. You will receive updates on the investigation progress
-4. All information will be handled confidentially
-
-CONTACT INFORMATION
--------------------
-Email: safety@company.com
-Phone: +91 40 1234 5678
-
-IMPORTANT NOTES
----------------
-- This report is confidential
-- Keep this reference number for tracking
-- You can check status anytime on the portal
-
-Generated on: ${new Date().toISOString()}
-        `;
+        doc.text("DESCRIPTION", { underline: true });
+        doc.text(reportData.description);
+        doc.moveDown();
       } else {
-        pdfContent = `
-ETHICS SHIELD - COMPLAINT REPORT SUMMARY
-========================================
+        doc.fontSize(12).text(`Complaint Reference: ${input.complaintId}`);
+        doc.text(`Date Submitted: ${new Date().toLocaleDateString()}`);
+        doc.moveDown();
 
-Complaint Reference: ${input.complaintId}
-Date Submitted: ${new Date().toLocaleDateString()}
-
-COMPLAINT DETAILS
------------------
-Status: Under Review
-Category: [REDACTED]
-Description: [REDACTED]
-
-NEXT STEPS
-----------
-1. Your report will be reviewed within 24-48 hours
-2. An investigator will be assigned to your case
-3. You will receive updates via your preferred channel
-4. All information will be handled confidentially
-
-CONTACT INFORMATION
--------------------
-Email: ethics@company.com
-Phone: +91 40 1234 5678
-
-IMPORTANT NOTES
----------------
-- This report is confidential
-- Keep this reference number for tracking
-- You can check status anytime on the portal
-
-Generated on: ${new Date().toISOString()}
-        `;
+        doc.text("COMPLAINT DETAILS", { underline: true });
+        doc.text("Status: Under Review");
+        doc.text("Category: [REDACTED]");
+        doc.text("Description: [REDACTED]");
+        doc.moveDown();
       }
 
-      const pdfBase64 = Buffer.from(pdfContent).toString('base64');
+      // --- FOOTER ---
+      doc.moveDown();
+      doc.fontSize(10).text(`Generated on: ${new Date().toISOString()}`, {
+        align: "right",
+      });
 
-      console.log('[PDF Generation] PDF generated successfully for:', input.complaintId);
+      // Finish PDF
+      doc.end();
+      const buffer = await bufferPromise;
+
+      console.log("[PDF Generation] Success:", input.complaintId);
 
       return {
         success: true,
-        pdfBase64,
+        pdfBase64: buffer.toString("base64"),
       };
-    } catch (error) {
-      console.error('[PDF Generation] Error:', error);
-      throw new Error('Failed to generate PDF. Please try again.');
+    } catch (err) {
+      console.error("[PDF Generation] Error:", err);
+      throw new Error("Failed to generate PDF. Please try again.");
     }
   });
