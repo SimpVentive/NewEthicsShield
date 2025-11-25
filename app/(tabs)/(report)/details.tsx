@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
+import { useAuth } from '@/hooks/auth-store';
 import { Calendar, CheckSquare, Square } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
@@ -15,6 +16,7 @@ export default function ComplaintDetailsScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const { updateDetails, updateSeverity, formData } = useComplaint();
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [title, setTitle] = useState(formData.title);
@@ -68,11 +70,11 @@ export default function ComplaintDetailsScreen() {
   };
 
   const isFormValid = (() => {
-    const basicValid = title.trim() !== '' && description.trim() !== '';
+    const basicValid = title.trim() !== '' && description.trim() !== '' && location.trim() !== '' && date !== '';
     if (formData.reportType === 'complaint') {
       return basicValid && (isAnonymous || userName.trim() !== '');
     } else {
-      return basicValid && date !== '' && time !== '' && severity !== null;
+      return basicValid && time !== '' && severity !== null;
     }
   })();
 
@@ -370,7 +372,7 @@ export default function ComplaintDetailsScreen() {
           {formData.reportType === 'complaint' && !isAnonymous && (
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                Your Name *
+                {user?.user_type === 'employee' ? 'Employee ID *' : 'Your Name *'}
               </Text>
               <TextInput
                 style={[
@@ -381,7 +383,7 @@ export default function ComplaintDetailsScreen() {
                     color: theme.colors.foreground,
                   },
                 ]}
-                placeholder="Enter your full name"
+                placeholder={user?.user_type === 'employee' ? 'Enter your Employee ID' : 'Enter your full name'}
                 placeholderTextColor={theme.colors.mutedForeground}
                 value={userName}
                 onChangeText={setUserName}
@@ -397,7 +399,10 @@ export default function ComplaintDetailsScreen() {
                 ]}
               >
                 <Text style={[styles.warningText, { color: '#f59e0b' }]}>
-                  You are posting with your name: {userName || '(Please enter your name)'}
+                  {user?.user_type === 'employee' 
+                    ? `You are posting with your Employee ID: ${userName || '(Please enter your Employee ID)'}`
+                    : `You are posting with your name: ${userName || '(Please enter your name)'}`
+                  }
                 </Text>
               </View>
             </View>

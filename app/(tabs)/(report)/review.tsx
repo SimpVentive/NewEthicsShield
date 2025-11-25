@@ -84,70 +84,72 @@ export default function ReviewSubmitScreen() {
     return fileUrl;
   }
   const handleSubmit = async () => {
-    console.log('Submitting report...', formData);
+    console.log('=== STARTING COMPLAINT SUBMISSION ===');
+    console.log('Form Data:', JSON.stringify(formData, null, 2));
+    console.log('User:', user);
     setIsSubmitting(true);
     
-
-    const evidenceUrls = [];
+    try {
+      const evidenceUrls = [];
       for (const file of formData.files) {
         const url = await uploadEvidence(file);
         evidenceUrls.push({ name: file.name, url, type: file.type, size: file.size });
       }
 
-    if (formData.reportType === 'safety') {
-      createComplaintMutation.mutate({
-        userId: user?.id,
-        reportType: 'safety',
-        categoryId: formData.safetyCategories.map(c => c.id).join(','),
-        categoryName: formData.safetyCategories.map(c => c.name).join(', '),
-        subCategoryId: '',
-        title: formData.title,
-        description: formData.description,
-        location: formData.location,
-        date: formData.date,
-        time: formData.time,
-        severity: formData.severity || 'low',
-        personInvolved: formData.personInvolved,
-        isAnonymous: true,
-        userName: '',
-        people: formData.people.map(p => ({
-          name: p.name,
-          role: p.designation || 'Not specified',
-          department: p.department,
-          location: p.location,
-        })),
-        evidence: evidenceUrls,
-      });
-    } else {
-      createComplaintMutation.mutate({
-        userId: user?.id,
-        reportType: 'complaint',
-        categoryId: formData.categoryId || 'unknown',
-        categoryName: formData.categoryName || 'Unknown',
-        subCategoryId: formData.subCategoryId || 'unknown',
-        title: formData.title,
-        description: formData.description,
-        location: formData.location,
-        date: formData.date,
-        time: '',
-        severity: null,
-        personInvolved: '',
-        isAnonymous: formData.isAnonymous,
-        userName: formData.userName,
-        people: formData.people.map(p => ({
-          name: p.name,
-          role: p.designation || 'Not specified',
-          department: p.department,
-          location: p.location,
-        })),
-        evidence: evidenceUrls,
-      });
+      if (formData.reportType === 'safety') {
+        createComplaintMutation.mutate({
+          userId: user?.id || undefined,
+          reportType: 'safety',
+          categoryId: formData.safetyCategories.map(c => c.id).join(','),
+          categoryName: formData.safetyCategories.map(c => c.name).join(', '),
+          subCategoryId: '',
+          title: formData.title,
+          description: formData.description,
+          location: formData.location || '',
+          date: formData.date || new Date().toISOString().split('T')[0],
+          time: formData.time || '',
+          severity: formData.severity || 'low',
+          personInvolved: formData.personInvolved || '',
+          isAnonymous: true,
+          userName: '',
+          people: formData.people.map(p => ({
+            name: p.name,
+            role: p.designation || 'Not specified',
+            department: p.department || '',
+            location: p.location || '',
+          })),
+          evidence: evidenceUrls,
+        });
+      } else {
+        createComplaintMutation.mutate({
+          userId: user?.id || undefined,
+          reportType: 'complaint',
+          categoryId: formData.categoryId || 'unknown',
+          categoryName: formData.categoryName || 'Unknown',
+          subCategoryId: formData.subCategoryId || 'unknown',
+          title: formData.title,
+          description: formData.description,
+          location: formData.location || '',
+          date: formData.date || new Date().toISOString().split('T')[0],
+          time: '',
+          severity: null,
+          personInvolved: '',
+          isAnonymous: formData.isAnonymous,
+          userName: formData.userName || '',
+          people: formData.people.map(p => ({
+            name: p.name,
+            role: p.designation || 'Not specified',
+            department: p.department || '',
+            location: p.location || '',
+          })),
+          evidence: evidenceUrls,
+        });
+      }
+    } catch (error) {
+      console.error('Error during submission:', error);
+      setIsSubmitting(false);
+      Alert.alert('Error', 'Failed to submit report. Please try again.');
     }
-    /*evidence: formData.files.map(f => ({
-          name: f.name,
-          size: `${(f.size / 1024 / 1024).toFixed(2)}MB`,
-          url: f.cloudUrl || '',
-        })),*/
   };
 
   const formatDate = (dateString: string) => {
@@ -219,7 +221,7 @@ export default function ReviewSubmitScreen() {
                       </Text>
                     </View>
                     <Text style={[styles.sectionValue, { color: theme.colors.foreground, marginTop: spacing.xs }]}>
-                      Name: {formData.userName}
+                      {user?.user_type === 'employee' ? 'Employee ID' : 'Name'}: {formData.userName}
                     </Text>
                   </View>
                 )}
