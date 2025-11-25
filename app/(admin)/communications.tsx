@@ -129,7 +129,7 @@ export default function Communications() {
           headerTitleStyle: { fontWeight: '600' as any },
           headerLeft: () => (
             <TouchableOpacity
-              onPress={() => router.push('/(admin)/dashboard' as any)}
+              onPress={() => router.push('/admin-dashboard' as any)}
               style={{ marginLeft: 16 }}
             >
               <ChevronLeft size={24} color="#ffffff" />
