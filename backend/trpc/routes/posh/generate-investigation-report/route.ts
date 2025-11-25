@@ -122,7 +122,7 @@ export const generateInvestigationReportProcedure = protectedProcedure
         isStatutoryDeadline: t.is_statutory_deadline,
       })),
       
-      actionsTaken: actionsTaken.map((a) => ({
+      actionsTaken: actionsTaken.map((a: any) => ({
         actionCategory: a.action_category,
         actionType: a.action_type,
         recommendedDate: a.action_recommended_date,

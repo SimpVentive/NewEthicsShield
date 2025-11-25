@@ -765,6 +765,65 @@ export class MySQLRepository {
     return message.id;
   }
 
+  async getInterimRelief(complaintId: string): Promise<any | null> {
+    const mysql = getMySQL();
+    return mysql.queryOne<any>(
+      `SELECT * FROM interim_relief WHERE complaint_id = ? ORDER BY granted_date DESC LIMIT 1`,
+      [complaintId]
+    );
+  }
+
+  async getActionsTaken(complaintId: string): Promise<any[]> {
+    const mysql = getMySQL();
+    const result = await mysql.query(
+      `SELECT * FROM actions_taken WHERE complaint_id = ? ORDER BY action_recommended_date DESC`,
+      [complaintId]
+    );
+    return result as any[];
+  }
+
+  async addActionTaken(data: {
+    complaint_id: string;
+    action_category: string;
+    action_type: string;
+    action_recommended_date: Date;
+    action_approved_by: string;
+    action_implementation_date: Date;
+    implementation_proof_file_id?: string;
+    is_implemented: boolean;
+    appeal_filed: boolean;
+  }): Promise<{ id: string }> {
+    const mysql = getMySQL();
+
+    await mysql.execute(
+      `INSERT INTO actions_taken (id, complaint_id, action_category, action_type, action_recommended_date,
+        action_approved_by, action_implementation_date, implementation_proof_file_id, is_implemented, appeal_filed)
+       VALUES (UUID(), ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        data.complaint_id,
+        data.action_category,
+        data.action_type,
+        data.action_recommended_date,
+        data.action_approved_by,
+        data.action_implementation_date,
+        data.implementation_proof_file_id || null,
+        data.is_implemented,
+        data.appeal_filed,
+      ]
+    );
+
+    const action = await mysql.queryOne<any>(
+      `SELECT id FROM actions_taken WHERE complaint_id = ? ORDER BY created_at DESC LIMIT 1`,
+      [data.complaint_id]
+    );
+
+    if (!action) {
+      throw new Error('Failed to create action');
+    }
+
+    return action;
+  }
+
   async getDocuments(filters: {
     complaintId?: string;
     fileType?: string;

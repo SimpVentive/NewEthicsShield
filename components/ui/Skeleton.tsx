@@ -51,17 +51,23 @@ export function Skeleton({
     }
   };
 
+  const animatedStyle = {
+    opacity,
+  };
+
+  const staticStyle = {
+    width,
+    height,
+    backgroundColor: theme.colors.muted,
+  };
+
   return (
     <Animated.View
       {...props}
       style={[
         styles.skeleton,
-        {
-          width,
-          height,
-          backgroundColor: theme.colors.muted,
-          opacity,
-        },
+        staticStyle,
+        animatedStyle,
         getVariantStyles(),
         style,
       ]}

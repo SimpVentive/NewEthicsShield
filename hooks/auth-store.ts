@@ -37,7 +37,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
             error: null,
           });
         }
-      } catch (error) {
+      } catch {
         if (!isMounted) return;
         setState({
           user: null,
@@ -80,7 +80,10 @@ export const [AuthContext, useAuth] = createContextHook(() => {
         await AsyncStorage.setItem('user', JSON.stringify(data.user));
 
         setState({
-        user: data.user,
+        user: {
+          ...data.user,
+          role: (data.user.role as 'admin' | 'user' | undefined) || undefined,
+        },
         isAuthenticated: true,
         isLoading: false,
         error: null,

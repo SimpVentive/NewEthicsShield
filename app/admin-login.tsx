@@ -95,7 +95,7 @@ export default function AdminLoginScreen() {
 
     console.log('Verifying admin 2FA:', twoFACode);
     createVerify2FAMutation.mutate(
-      { userId, code: twoFACode },
+      { userId: userId.toString(), code: twoFACode },
       {
         onSuccess: () => {
           console.log('Admin 2FA verification successful');

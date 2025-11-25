@@ -72,10 +72,12 @@ export async function encryptFile(
 export async function decryptFile(params: DecryptionParams): Promise<ArrayBuffer> {
   const key = await importKey(params.keyString);
   
+  const iv = new Uint8Array(params.iv.buffer as ArrayBuffer);
+  
   return await crypto.subtle.decrypt(
     {
       name: 'AES-GCM',
-      iv: params.iv,
+      iv: iv,
     },
     key,
     params.ciphertext

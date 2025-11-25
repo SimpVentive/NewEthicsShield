@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   View,
   Text,
@@ -33,7 +33,6 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   testID,
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
 
   // 📱 Pick file (Native)
   const pickDocument = async () => {
@@ -82,24 +81,6 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
     onFilesChange(updatedFiles);
   };
 
-  // 🌐 Drag & Drop (Web)
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const droppedFiles = Array.from(e.dataTransfer.files || []);
-    if (!droppedFiles.length) return;
-
-    const newFiles = droppedFiles.map((file) => ({
-      name: file.name,
-      uri: URL.createObjectURL(file),
-      type: file.type,
-      size: file.size,
-      file
-    }));
-
-    onFilesChange([...files, ...newFiles]);
-  };
-
   const handleBrowseClick = () => {
     inputRef.current?.click();
   };
@@ -109,21 +90,10 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
       <Text style={styles.label}>Attach Files</Text>
 
       {Platform.OS === 'web' ? (
-        <View
-          style={[
-            styles.webDropZone,
-            isDragging && { borderColor: '#007bff', backgroundColor: '#f0f8ff' },
-          ]}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-        >
+        <View style={styles.webDropZone}>
           <Ionicons name="cloud-upload-outline" size={40} color="#007bff" />
           <Text style={{ textAlign: 'center', marginTop: 4 }}>
-            Drag & Drop files here or{' '}
+            Click to upload files or{' '}
             <Text
               onPress={handleBrowseClick}
               style={{ color: '#007bff', fontWeight: 'bold', textDecorationLine: 'underline' }}

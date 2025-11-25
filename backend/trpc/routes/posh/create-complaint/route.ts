@@ -79,7 +79,7 @@ export const createComplaintProcedure = publicProcedure
 
     const year = new Date().getFullYear();
     const location = 'HYD';
-    const complaintId = db.generateComplaintId(location, year);
+    const complaintId = await db.generateComplaintId(location, year);
 
     const trackingId = input.is_anonymous 
       ? `ANON-${location}-${year}-${Date.now().toString(36).toUpperCase()}`

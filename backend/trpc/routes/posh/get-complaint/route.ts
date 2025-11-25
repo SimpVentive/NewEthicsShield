@@ -56,7 +56,7 @@ export const getComplaintProcedure = publicProcedure
         scheduled_completion_date: inquiry.scheduled_completion_date.toISOString(),
         inquiry_report_submitted_date: inquiry.inquiry_report_submitted_date?.toISOString(),
       } : null,
-      actions: actions.map(a => ({
+      actions: actions.map((a: any) => ({
         ...a,
         action_recommended_date: a.action_recommended_date.toISOString(),
         action_implementation_date: a.action_implementation_date?.toISOString(),
