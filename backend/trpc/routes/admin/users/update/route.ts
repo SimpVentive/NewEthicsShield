@@ -1,7 +1,7 @@
-import { protectedProcedure } from "../../../../create-context";
+import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
 
-export const updateUserProcedure = protectedProcedure
+export const updateUserProcedure = publicProcedure
   .input(
     z.object({
       userId: z.string(),

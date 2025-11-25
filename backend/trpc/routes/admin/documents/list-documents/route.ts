@@ -1,8 +1,8 @@
-import { protectedProcedure } from "../../../../create-context";
+import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
 import { db } from "../../../../../db/client";
 
-export const listDocumentsProcedure = protectedProcedure
+export const listDocumentsProcedure = publicProcedure
   .input(
     z.object({
       complaintId: z.string().optional(),

@@ -315,7 +315,7 @@ export const createComplaintProcedure = publicProcedure
             categoriesJson,
             peopleJson,
             evidenceJson,
-            'submitted'
+            'pending'
           ]
         );
 

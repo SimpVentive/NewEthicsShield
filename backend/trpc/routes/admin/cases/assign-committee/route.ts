@@ -1,8 +1,8 @@
-import { protectedProcedure } from '../../../../create-context';
+import { protectedProcedure, publicProcedure } from '../../../../create-context';
 import { z } from 'zod';
 import { getMySQL } from '../../../../../db/mysql-client';
 
-export const assignCommitteeProcedure = protectedProcedure
+export const assignCommitteeProcedure = publicProcedure
   .input(
     z.object({
       caseId: z.string(),

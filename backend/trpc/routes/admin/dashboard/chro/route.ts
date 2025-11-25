@@ -1,7 +1,7 @@
-import { protectedProcedure } from "../../../../create-context";
+import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { db } from "../../../../../db/client";
 
-export const chroDashboardProcedure = protectedProcedure.query(async () => {
+export const chroDashboardProcedure = publicProcedure.query(async () => {
   const mockMetrics = {
     activePoshCases: 8,
     poshCasesThisWeek: 1,
