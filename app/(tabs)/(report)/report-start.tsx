@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FileText, ShieldAlert, ChevronRight } from 'lucide-react-native';
+import { FileText, ChevronRight } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -16,12 +16,6 @@ export default function ReportStartScreen() {
   const handleComplaintReport = () => {
     console.log('Starting complaint report');
     setReportType('complaint');
-    router.push('/(tabs)/(report)/type');
-  };
-
-  const handleSafetyReport = () => {
-    console.log('Starting safety report');
-    setReportType('safety');
     router.push('/(tabs)/(report)/type');
   };
 
@@ -65,32 +59,6 @@ export default function ReportStartScreen() {
                 </Text>
                 <Text style={[styles.reportTypeDesc, { color: theme.colors.mutedForeground }]}>
                   Report harassment, misconduct, or ethical violations
-                </Text>
-              </View>
-              <ChevronRight size={24} color={theme.colors.mutedForeground} />
-            </Pressable>
-
-            <Pressable
-              style={({ pressed }) => [
-                styles.reportTypeCard,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: theme.colors.border,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              onPress={handleSafetyReport}
-              testID="safety-report-button"
-            >
-              <View style={[styles.reportTypeIcon, { backgroundColor: '#dc2626' + '20' }]}>
-                <ShieldAlert size={32} color="#dc2626" strokeWidth={1.5} />
-              </View>
-              <View style={styles.reportTypeContent}>
-                <Text style={[styles.reportTypeTitle, { color: theme.colors.foreground }]}>
-                  Safety Report
-                </Text>
-                <Text style={[styles.reportTypeDesc, { color: theme.colors.mutedForeground }]}>
-                  Report safety hazards, violations, or workplace incidents
                 </Text>
               </View>
               <ChevronRight size={24} color={theme.colors.mutedForeground} />

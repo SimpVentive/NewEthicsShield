@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { ScrollView, StyleSheet, Text, View, Switch, TouchableOpacity, TextInput, Alert, Platform } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CheckCircle2, Mail, Phone, Copy, Download, Send, ExternalLink } from 'lucide-react-native';
+import { CheckCircle2, Copy, Download, Send } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Button } from '@/components/ui/Button';
@@ -187,32 +187,6 @@ export default function SuccessScreen() {
                 {t.success.timeline.updates}
               </Text>
             </View>
-          </View>
-        </Card>
-
-        <Card elevation="lg" style={styles.card}>
-          <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
-            {t.success.contact.title}
-          </Text>
-          <View style={styles.contactList}>
-            <View style={styles.contactRow}>
-              <Mail size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.foreground }]}>
-                {t.success.contact.email}
-              </Text>
-            </View>
-            <View style={styles.contactRow}>
-              <Phone size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.foreground }]}>
-                {t.success.contact.phone}
-              </Text>
-            </View>
-            <TouchableOpacity style={styles.contactRow} onPress={handleTrackStatus}>
-              <ExternalLink size={20} color={theme.colors.primary} />
-              <Text style={[styles.contactText, { color: theme.colors.primary }]}>
-                {t.success.contact.portal}
-              </Text>
-            </TouchableOpacity>
           </View>
         </Card>
 
@@ -461,17 +435,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: fontSize.sm,
     lineHeight: 20,
-  },
-  contactList: {
-    gap: spacing.md,
-  },
-  contactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  contactText: {
-    fontSize: fontSize.base,
   },
   preferencesList: {
     gap: spacing.md,

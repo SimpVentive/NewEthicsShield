@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, Pressable, Dimensions } from 'react-native';
+import React, { useEffect } from 'react';
+import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FileText } from 'lucide-react-native';
+import { FileText, Clock, CheckCircle, AlertCircle, XCircle, Calendar, Tag } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -22,51 +22,23 @@ export default function DashboardScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const windowWidth = Dimensions.get('window').width;
-  const isSmallScreen = windowWidth < 375;
-  const isMediumScreen = windowWidth >= 375 && windowWidth < 768;
-
-  //const complaintsQuery = trpc.complaints.list.useQuery();
-  //const complaints = complaintsQuery.data || [];
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
-      let isMounted = true;
-      
-      const checkAuth = () => {
-        try {
-          if (!isMounted) return;
-          
-          if (!isAuthenticated) {
-            router.replace('/');
-          } else {
-            console.log('User is authenticated:', user?.id);
-            setIsLoading(false);
-          }
-        } catch (error) {
-          console.error('Dashboard auth check error:', error);
-          if (isMounted) {
-            setIsLoading(false);
-          }
-        }
-      };
-      
-      checkAuth();
-      
-      return () => {
-        isMounted = false;
-      };
-    }, [isAuthenticated, router]);
-    
-    const userId = user?.id;  // Extract user.id
-
-    // Ensure userId exists before querying
-    const complaintsQuery = trpc.complaints.list.useQuery(
-      { userId },  // Pass user.id as a parameter to the query
-      {
-        enabled: !!userId,  // Only run the query if userId is available
+      if (!isAuthenticated) {
+        router.replace('/');
+      } else {
+        console.log('User is authenticated:', user?.id);
       }
-    );
+    }, [isAuthenticated, router, user?.id]);
+    
+  const userId = user?.id || '';
+
+  const complaintsQuery = trpc.complaints.list.useQuery(
+    { userId },
+    {
+      enabled: !!userId,
+    }
+  );
   const getStatusColor = (status: Complaint['status']) => {
     switch (status) {
       case 'pending':
@@ -96,7 +68,30 @@ export default function DashboardScreen() {
         return status;
     }
   };
+
+  const getStatusIcon = (status: Complaint['status']) => {
+    switch (status) {
+      case 'pending':
+        return Clock;
+      case 'investigating':
+        return AlertCircle;
+      case 'resolved':
+        return CheckCircle;
+      case 'closed':
+        return XCircle;
+      default:
+        return Clock;
+    }
+  };
+
   const complaints = complaintsQuery.data || [];
+
+  const groupedComplaints = {
+    pending: complaints.filter(c => c.status === 'pending'),
+    investigating: complaints.filter(c => c.status === 'investigating'),
+    resolved: complaints.filter(c => c.status === 'resolved'),
+    closed: complaints.filter(c => c.status === 'closed'),
+  };
 
   if (complaintsQuery.isLoading) {
     return <Text>Loading...</Text>;
@@ -106,157 +101,157 @@ export default function DashboardScreen() {
     return <Text>Error: {complaintsQuery.error.message}</Text>;
   }
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: insets.bottom + spacing.xl },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.colors.foreground }]}>
+    <View style={[styles.container, { backgroundColor: '#f8fafc' }]}>
+      <View style={styles.header}>
+        <View>
+          <Text style={[styles.title, { color: '#0f172a' }]}>
             {t.dashboard.title}
           </Text>
-          <Text style={[styles.count, { color: theme.colors.mutedForeground }]}>
-            {complaints.length} {t.dashboard.complaints}
+          <Text style={[styles.subtitle, { color: '#64748b' }]}>
+            {complaints.length} Active {t.dashboard.complaints}
           </Text>
         </View>
+      </View>
 
-        {complaintsQuery.isLoading && (
+      {complaintsQuery.isLoading && (
+        <View style={styles.loadingContainer}>
           <Text style={[styles.loadingText, { color: theme.colors.mutedForeground }]}>
             Loading complaints...
           </Text>
-        )}
+        </View>
+      )}
 
-        {complaints.length === 0 ? (
+      {complaints.length === 0 ? (
+        <View style={styles.emptyContainer}>
           <View
             style={[
               styles.emptyState,
               {
-                backgroundColor: theme.colors.card,
-                borderColor: theme.colors.border,
+                backgroundColor: '#ffffff',
+                borderColor: '#e2e8f0',
               },
             ]}
           >
-            <FileText size={48} color={theme.colors.mutedForeground} />
+            <FileText size={48} color="#94a3b8" />
             <Text
               style={[
                 styles.emptyText,
-                { color: theme.colors.mutedForeground },
+                { color: '#64748b' },
               ]}
             >
               {t.dashboard.noComplaints}
             </Text>
           </View>
-        ) : (
-          <View style={styles.tableContainer}>
-            {!isSmallScreen && (
-              <View style={[styles.tableHeader, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-                <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 40 }]}>
-                  {t.dashboard.sNo}
-                </Text>
-                <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, flex: 1 }]}>
-                  {t.complaint.type}
-                </Text>
-                {!isMediumScreen && (
-                  <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: 100 }]}>
-                    {t.complaint.date}
-                  </Text>
-                )}
-                <Text style={[styles.tableHeaderText, { color: theme.colors.foreground, width: isMediumScreen ? 100 : 120 }]}>
-                  {t.complaint.status}
-                </Text>
-              </View>
-            )}
-
-            {complaints.map((complaint, index) => (
-              <Pressable
-                key={complaint.id}
-                style={({ pressed }) => [
-                  styles.tableRow,
-                  isSmallScreen && styles.tableRowSmall,
-                  {
-                    backgroundColor: pressed ? theme.colors.card : theme.colors.background,
-                    borderColor: theme.colors.border,
-                  },
-                ]}
-                testID={`complaint-${complaint.id}`}
-              >
-                {isSmallScreen ? (
-                  <View style={styles.mobileCard}>
-                    <View style={styles.mobileCardHeader}>
-                      <Text style={[styles.tableCellText, { color: theme.colors.mutedForeground }]}>
-                        #{index + 1}
-                      </Text>
-                      <View
-                        style={[
-                          styles.statusBadge,
-                          { backgroundColor: getStatusColor(complaint.status) + '20' },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.statusText,
-                            { color: getStatusColor(complaint.status) },
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {getStatusLabel(complaint.status)}
-                        </Text>
-                      </View>
-                    </View>
-                    <Text style={[styles.tableCellText, { color: theme.colors.primary, marginTop: spacing.xs }]} numberOfLines={2}>
-                      {complaint.type}
-                    </Text>
-                    <Text style={[styles.tableCellSubText, { color: theme.colors.mutedForeground, marginTop: spacing.xs }]}>
-                      {complaint.date}
+        </View>
+      ) : (
+        <ScrollView
+          horizontal
+          style={styles.boardScroll}
+          contentContainerStyle={[
+            styles.boardContent,
+            { paddingBottom: insets.bottom + spacing.xl },
+          ]}
+          showsHorizontalScrollIndicator={false}
+        >
+          {Object.entries(groupedComplaints).map(([status, statusComplaints]) => {
+            const StatusIcon = getStatusIcon(status as Complaint['status']);
+            return (
+              <View key={status} style={styles.column}>
+                <View style={styles.columnHeader}>
+                  <View style={styles.columnHeaderLeft}>
+                    <StatusIcon size={18} color={getStatusColor(status as Complaint['status'])} />
+                    <Text style={[styles.columnTitle, { color: '#0f172a' }]}>
+                      {getStatusLabel(status as Complaint['status'])}
                     </Text>
                   </View>
-                ) : (
-                  <>
-                    <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 40 }]}>
-                      {index + 1}
+                  <View
+                    style={[
+                      styles.countBadge,
+                      { backgroundColor: getStatusColor(status as Complaint['status']) + '20' },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.countText,
+                        { color: getStatusColor(status as Complaint['status']) },
+                      ]}
+                    >
+                      {statusComplaints.length}
                     </Text>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.tableCellText, { color: theme.colors.primary }]} numberOfLines={2}>
+                  </View>
+                </View>
+
+                <ScrollView
+                  style={styles.cardsScroll}
+                  contentContainerStyle={styles.cardsContainer}
+                  showsVerticalScrollIndicator={false}
+                >
+                  {statusComplaints.map((complaint, index) => (
+                    <Pressable
+                      key={complaint.id}
+                      style={({ pressed }) => [
+                        styles.card,
+                        {
+                          backgroundColor: '#ffffff',
+                          borderLeftColor: getStatusColor(complaint.status),
+                          opacity: pressed ? 0.8 : 1,
+                          transform: pressed ? [{ scale: 0.98 }] : [{ scale: 1 }],
+                        },
+                      ]}
+                      testID={`complaint-${complaint.id}`}
+                    >
+                      <View style={styles.cardHeader}>
+                        <View style={styles.cardNumber}>
+                          <Text style={[styles.cardNumberText, { color: '#64748b' }]}>
+                            #{complaint.id.slice(0, 6).toUpperCase()}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <Text
+                        style={[styles.cardTitle, { color: '#0f172a' }]}
+                        numberOfLines={2}
+                      >
                         {complaint.type}
                       </Text>
-                      <Text style={[styles.tableCellSubText, { color: theme.colors.mutedForeground }]}>
-                        {t.dashboard.clickToView}
-                      </Text>
-                    </View>
-                    {!isMediumScreen && (
-                      <Text style={[styles.tableCellText, { color: theme.colors.foreground, width: 100 }]} numberOfLines={1}>
-                        {complaint.date}
-                      </Text>
-                    )}
-                    <View style={{ width: isMediumScreen ? 100 : 120, alignItems: 'center' }}>
-                      <View
-                        style={[
-                          styles.statusBadge,
-                          { backgroundColor: getStatusColor(complaint.status) + '20' },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.statusText,
-                            { color: getStatusColor(complaint.status) },
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {getStatusLabel(complaint.status)}
-                        </Text>
+
+                      <View style={styles.cardMeta}>
+                        <View style={styles.metaItem}>
+                          <Calendar size={14} color="#64748b" />
+                          <Text style={[styles.metaText, { color: '#64748b' }]}>
+                            {complaint.date}
+                          </Text>
+                        </View>
+                        {complaint.evidence && (
+                          <View style={styles.metaItem}>
+                            <Tag size={14} color="#64748b" />
+                            <Text style={[styles.metaText, { color: '#64748b' }]}>
+                              Evidence
+                            </Text>
+                          </View>
+                        )}
                       </View>
-                    </View>
-                  </>
-                )}
-              </Pressable>
-            ))}
-          </View>
-        )}
-      </ScrollView>
+
+                      <View style={styles.cardFooter}>
+                        <View
+                          style={[
+                            styles.priorityBadge,
+                            { backgroundColor: '#f1f5f9' },
+                          ]}
+                        >
+                          <Text style={[styles.priorityText, { color: '#475569' }]}>
+                            Case #{index + 1}
+                          </Text>
+                        </View>
+                      </View>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              </View>
+            );
+          })}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -265,24 +260,35 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
+  header: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: 100,
-  },
-  header: {
-    gap: spacing.xs,
-    marginBottom: spacing.lg,
+    paddingBottom: spacing.md,
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
   },
   title: {
-    fontSize: fontSize['2xl'],
+    fontSize: 28,
     fontWeight: fontWeight.bold as any,
+    marginBottom: 4,
   },
-  count: {
+  subtitle: {
     fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium as any,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: fontSize.base,
+    textAlign: 'center',
+  },
+  emptyContainer: {
+    flex: 1,
+    padding: spacing.lg,
   },
   emptyState: {
     padding: spacing.xxl,
@@ -294,68 +300,111 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: fontSize.base,
     textAlign: 'center',
+    fontWeight: fontWeight.medium as any,
   },
-  loadingText: {
-    fontSize: fontSize.base,
-    textAlign: 'center',
-    marginTop: spacing.xl,
-  },
-  tableContainer: {
-    gap: 0,
-  },
-  tableHeader: {
-    flexDirection: 'row',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    marginBottom: spacing.xs,
-    gap: spacing.sm,
-  },
-  tableHeaderText: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.bold as any,
-  },
-  tableRow: {
-    flexDirection: 'row',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    marginBottom: spacing.xs,
-    gap: spacing.sm,
-    minHeight: 60,
-  },
-  tableRowSmall: {
-    flexDirection: 'column',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    minHeight: 44,
-  },
-  mobileCard: {
+  boardScroll: {
     flex: 1,
   },
-  mobileCardHeader: {
+  boardContent: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+    gap: spacing.md,
+    flexDirection: 'row',
+  },
+  column: {
+    width: 300,
+    marginRight: spacing.md,
+  },
+  columnHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  tableCellText: {
-    fontSize: fontSize.sm,
-  },
-  tableCellSubText: {
-    fontSize: fontSize.xs,
-    marginTop: 2,
-  },
-
-  statusBadge: {
+    marginBottom: spacing.md,
     paddingHorizontal: spacing.xs,
-    paddingVertical: 4,
-    borderRadius: borderRadius.md,
   },
-  statusText: {
+  columnHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  columnTitle: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold as any,
+  },
+  countBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: borderRadius.full,
+    minWidth: 24,
+    alignItems: 'center',
+  },
+  countText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.bold as any,
+  },
+  cardsScroll: {
+    flex: 1,
+  },
+  cardsContainer: {
+    gap: spacing.sm,
+  },
+  card: {
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    borderLeftWidth: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
+    gap: spacing.sm,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  cardNumber: {
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+    backgroundColor: '#f1f5f9',
+    borderRadius: borderRadius.sm,
+  },
+  cardNumberText: {
     fontSize: 10,
     fontWeight: fontWeight.semibold as any,
+    letterSpacing: 0.5,
+  },
+  cardTitle: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold as any,
+    lineHeight: 20,
+  },
+  cardMeta: {
+    gap: spacing.xs,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  metaText: {
+    fontSize: 11,
+  },
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: spacing.xs,
+  },
+  priorityBadge: {
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 4,
+    borderRadius: borderRadius.sm,
+  },
+  priorityText: {
+    fontSize: 10,
+    fontWeight: fontWeight.medium as any,
   },
 });
 
