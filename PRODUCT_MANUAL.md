@@ -767,6 +767,107 @@ SELECT validate_icc_composition('icc-uuid');
 -- 5. At least 1 external member
 ```
 
+#### Dynamic Committee Management During Investigation
+
+**Add Committee Member:**
+
+1. Open case details page
+2. Navigate to **Committee** tab
+3. Click **Add Member** button
+4. System displays available users:
+   - Filtered by role (presiding_officer, icc_member)
+   - Filtered by gender for POSH compliance
+   - Shows user details (name, department, gender)
+5. Select user from dropdown
+6. System validates new composition:
+   - Checks minimum 4 members
+   - Validates 50% women requirement
+   - Ensures one presiding officer
+   - Checks external member requirement
+7. If validation fails:
+   - Displays warning message with POSH Act rules
+   - Option to **Override** with reason
+   - Records override in audit log
+8. Click **Add** to confirm
+9. System updates inquiry_committee_members JSON
+10. Records action in audit log
+
+**Remove Committee Member:**
+
+1. Open case details page
+2. Navigate to **Committee** tab
+3. Click **Remove** button next to member name
+4. Confirm removal in dialog
+5. System validates remaining composition
+6. If validation fails, displays warning
+7. Records removal with reason in audit log
+8. Updates inquiry_committee_members JSON
+
+**Validate Committee Composition:**
+
+```bash
+curl -X POST https://ethicsshield.example.com/api/trpc/admin.cases.validateCommittee \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "complaint_id": "uuid",
+    "committee_members": ["user-uuid-1", "user-uuid-2", "user-uuid-3", "user-uuid-4"]
+  }'
+
+# Response:
+{
+  "isValid": true,
+  "totalMembers": 4,
+  "femaleMembers": 2,
+  "hasPresidingOfficer": true,
+  "hasExternalMember": true,
+  "warnings": []
+}
+```
+
+**Get Available Committee Members:**
+
+```bash
+curl -X GET https://ethicsshield.example.com/api/trpc/admin.cases.getAvailableCommitteeMembers?organization_id=uuid \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+
+# Response:
+[
+  {
+    "id": "user-uuid-1",
+    "name": "Jane Doe",
+    "role": "presiding_officer",
+    "gender": "female",
+    "department": "HR",
+    "is_senior_level": true
+  },
+  {
+    "id": "user-uuid-2",
+    "name": "John Smith",
+    "role": "icc_member",
+    "gender": "male",
+    "department": "Legal"
+  }
+]
+```
+
+**API Endpoints:**
+```
+/api/trpc/admin.cases.addCommitteeMember
+/api/trpc/admin.cases.removeCommitteeMember
+/api/trpc/admin.cases.validateCommittee
+/api/trpc/admin.cases.getAvailableCommitteeMembers
+```
+
+**Compliance Features:**
+- Real-time validation of POSH Act requirements
+- Warning messages for non-compliant committees
+- Override capability with mandatory reason
+- Audit trail for all committee changes
+- Visual indicators (✅ Compliant, ⚠️ Non-compliant)
+- Automatic calculation of gender ratios
+- Role-based member filtering
+
 #### ICC Term Management
 
 **Expiration Alerts:**
@@ -2000,6 +2101,52 @@ aws s3 cp s3://ethicsshield-evidence/test/test.txt ./
 
 ### Annual Report Generation
 
+#### POSH Annual Report (Section 21)
+
+**Automated System:**
+
+The system provides comprehensive annual report generation as required by Section 21 of the POSH Act.
+
+**API Endpoints:**
+```
+/api/trpc/posh.generateAnnualReport - Generate report data
+/api/trpc/posh.exportAnnualReportPdf - Export as PDF
+```
+
+**Report Components:**
+
+1. **Organization Information:**
+   - Organization name and registration number
+   - Total employees and aggrieved women count
+   - Head office address, district, and state
+   - District Officer details
+
+2. **Complaints Summary:**
+   - Total complaints received during financial year
+   - Complaints disposed (closed, dismissed, withdrawn)
+   - Complaints pending
+   - Cases beyond 90 days (with reasons for delay)
+
+3. **Nature of Actions Taken:**
+   - Written apology
+   - Warning/reprimand
+   - Withhold promotion/increment
+   - Termination of service
+   - Counseling
+   - Other disciplinary actions
+
+4. **Training & Awareness:**
+   - Number of workshops conducted
+   - Total employees trained
+   - Department-wise training breakdown
+   - ICC-specific training completion rates
+
+5. **Committee Composition:**
+   - Current ICC members with roles
+   - Presiding officer details
+   - External member details
+   - Committee term validity
+
 **Manual Generation:**
 
 ```sql
@@ -2030,13 +2177,70 @@ GROUP BY o.id, o.name, o.registration_number;
 **Automated via API:**
 
 ```bash
-curl -X POST https://ethicsshield.example.com/api/trpc/admin.generateAnnualReport \
+curl -X POST https://ethicsshield.example.com/api/trpc/posh.generateAnnualReport \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "organization_id": "uuid",
     "financial_year": "2024-2025"
   }'
+```
+
+**User Interface:**
+
+1. Admin navigates to `/admin/annual-report`
+2. System auto-populates current financial year
+3. Selects desired financial year from dropdown
+4. Reviews pre-populated data in form
+5. Adds any manual notes/observations
+6. Clicks **Generate Report**
+7. System compiles all statutory data
+8. Generates PDF in District Officer format
+9. Downloads PDF for submission
+10. Uploads submission acknowledgment (optional)
+
+#### Investigation Report Management
+
+**Report Template Sections:**
+
+**A. Case Information**
+- Complaint ID, filing details, investigation period
+- Committee members assigned
+
+**B. Initial Assessment**
+- Classification, severity, impact analysis
+
+**C. Investigation Plan**
+- Key issues, evidence strategy, witness list
+
+**D. Investigation Process**
+- Evidence collection (physical, digital, documents)
+- Statement recording (aggrieved, respondent, witnesses)
+- Chain of custody maintenance
+
+**E. Findings**
+- Undisputed facts, disputed facts
+- Evidence analysis, credibility assessment
+- Conclusion (Substantiated/Not Substantiated/Partially)
+
+**F. Recommendations**
+- Remedial measures for complainant
+- Actions against respondent
+- Future compliance improvements
+- Monitoring plan
+
+**G. Committee Member Notes**
+- Individual observations
+- Dissenting opinions (if any)
+
+**H. Case Closure**
+- Closure date, communication dates
+- Final implementation notes
+
+**API Endpoints:**
+```
+/api/trpc/posh.updateInvestigationReport - Update report sections
+/api/trpc/posh.generateInvestigationReport - Generate PDF
 ```
 
 ### SLA Compliance Tracking

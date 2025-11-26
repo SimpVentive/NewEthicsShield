@@ -370,6 +370,278 @@ After login, you'll see your role-specific dashboard:
 - **Legal Dashboard** - Compliance tracking
 - **Admin Dashboard** - Full case management
 
+### Committee Management
+
+#### Dynamic Committee Assignment During Investigation
+
+Administrators have powerful tools to manage ICC committee composition:
+
+**Adding Committee Members:**
+
+1. Navigate to case details page for any active inquiry
+2. Click on **"Committee"** tab in navigation
+3. View current committee members with their roles
+4. Click **"Add Member"** button
+5. Select from available users in the dropdown:
+   - Users are automatically filtered by role (presiding_officer, icc_member)
+   - Gender information displayed for POSH compliance checking
+   - Department and designation shown for context
+   - Only eligible users (trained ICC members) appear
+6. System performs real-time validation:
+   - Minimum 4 members requirement
+   - At least 50% women requirement
+   - One presiding officer (woman, senior level) requirement
+   - External member requirement
+7. If validation fails, system displays:
+   - ⚠️ Warning message with specific POSH Act rules violated
+   - Detailed explanation of non-compliance
+   - Option to **"Override"** with mandatory reason field
+   - Override decision is recorded in audit log with timestamp and admin details
+8. Click **"Add"** button to confirm
+9. Member is added to inquiry_committee_members
+10. All stakeholders notified via email/SMS
+
+**Removing Committee Members:**
+
+1. Navigate to case details page
+2. Click on **"Committee"** tab
+3. View list of current committee members
+4. Find member to remove
+5. Click **"Remove"** button next to member name
+6. System displays confirmation dialog:
+   - "Are you sure you want to remove [Member Name]?"
+   - Warning if removal causes non-compliance
+7. Enter reason for removal (mandatory)
+8. Confirm removal
+9. System validates remaining composition
+10. Warning shown if validation fails
+11. Removal recorded in audit log with reason
+12. Committee member notified of removal
+
+**Committee Composition Validation:**
+
+The system continuously validates committee composition:
+
+**Validation Rules:**
+- ✅ **Total Members**: Minimum 4 members required
+- ✅ **Gender Balance**: At least 50% women members
+- ✅ **Presiding Officer**: Exactly one presiding officer (woman, senior level)
+- ✅ **External Member**: At least one external member from NGO/women's organization
+
+**Visual Indicators:**
+- ✅ **Green Checkmark** - Requirement met
+- ❌ **Red Cross** - Requirement not met
+- ⚠️ **Yellow Warning** - Close to non-compliance
+
+**Compliance Dashboard:**
+- **Gender Ratio**: X% women (Requirement: ≥50%)
+- **Total Members**: X members (Requirement: ≥4)
+- **Presiding Officer**: Present/Absent
+- **External Member**: Present/Absent
+- **Overall Status**: Compliant/Non-compliant
+
+**Override Functionality:**
+
+When POSH Act rules allow flexibility, admins can override:
+
+1. System displays warning with rule citation
+2. Admin clicks **"Override"** button
+3. Modal opens requesting:
+   - Reason for override (text area, minimum 50 characters)
+   - Acknowledgment of responsibility checkbox
+4. Admin provides detailed justification
+5. Clicks **"Confirm Override"**
+6. Override recorded in audit log:
+   - Timestamp
+   - Admin user ID and name
+   - Rule overridden
+   - Reason provided
+   - Case ID
+7. Warning indicator remains visible on committee tab
+8. Override can be audited later for compliance reviews
+
+**API Endpoints Used:**
+- `/api/trpc/admin.cases.addCommitteeMember`
+- `/api/trpc/admin.cases.removeCommitteeMember`
+- `/api/trpc/admin.cases.validateCommittee`
+- `/api/trpc/admin.cases.getAvailableCommitteeMembers`
+
+### Annual Report Management
+
+#### Generating POSH Annual Report (Section 21)
+
+Every organization must submit an annual report to the District Officer by March 31st. The system simplifies this process:
+
+**Step-by-Step Guide:**
+
+**Step 1: Access Report Generator**
+1. Login as admin user
+2. Navigate to **"Reports"** in main navigation
+3. Click **"Annual Report"** option
+4. Or directly access `/admin/annual-report` URL
+
+**Step 2: Select Financial Year**
+1. System displays current financial year (April 1 - March 31)
+2. Dropdown shows past 5 years for historical reports
+3. Select desired financial year
+4. Click **"Load Data"** button
+
+**Step 3: Review Auto-Populated Data**
+
+System automatically compiles:
+
+**Organization Information Section:**
+- Organization name and registration number
+- Total employees count (as of March 31st)
+- Aggrieved women count
+- Head office complete address
+- District and state
+- District Officer name and contact details
+
+**Complaints Summary Section:**
+- Total complaints received during financial year
+- Complaints disposed (breakdown):
+  * Closed with action
+  * Dismissed
+  * Withdrawn by complainant
+- Complaints pending (status breakdown)
+- Cases beyond 90 days:
+  * Count
+  * Individual case IDs
+  * Reasons for delay (from system)
+
+**Nature of Actions Section:**
+- Written apology: X cases
+- Warning issued: X cases
+- Reprimand: X cases
+- Withhold promotion: X cases
+- Withhold increment: X cases
+- Termination of service: X cases
+- Counseling completed: X cases
+- Community service: X cases
+- Other actions: X cases
+
+**Training & Awareness Section:**
+- Total workshops conducted: X
+- Total employees trained: X
+- Department-wise breakdown (table)
+- ICC-specific training: X members
+- Training completion percentage: X%
+
+**ICC Composition Section:**
+- Presiding officer details (name, designation, term)
+- Employee members list (names, departments)
+- External member details (name, organization)
+- Committee constitution date
+- Term expiry date
+
+**Step 4: Add Manual Observations**
+1. Scroll to **"Additional Notes"** section
+2. Enter any observations not captured automatically:
+   - Special circumstances
+   - Policy changes implemented
+   - Challenges faced
+   - Future improvements planned
+3. Text area supports up to 2000 characters
+
+**Step 5: Validate Report**
+1. Click **"Validate Report"** button
+2. System checks:
+   - All mandatory fields populated
+   - Data consistency
+   - Calculation accuracy
+   - Section 21 compliance
+3. Displays validation results:
+   - ✅ Passed: All checks successful
+   - ⚠️ Warnings: Non-critical issues
+   - ❌ Errors: Must be fixed before generation
+4. Fix any errors highlighted
+
+**Step 6: Generate PDF**
+1. Click **"Generate PDF Report"** button
+2. System compiles professional PDF:
+   - Organization letterhead
+   - Proper formatting per District Officer guidelines
+   - Section-wise breakdown
+   - Tables for data presentation
+   - Signature blocks
+   - Annexure references
+3. PDF generation takes 5-10 seconds
+4. Success message displayed
+
+**Step 7: Download and Review**
+1. PDF automatically downloads to device
+2. Open and review thoroughly:
+   - Check all data accuracy
+   - Verify calculations
+   - Ensure proper formatting
+   - Confirm signature blocks present
+3. Make corrections if needed (regenerate)
+
+**Step 8: Submit to District Officer**
+1. Print PDF on organization letterhead
+2. Get authorized signatures:
+   - Presiding officer
+   - Employer representative
+3. Submit to District Officer office:
+   - In person, OR
+   - Via registered post, OR
+   - Via email (if accepted)
+4. Obtain acknowledgment receipt
+
+**Step 9: Record Submission**
+1. Return to annual report screen
+2. Click **"Record Submission"** button
+3. Enter submission details:
+   - Submission date
+   - Submission mode (in-person/post/email)
+   - Acknowledgment number (if provided)
+4. Upload acknowledgment receipt (scan/photo)
+5. Click **"Save Submission Record"**
+6. System updates submission status to **"Submitted"**
+
+**Additional Features:**
+
+**NIL Report:**
+If zero complaints filed during year:
+1. System detects automatically
+2. Displays **"NIL Report"** option
+3. Generates simplified NIL report
+4. Still requires District Officer submission
+
+**Multi-Location:**
+For organizations with multiple offices:
+1. Select **"Consolidated Report"** option
+2. System aggregates data across all locations
+3. Includes location-wise breakdown
+4. Separate reports available per location if needed
+
+**Historical Comparison:**
+1. Click **"Compare with Previous Year"** button
+2. System displays year-over-year changes:
+   - Complaints trend (↑↓)
+   - Actions trend (↑↓)
+   - Training improvement (↑↓)
+3. Helps identify patterns and improvements
+
+**Submission Tracking:**
+- Dashboard widget shows submission status
+- Alerts sent 30 days before deadline
+- Red alert if deadline passed without submission
+- Email reminders to admin and legal team
+- Historical submission records maintained
+
+**Audit Trail:**
+All actions logged:
+- Report generation timestamp
+- Admin user who generated
+- Financial year selected
+- Any manual edits made
+- Validation results
+- PDF download timestamp
+- Submission record details
+- Acknowledgment upload details
+
 ### Managing Cases
 
 #### Viewing All Cases
@@ -517,6 +789,329 @@ Closed / Dismissed / Withdrawn
 - Automatically created with timestamp
 - Shows who performed the action
 - Displays status change
+
+### Investigation Report Management
+
+Administrators can build comprehensive investigation reports that comply with POSH Act requirements:
+
+**Accessing Report Builder:**
+1. Navigate to case details page
+2. Click **"Investigation Report"** tab
+3. View all report sections
+
+**Report Building Process:**
+
+The investigation report is divided into 8 major sections (A-H). Each section can be completed progressively:
+
+#### Section A: Case Information
+
+**Auto-Populated Fields:**
+- Complaint ID and reference number
+- Filing date and acknowledgment date
+- Incident date, time, and location
+- Complainant details (if not anonymous)
+- Respondent details
+- Category and severity
+
+**Manual Entry:**
+- Investigation start date
+- Investigation end date
+- Committee members assigned
+- Investigation approach
+
+**How to Complete:**
+1. Review auto-populated information
+2. Enter investigation dates
+3. Verify committee member list
+4. Add investigation approach notes
+5. Click **"Save Section A"**
+
+#### Section B: Initial Assessment
+
+**Fields:**
+- Complaint classification (POSH category)
+- Complaint summary (brief overview)
+- Severity assessment (minor/moderate/major/severe)
+- Potential impact analysis
+- Preliminary observations
+
+**How to Complete:**
+1. Click **"Edit Section B"** button
+2. Fill in classification details
+3. Write 200-500 word summary
+4. Assess severity based on:
+   - Nature of harassment
+   - Power dynamics
+   - Pattern of behavior
+   - Impact on complainant
+5. Document preliminary observations
+6. Click **"Save Section B"**
+
+#### Section C: Investigation Plan
+
+**Fields:**
+- Key issues to investigate (list)
+- Evidence collection plan
+- Witness examination list
+- Timeline and milestones
+- Resources needed
+
+**How to Complete:**
+1. Click **"Edit Section C"** button
+2. List key issues (add multiple)
+   - Click **"Add Issue"** for each
+   - Enter issue description
+3. Describe evidence collection strategy
+4. Add witnesses to examine:
+   - Click **"Add Witness"**
+   - Enter name and contact
+   - Note what they can testify about
+5. Set investigation milestones
+6. Click **"Save Section C"**
+
+#### Section D: Investigation Process
+
+This is the most detailed section with multiple sub-sections:
+
+**D1: Evidence Collection**
+
+1. Click **"Evidence Collection"** tab
+2. For each evidence item:
+   - Click **"Add Evidence Item"**
+   - Enter evidence description
+   - Specify evidence type (physical/digital/document)
+   - Upload file/photo if applicable
+   - Record who collected it
+   - Record collection date
+   - Note chain of custody
+3. Click **"Save Evidence"** for each item
+4. Evidence list builds progressively
+
+**D2: Statement Recording**
+
+*Aggrieved Statement:*
+1. Click **"Record Aggrieved Statement"** button
+2. Modal opens with form:
+   - Statement date
+   - Statement location
+   - Committee members present
+   - Support person present (if any)
+3. Enter verbatim statement in text area
+4. Notes on demeanor and credibility
+5. Click **"Save Statement"**
+
+*Respondent Statement:*
+1. Click **"Record Respondent Statement"** button
+2. Similar form as above
+3. Enter complete response to allegations
+4. Note defense points raised
+5. Document any admissions
+6. Click **"Save Statement"**
+
+**D3: Witness Testimonies**
+
+1. Click **"Add Witness Testimony"** button
+2. Select witness from list
+3. Enter testimony details:
+   - Date of testimony
+   - Location
+   - What witness observed
+   - Credibility assessment
+4. Upload signed statement (if available)
+5. Click **"Save Testimony"**
+6. Repeat for all witnesses
+
+**D4: Cross-Examination Records**
+
+1. Click **"Add Cross-Examination"**
+2. Specify who was cross-examined
+3. Record questions asked
+4. Record answers given
+5. Note any contradictions
+6. Click **"Save"**
+
+#### Section E: Findings
+
+**E1: Undisputed Facts**
+1. Click **"Add Undisputed Fact"**
+2. List facts both parties agree on
+3. Example: "Incident occurred on [date] at [location]"
+4. Add multiple facts
+
+**E2: Disputed Facts**
+1. Click **"Add Disputed Fact"**
+2. List facts in contention
+3. Note complainant's version
+4. Note respondent's version
+5. Add supporting evidence for each version
+
+**E3: Evidence Analysis**
+1. Enter detailed analysis of all evidence
+2. Assess credibility of statements
+3. Evaluate consistency of accounts
+4. Consider corroborating evidence
+5. Apply preponderance of evidence standard
+6. Document reasoning process
+
+**E4: Conclusion**
+1. Select conclusion from dropdown:
+   - ✅ **Substantiated**: Evidence supports complaint
+   - ❌ **Not Substantiated**: Insufficient evidence
+   - ⚠️ **Partially Substantiated**: Some allegations proven
+2. Enter detailed justification (minimum 500 words)
+3. Cite specific evidence supporting conclusion
+4. Address all allegations individually
+5. Click **"Save Findings"**
+
+#### Section F: Recommendations
+
+**F1: Remedial Measures for Complainant**
+1. Click **"Add Remedial Measure"**
+2. Select measure type:
+   - Counseling support
+   - Transfer (if requested)
+   - Compensation
+   - Other relief
+3. Provide details and timeline
+4. Add multiple measures as needed
+
+**F2: Actions Against Respondent**
+
+(Only if substantiated or partially substantiated)
+
+1. Click **"Recommend Action"**
+2. Select action type:
+   - Written apology
+   - Warning
+   - Reprimand
+   - Withhold promotion
+   - Withhold increment
+   - Termination of service
+   - Counseling
+   - Other action
+3. Provide justification considering:
+   - Severity of harassment
+   - Position of respondent
+   - Organizational policy
+   - Past record
+4. Cite policy violations
+5. Click **"Save Recommendation"**
+
+**F3: Future Compliance Recommendations**
+1. Suggest policy improvements
+2. Recommend training needs
+3. Propose process changes
+4. Identify systemic issues
+5. Prevention strategies
+
+**F4: Monitoring Plan**
+1. Set follow-up dates
+2. Specify compliance checks
+3. Assign monitoring responsibility
+4. Define success criteria
+
+#### Section G: Committee Member Notes
+
+**Individual Member Input:**
+
+1. Each committee member clicks **"Add My Notes"**
+2. Enters personal observations
+3. Can note:
+   - Agreements with findings
+   - Additional observations
+   - Process concerns
+   - Recommendations
+4. Option to mark as **"Dissenting Opinion"**:
+   - Checkbox for dissent
+   - Must provide detailed reasoning
+   - Cite specific disagreements
+   - Propose alternative conclusions
+5. Click **"Save Notes"**
+6. Notes attributed to member with timestamp
+
+**Presiding Officer Review:**
+1. Presiding officer reviews all member notes
+2. Can request clarifications
+3. Ensures all perspectives documented
+4. Final sign-off on section
+
+#### Section H: Case Closure
+
+**Final Documentation:**
+
+1. Click **"Complete Case Closure"** button
+2. Enter required information:
+   - Case closure date
+   - Date report communicated to complainant
+   - Date report communicated to respondent
+   - Mode of communication (email/in-person/post)
+3. Additional notes section for:
+   - Any hearings conducted
+   - Settlement attempts
+   - Challenges faced
+   - Lessons learned
+4. Upload supporting documents:
+   - Communication proof
+   - Acknowledgment receipts
+   - Signed statements
+5. Click **"Finalize Case Closure"**
+
+**Generating Final PDF:**
+
+**Prerequisites:**
+- All sections A-H must be marked complete
+- No validation errors
+- Presiding officer approval
+
+**Generation Process:**
+
+1. Click **"Generate Investigation Report PDF"** button
+2. System validates all sections:
+   - ✅ Check for completeness
+   - ✅ Verify required fields populated
+   - ✅ Validate logical consistency
+   - ✅ Confirm signatures obtained
+3. If validation passes:
+   - System compiles comprehensive PDF
+   - Professional formatting applied
+   - Organization letterhead included
+   - Section-wise layout with numbering
+   - Table of contents generated
+   - Annexure references added
+   - Signature blocks placed
+4. PDF generation progress shown (10-15 seconds)
+5. Success message: **"Investigation Report Generated Successfully"**
+6. **"Download PDF"** button appears
+7. Click to download PDF to device
+
+**PDF Contents:**
+
+The generated PDF includes:
+- **Cover Page**: Organization details, case ID, dates
+- **Table of Contents**: Hyperlinked sections
+- **Section A-H**: All documented information
+- **Annexures**: Evidence list, statements, testimonies
+- **Signature Page**: All committee members, presiding officer
+- **Footer**: Page numbers, confidentiality notice
+
+**Post-Generation:**
+
+1. Review PDF thoroughly
+2. Print on official letterhead
+3. Obtain physical signatures from all committee members
+4. Store securely (digital + physical)
+5. Share with:
+   - Management (for action approval)
+   - HR department (for implementation)
+   - Legal team (for compliance)
+6. Mark case status as **"Inquiry Completed"**
+7. Proceed to action implementation phase
+
+**Version Control:**
+- System maintains all report versions
+- Audit trail of edits with timestamps
+- Can regenerate PDF if corrections needed
+- Previous versions accessible for reference
 
 ### Managing Investigation Reports
 
@@ -1103,20 +1698,34 @@ View upcoming deadlines:
 
 **Annual Report Generation:**
 
-1. Click **"Generate Annual Report"**
-2. Select financial year
-3. System auto-compiles:
-   - Total complaints received
-   - Complaints disposed
-   - Complaints pending
-   - Cases beyond 90 days
-   - Workshops conducted
-   - Employees trained
-   - ICC composition
-4. Review report
-5. Download PDF
-6. Submit to District Officer
-7. Upload acknowledgment receipt
+The Legal dashboard provides streamlined annual report generation:
+
+1. Click **"Generate Annual Report"** button
+2. Select financial year from dropdown
+3. System automatically compiles all statutory data:
+   - **Organization Information**: Name, registration, total employees, aggrieved women count
+   - **Complaints Summary**: Total received, disposed, pending, cases beyond 90 days
+   - **Actions Taken**: Breakdown by action type (warning, termination, counseling, etc.)
+   - **Training & Awareness**: Workshops conducted, employees trained
+   - **ICC Composition**: Current committee members, presiding officer, external member
+4. Review pre-populated report data
+5. Add any additional notes or observations
+6. Click **"Generate PDF"** button
+7. System generates professional PDF in District Officer format
+8. Download PDF to your device
+9. Submit to District Officer (deadline: March 31st)
+10. Upload submission acknowledgment receipt
+11. System tracks submission status
+
+**Report Features:**
+- Auto-calculation of all statutory metrics
+- Validation against POSH Act Section 21 requirements
+- Historical year-over-year comparison
+- Submission deadline alerts
+- NIL report support (if zero complaints filed)
+- Multi-location consolidation (for organizations with multiple offices)
+- Email direct to District Officer (if configured)
+- Audit trail of report generations
 
 ### Common Executive Actions
 
