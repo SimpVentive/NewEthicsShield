@@ -34,18 +34,20 @@ export default function CaseDetailScreen() {
   const [isEditingStatus, setIsEditingStatus] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('');
 
-  const { data, isLoading } = trpc.admin.cases.getDetails.useQuery({
+  const { data: caseData, isLoading } = trpc.admin.dashboard.caseDetail.useQuery({
     caseId,
   });
+
+  const data = caseData;
 
 
 
   const tabs: { label: string; value: TabType }[] = [
     { label: 'Overview', value: 'overview' },
     { label: 'Timeline', value: 'timeline' },
-    { label: data?.caseType === 'complaint' ? 'Committee' : 'Investigator', value: data?.caseType === 'complaint' ? 'committee' : 'assign' },
+    { label: 'Committee', value: 'committee' },
     { label: 'Documents', value: 'documents' },
-    ...(data?.inquiry || data?.investigation ? [{ label: 'Investigation', value: 'findings' as TabType }] : []),
+    ...(data?.findings ? [{ label: 'Investigation', value: 'findings' as TabType }] : []),
     { label: 'Update Tracker', value: 'tracker' },
   ];
 
@@ -106,44 +108,44 @@ export default function CaseDetailScreen() {
         <View style={styles.infoGrid}>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Case ID</Text>
-            <Text style={styles.infoValue}>{data?.case.caseId}</Text>
+            <Text style={styles.infoValue}>{data?.caseId}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Category</Text>
-            <Text style={styles.infoValue}>{data?.case.category}</Text>
+            <Text style={styles.infoValue}>{data?.category}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Priority</Text>
-            <View style={[styles.priorityBadge, getPriorityStyle(data?.case.priority)]}>
-              <Text style={[styles.priorityText, getPriorityTextStyle(data?.case.priority)]}>
-                {data?.case.priority}
+            <View style={[styles.priorityBadge, getPriorityStyle(data?.priority)]}>
+              <Text style={[styles.priorityText, getPriorityTextStyle(data?.priority)]}>
+                {data?.priority}
               </Text>
             </View>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Status</Text>
-            <View style={[styles.statusBadge, getStatusStyle(data?.case.status)]}>
-              <Text style={[styles.statusText, getStatusTextStyle(data?.case.status)]}>
-                {data?.case.status}
+            <View style={[styles.statusBadge, getStatusStyle(data?.status)]}>
+              <Text style={[styles.statusText, getStatusTextStyle(data?.status)]}>
+                {data?.status}
               </Text>
             </View>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Location</Text>
-            <Text style={styles.infoValue}>{data?.case.location}</Text>
+            <Text style={styles.infoValue}>{data?.location}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Department</Text>
-            <Text style={styles.infoValue}>{data?.case.department}</Text>
+            <Text style={styles.infoValue}>{data?.department}</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Days Open</Text>
-            <Text style={styles.infoValue}>{data?.case.daysOpen} days</Text>
+            <Text style={styles.infoValue}>{data?.daysOpen} days</Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>SLA Status</Text>
-            <Text style={[styles.infoValue, data?.case.slaStatus === 'Breached' && { color: '#ef4444' }]}>
-              {data?.case.slaStatus}
+            <Text style={[styles.infoValue, data?.slaStatus === 'Breached' && { color: '#ef4444' }]}>
+              {data?.slaStatus}
             </Text>
           </View>
         </View>
@@ -151,7 +153,7 @@ export default function CaseDetailScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Description</Text>
-        <Text style={styles.description}>{data?.case.description}</Text>
+        <Text style={styles.description}>{data?.description}</Text>
       </View>
 
       <View style={styles.section}>
@@ -164,16 +166,16 @@ export default function CaseDetailScreen() {
             </View>
             <Text style={styles.partyRole}>Complainant</Text>
           </View>
-          <Text style={styles.partyName}>{data?.case.complainant?.name}</Text>
+          <Text style={styles.partyName}>{data?.complainant?.name}</Text>
           <View style={styles.partyDetails}>
             <View style={styles.partyDetail}>
               <Building2 size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.case.complainant?.department}</Text>
+              <Text style={styles.partyDetailText}>{data?.complainant?.department}</Text>
             </View>
-            {data?.case.complainant?.department && (
+            {data?.complainant?.designation && (
             <View style={styles.partyDetail}>
               <Briefcase size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.case.complainant?.designation || 'N/A'}</Text>
+              <Text style={styles.partyDetailText}>{data?.complainant?.designation}</Text>
             </View>
             )}
           </View>
@@ -186,16 +188,16 @@ export default function CaseDetailScreen() {
             </View>
             <Text style={styles.partyRole}>Respondent</Text>
           </View>
-          <Text style={styles.partyName}>{data?.case.respondent?.name}</Text>
+          <Text style={styles.partyName}>{data?.respondent?.name}</Text>
           <View style={styles.partyDetails}>
             <View style={styles.partyDetail}>
               <Building2 size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.case.respondent?.department}</Text>
+              <Text style={styles.partyDetailText}>{data?.respondent?.department}</Text>
             </View>
-            {data?.case.respondent?.designation && (
+            {data?.respondent?.designation && (
             <View style={styles.partyDetail}>
               <Briefcase size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.case.respondent?.designation}</Text>
+              <Text style={styles.partyDetailText}>{data?.respondent?.designation}</Text>
             </View>
             )}
           </View>
@@ -207,7 +209,7 @@ export default function CaseDetailScreen() {
         <Text style={styles.sectionTitle}>Investigator</Text>
         <View style={styles.investigatorCard}>
           <Text style={styles.investigatorName}>{data?.investigator.name}</Text>
-          <Text style={styles.investigatorExp}>{data?.investigator.department || ''} - {data?.investigator.designation || ''}</Text>
+          <Text style={styles.investigatorExp}>{data?.investigator.experience}</Text>
           <View style={styles.investigatorContact}>
             <View style={styles.contactItem}>
               <Phone size={14} color="#6b7280" />
@@ -255,7 +257,7 @@ export default function CaseDetailScreen() {
 
   const renderCommittee = () => (
     <View style={styles.content}>
-      {data?.committeeMembers?.map((member: any, index: number) => (
+      {data?.committee && data.committee.length > 0 ? data.committee.map((member: any, index: number) => (
         <View key={index} style={styles.committeeCard}>
           <View style={styles.committeeHeader}>
             <View style={styles.committeeIcon}>
@@ -297,13 +299,17 @@ export default function CaseDetailScreen() {
             </View>
           </View>
         </View>
-      ))}
+      )) : (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyStateText}>No committee members assigned yet</Text>
+        </View>
+      )}
     </View>
   );
 
   const renderDocuments = () => (
     <View style={styles.content}>
-      {data?.documents.map((doc) => (
+      {data?.documents && data.documents.length > 0 ? data.documents.map((doc) => (
         <TouchableOpacity key={doc.id} style={styles.documentCard} activeOpacity={0.7}>
           <View style={styles.documentIcon}>
             <FileText size={24} color="#3b82f6" />
@@ -315,7 +321,11 @@ export default function CaseDetailScreen() {
             </Text>
           </View>
         </TouchableOpacity>
-      ))}
+      )) : (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyStateText}>No documents attached yet</Text>
+        </View>
+      )}
     </View>
   );
 
@@ -323,18 +333,18 @@ export default function CaseDetailScreen() {
     <View style={styles.content}>
       <View style={styles.findingsCard}>
         <View style={styles.findingsHeader}>
-          <Text style={styles.findingsStatus}>Investigation Status: {data?.inquiry?.complaintClassification || 'In Progress'}</Text>
+          <Text style={styles.findingsStatus}>Investigation Status: {data?.findings?.status || 'In Progress'}</Text>
         </View>
         
         <View style={styles.findingsSection}>
           <Text style={styles.findingsSectionTitle}>Summary</Text>
-          <Text style={styles.findingsText}>{data?.inquiry?.complaintSummary || data?.inquiry?.findings || 'No summary available'}</Text>
+          <Text style={styles.findingsText}>{data?.findings?.summary || 'No summary available'}</Text>
         </View>
         
-        {data?.inquiry?.keyIssuesInvestigated && data.inquiry.keyIssuesInvestigated.length > 0 && (
+        {data?.findings?.evidence && data.findings.evidence.length > 0 && (
         <View style={styles.findingsSection}>
-          <Text style={styles.findingsSectionTitle}>Key Issues Investigated</Text>
-          {data?.inquiry?.keyIssuesInvestigated?.map((item: any, index: number) => (
+          <Text style={styles.findingsSectionTitle}>Evidence</Text>
+          {data?.findings?.evidence?.map((item: any, index: number) => (
             <View key={index} style={styles.evidenceItem}>
               <View style={styles.evidenceDot} />
               <Text style={styles.evidenceText}>{item}</Text>
@@ -346,7 +356,7 @@ export default function CaseDetailScreen() {
         <View style={styles.findingsSection}>
           <Text style={styles.findingsSectionTitle}>Recommendation</Text>
           <Text style={[styles.findingsText, { color: '#059669', fontWeight: '600' as any }]}>
-            {data?.inquiry?.recommendedAction || data?.inquiry?.recommendations || 'No recommendation yet'}
+            {data?.findings?.recommendation || 'No recommendation yet'}
           </Text>
         </View>
       </View>
@@ -372,7 +382,7 @@ export default function CaseDetailScreen() {
             style={styles.editButton}
             onPress={() => {
               setIsEditingStatus(!isEditingStatus);
-              setSelectedStatus(data?.case.status || '');
+              setSelectedStatus(data?.status || '');
             }}
             activeOpacity={0.7}
           >
@@ -425,9 +435,9 @@ export default function CaseDetailScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={[styles.currentStatusBadge, getStatusStyle(data?.case.status)]}>
-            <Text style={[styles.currentStatusText, getStatusTextStyle(data?.case.status)]}>
-              {data?.case.status}
+          <View style={[styles.currentStatusBadge, getStatusStyle(data?.status)]}>
+            <Text style={[styles.currentStatusText, getStatusTextStyle(data?.status)]}>
+              {data?.status}
             </Text>
           </View>
         )}
@@ -1210,5 +1220,15 @@ const styles = StyleSheet.create({
     color: '#374151',
     fontWeight: '600' as any,
     flex: 1,
+  },
+  emptyState: {
+    padding: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyStateText: {
+    fontSize: 14,
+    color: '#9ca3af',
+    textAlign: 'center',
   },
 });
