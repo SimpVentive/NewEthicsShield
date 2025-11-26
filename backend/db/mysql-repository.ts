@@ -896,6 +896,165 @@ export class MySQLRepository {
       },
     };
   }
+
+  async getAnnualReportData(params: {
+    startDate: string;
+    endDate: string;
+    organizationId?: string;
+  }): Promise<{
+    organizationName: string;
+    registeredOffice: string;
+    totalComplaints: number;
+    disposedComplaints: number;
+    casesPending90Days: number;
+    natureOfAction: string;
+    workshopsCount: number;
+    complaintsDetails: Array<{
+      dateOfComplaint: string;
+      dateOfFinalReport: string | null;
+      actionRecommended: string | null;
+    }>;
+    workshopsDetails: Array<{
+      date: string;
+      description: string;
+      employeesCovered: number;
+    }>;
+    committeeMembers: Array<{
+      name: string;
+      designation: string;
+      contactDetails: string;
+      memberType: string;
+    }>;
+  }> {
+    const mysql = getMySQL();
+    const orgId = params.organizationId || '00000000-0000-0000-0000-000000000001';
+
+    const orgResult = await mysql.queryOne<any>(
+      `SELECT name, head_office_address FROM organizations WHERE id = ?`,
+      [orgId]
+    );
+
+    const totalComplaintsResult = await mysql.queryOne<any>(
+      `SELECT COUNT(*) as count FROM complaints 
+       WHERE organization_id = ? 
+       AND filing_date BETWEEN ? AND ?`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    const disposedComplaintsResult = await mysql.queryOne<any>(
+      `SELECT COUNT(*) as count FROM complaints 
+       WHERE organization_id = ? 
+       AND filing_date BETWEEN ? AND ?
+       AND status IN ('action_taken', 'closed', 'dismissed', 'withdrawn')`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    const pending90DaysResult = await mysql.queryOne<any>(
+      `SELECT COUNT(*) as count FROM complaints 
+       WHERE organization_id = ? 
+       AND filing_date BETWEEN ? AND ?
+       AND status NOT IN ('action_taken', 'closed', 'dismissed', 'withdrawn')
+       AND DATEDIFF(NOW(), filing_date) > 90`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    const complaintsDetailsResult = await mysql.query<any[]>(
+      `SELECT 
+        c.filing_date,
+        i.inquiry_report_submitted_date,
+        i.recommended_action
+       FROM complaints c
+       LEFT JOIN inquiries i ON c.id = i.complaint_id
+       WHERE c.organization_id = ? 
+       AND c.filing_date BETWEEN ? AND ?
+       ORDER BY c.filing_date DESC`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    const workshopsResult = await mysql.query<any[]>(
+      `SELECT 
+        program_date,
+        topics_covered,
+        participants_count
+       FROM awareness_programs
+       WHERE organization_id = ? 
+       AND program_date BETWEEN ? AND ?
+       ORDER BY program_date DESC`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    const workshopsCountResult = await mysql.queryOne<any>(
+      `SELECT COUNT(*) as count FROM awareness_programs 
+       WHERE organization_id = ? 
+       AND program_date BETWEEN ? AND ?`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    const committeeResult = await mysql.query<any[]>(
+      `SELECT 
+        u.name,
+        u.designation,
+        u.email,
+        u.phone,
+        im.member_type,
+        im.gender
+       FROM icc_members im
+       JOIN users u ON im.user_id = u.id
+       JOIN icc_committees ic ON im.icc_id = ic.id
+       WHERE ic.organization_id = ? 
+       AND ic.status = 'active'
+       ORDER BY 
+         CASE im.member_type
+           WHEN 'presiding_officer' THEN 1
+           WHEN 'employee_member' THEN 2
+           WHEN 'external_member' THEN 3
+         END`,
+      [orgId]
+    );
+
+    const actionsResult = await mysql.queryOne<any>(
+      `SELECT COUNT(*) as count FROM actions_taken at
+       JOIN complaints c ON at.complaint_id = c.id
+       WHERE c.organization_id = ? 
+       AND c.filing_date BETWEEN ? AND ?
+       AND at.is_implemented = TRUE`,
+      [orgId, params.startDate, params.endDate]
+    );
+
+    return {
+      organizationName: orgResult?.name || 'Not Available',
+      registeredOffice: orgResult?.head_office_address || 'Not Available',
+      totalComplaints: totalComplaintsResult?.count || 0,
+      disposedComplaints: disposedComplaintsResult?.count || 0,
+      casesPending90Days: pending90DaysResult?.count || 0,
+      natureOfAction: actionsResult?.count > 0 ? `${actionsResult.count} action(s) implemented` : 'Not applicable',
+      workshopsCount: workshopsCountResult?.count || 0,
+      complaintsDetails: complaintsDetailsResult.map((complaint: any) => ({
+        dateOfComplaint: complaint.filing_date ? new Date(complaint.filing_date).toLocaleDateString('en-IN') : 'Not Available',
+        dateOfFinalReport: complaint.inquiry_report_submitted_date 
+          ? new Date(complaint.inquiry_report_submitted_date).toLocaleDateString('en-IN') 
+          : null,
+        actionRecommended: complaint.recommended_action || null,
+      })),
+      workshopsDetails: workshopsResult.map((workshop: any) => ({
+        date: workshop.program_date ? new Date(workshop.program_date).toLocaleDateString('en-IN') : 'Not Available',
+        description: Array.isArray(workshop.topics_covered) 
+          ? workshop.topics_covered.join(', ') 
+          : workshop.topics_covered || 'Training on POSH Act',
+        employeesCovered: workshop.participants_count || 0,
+      })),
+      committeeMembers: committeeResult.map((member: any) => ({
+        name: member.name || 'Not Available',
+        designation: member.designation || 'Not Available',
+        contactDetails: member.email || member.phone || 'NIL',
+        memberType: member.member_type === 'presiding_officer' 
+          ? 'Presiding Officer' 
+          : member.member_type === 'external_member'
+            ? 'External'
+            : 'Internal',
+      })),
+    };
+  }
 }
 
 export const mysqlRepository = new MySQLRepository();

@@ -18,6 +18,7 @@ import {
   Clock,
   FileText,
   BarChart3,
+  Calendar,
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
@@ -53,6 +54,20 @@ export default function ReportsAnalytics() {
           ),
         }}
       />
+
+      <TouchableOpacity
+        style={styles.generateReportButton}
+        onPress={() => router.push('/annual-report' as any)}
+        activeOpacity={0.8}
+      >
+        <View style={styles.generateReportContent}>
+          <Calendar size={24} color="#ffffff" />
+          <View style={styles.generateReportTextContainer}>
+            <Text style={styles.generateReportTitle}>Generate Annual POSH Report</Text>
+            <Text style={styles.generateReportSubtitle}>Section 21(1) Compliance Report</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
 
       <View style={styles.periodSelector}>
         {periods.map((period) => (
@@ -398,5 +413,36 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#1e3a8a',
     borderRadius: 3,
+  },
+  generateReportButton: {
+    backgroundColor: '#1e3a8a',
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 8,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  generateReportContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 16,
+  },
+  generateReportTextContainer: {
+    flex: 1,
+  },
+  generateReportTitle: {
+    fontSize: 16,
+    fontWeight: '700' as any,
+    color: '#ffffff',
+    marginBottom: 4,
+  },
+  generateReportSubtitle: {
+    fontSize: 13,
+    color: '#dbeafe',
   },
 });
