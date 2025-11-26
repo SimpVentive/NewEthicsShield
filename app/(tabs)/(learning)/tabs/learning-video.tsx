@@ -13,7 +13,7 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
   const { theme } = useTheme();
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set());
 
-  const learningQuery = trpc.learning.getLearningContent.useQuery();
+  const learningQuery = trpc.learning.getLearningContent.useQuery({ trainingType });
 
   const defaultVideoUrl = 'https://www.youtube.com/watch?v=rUKPU3XRYbU';
   const videoUrl = learningQuery.data?.videoUrl || defaultVideoUrl;

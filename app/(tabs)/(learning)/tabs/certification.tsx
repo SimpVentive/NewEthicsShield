@@ -20,7 +20,7 @@ interface CertificationTabProps {
 export default function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
   
-  const certificatesQuery = trpc.learning.getCertificates.useQuery();
+  const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
 
 
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];

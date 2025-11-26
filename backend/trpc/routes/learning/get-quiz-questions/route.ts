@@ -1,6 +1,8 @@
 import { publicProcedure } from "../../../create-context";
+import { z } from "zod";
+import { getMySQL } from "@/backend/db/mysql-client";
 
-const questions = [
+const fallbackQuestions = [
   {
     id: '1',
     question: 'What is the primary purpose of the EthicsShield platform?',
@@ -123,10 +125,43 @@ const questions = [
   },
 ];
 
-export const getQuizQuestionsProcedure = publicProcedure.query(async () => {
-  const shuffled = [...questions].sort(() => Math.random() - 0.5);
-  
-  return {
-    questions: shuffled,
-  };
-});
+export const getQuizQuestionsProcedure = publicProcedure
+  .input(
+    z.object({
+      trainingType: z.enum(["posh", "safety"]).default("posh"),
+    })
+  )
+  .query(async ({ input }) => {
+    const mysql = getMySQL();
+
+    const questions = await mysql.query<{
+      id: string;
+      question: string;
+      options: string;
+      correct_answer: number;
+      explanation: string;
+      difficulty: string;
+    }>(
+      `SELECT id, question, options, correct_answer, explanation, difficulty
+       FROM quiz_questions
+       WHERE training_type = ? AND is_active = TRUE`,
+      [input.trainingType]
+    );
+
+    if (!questions || questions.length === 0) {
+      const shuffled = [...fallbackQuestions].sort(() => Math.random() - 0.5);
+      return { questions: shuffled };
+    }
+
+    const parsedQuestions = questions.map((q) => ({
+      id: q.id,
+      question: q.question,
+      options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
+      correctAnswer: q.correct_answer,
+      explanation: q.explanation,
+      difficulty: q.difficulty,
+    }));
+
+    const shuffled = [...parsedQuestions].sort(() => Math.random() - 0.5);
+    return { questions: shuffled };
+  });

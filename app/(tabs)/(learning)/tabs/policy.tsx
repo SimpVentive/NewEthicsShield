@@ -13,7 +13,7 @@ export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
-  const policyQuery = trpc.learning.getPolicy.useQuery({ version: selectedVersion });
+  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType, version: selectedVersion });
 
   const safetyPolicyContent = `# Workplace Safety Policy
 

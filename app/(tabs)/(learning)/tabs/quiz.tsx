@@ -27,7 +27,7 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
   const [timeRemaining, setTimeRemaining] = useState<number>(600);
   const [score, setScore] = useState<number>(0);
 
-  const questionsQuery = trpc.learning.getQuizQuestions.useQuery();
+  const questionsQuery = trpc.learning.getQuizQuestions.useQuery({ trainingType });
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 
   const passThreshold = 70;
@@ -292,10 +292,18 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     setScore(finalScore);
     setQuizState('completed');
 
+    const answersAsRecord = Object.entries(selectedAnswers).reduce((acc, [key, value]) => {
+      acc[key] = value;
+      return acc;
+    }, {} as Record<string, number>);
+
     submitQuizMutation.mutate({
-      answers: selectedAnswers,
+      trainingType,
+      answers: answersAsRecord,
       score: finalScore,
       timeTaken: 600 - timeRemaining,
+      totalQuestions: questions.length,
+      correctAnswers: correct,
     });
   }, [questions, selectedAnswers, timeRemaining, submitQuizMutation]);
 
