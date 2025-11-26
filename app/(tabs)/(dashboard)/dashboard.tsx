@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, Pressable, Modal, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FileText, Clock, CheckCircle, AlertCircle, XCircle, Calendar, Tag } from 'lucide-react-native';
+import { FileText, Clock, CheckCircle, AlertCircle, XCircle, Calendar, Tag, Eye, X, MapPin } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -23,6 +23,8 @@ export default function DashboardScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [selectedComplaint, setSelectedComplaint] = useState<string | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
   useEffect(() => {
       if (!isAuthenticated) {
         router.replace('/');
@@ -39,6 +41,23 @@ export default function DashboardScreen() {
       enabled: !!userId,
     }
   );
+
+  const complaintDetailsQuery = trpc.complaints.get.useQuery(
+    { id: selectedComplaint! },
+    {
+      enabled: !!selectedComplaint,
+    }
+  );
+
+  const handleViewComplaint = (complaintId: string) => {
+    setSelectedComplaint(complaintId);
+    setModalVisible(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalVisible(false);
+    setSelectedComplaint(null);
+  };
   const getStatusColor = (status: Complaint['status']) => {
     switch (status) {
       case 'pending':
@@ -198,6 +217,7 @@ export default function DashboardScreen() {
                           transform: pressed ? [{ scale: 0.98 }] : [{ scale: 1 }],
                         },
                       ]}
+                      onPress={() => handleViewComplaint(complaint.id)}
                       testID={`complaint-${complaint.id}`}
                     >
                       <View style={styles.cardHeader}>
@@ -243,6 +263,7 @@ export default function DashboardScreen() {
                             Case #{index + 1}
                           </Text>
                         </View>
+                        <Eye size={18} color="#64748b" />
                       </View>
                     </Pressable>
                   ))}
@@ -252,6 +273,113 @@ export default function DashboardScreen() {
           })}
         </ScrollView>
       )}
+
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={handleCloseModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: theme.colors.background }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: theme.colors.foreground }]}>
+                Complaint Details
+              </Text>
+              <Pressable onPress={handleCloseModal} style={styles.closeButton}>
+                <X size={24} color={theme.colors.foreground} />
+              </Pressable>
+            </View>
+
+            {complaintDetailsQuery.isLoading ? (
+              <View style={styles.modalLoading}>
+                <ActivityIndicator size="large" color={theme.colors.primary} />
+              </View>
+            ) : complaintDetailsQuery.data ? (
+              <ScrollView style={styles.modalScroll}>
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Tracking ID
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                    {complaintDetailsQuery.data.trackingId || complaintDetailsQuery.data.id}
+                  </Text>
+                </View>
+
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Type
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                    {complaintDetailsQuery.data.type}
+                  </Text>
+                </View>
+
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Status
+                  </Text>
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      { backgroundColor: getStatusColor(complaintDetailsQuery.data.status) + '20' },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.statusBadgeText,
+                        { color: getStatusColor(complaintDetailsQuery.data.status) },
+                      ]}
+                    >
+                      {getStatusLabel(complaintDetailsQuery.data.status)}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Date Submitted
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                    {complaintDetailsQuery.data.date}
+                  </Text>
+                </View>
+
+                {complaintDetailsQuery.data.description && (
+                  <View style={styles.detailSection}>
+                    <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                      Description
+                    </Text>
+                    <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                      {complaintDetailsQuery.data.description}
+                    </Text>
+                  </View>
+                )}
+
+                {complaintDetailsQuery.data.location && (
+                  <View style={styles.detailSection}>
+                    <View style={styles.detailWithIcon}>
+                      <MapPin size={16} color={theme.colors.mutedForeground} />
+                      <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                        Location
+                      </Text>
+                    </View>
+                    <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                      {complaintDetailsQuery.data.location}
+                    </Text>
+                  </View>
+                )}
+              </ScrollView>
+            ) : (
+              <View style={styles.modalLoading}>
+                <Text style={[styles.errorText, { color: theme.colors.destructive }]}>
+                  Failed to load complaint details
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -405,6 +533,72 @@ const styles = StyleSheet.create({
   priorityText: {
     fontSize: 10,
     fontWeight: fontWeight.medium as any,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    borderTopLeftRadius: borderRadius.xl,
+    borderTopRightRadius: borderRadius.xl,
+    padding: spacing.lg,
+    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+    paddingBottom: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  modalTitle: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.bold as any,
+  },
+  closeButton: {
+    padding: spacing.xs,
+  },
+  modalScroll: {
+    flex: 1,
+  },
+  modalLoading: {
+    padding: spacing.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detailSection: {
+    marginBottom: spacing.lg,
+  },
+  detailLabel: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium as any,
+    marginBottom: spacing.xs,
+  },
+  detailValue: {
+    fontSize: fontSize.base,
+    lineHeight: 22,
+  },
+  detailWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  statusBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: borderRadius.md,
+    alignSelf: 'flex-start',
+  },
+  statusBadgeText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold as any,
+  },
+  errorText: {
+    fontSize: fontSize.base,
   },
 });
 

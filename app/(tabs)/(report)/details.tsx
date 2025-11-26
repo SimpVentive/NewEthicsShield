@@ -29,6 +29,9 @@ export default function ComplaintDetailsScreen() {
   const [isAnonymous, setIsAnonymous] = useState(formData.isAnonymous);
   const [userName, setUserName] = useState(formData.userName);
   const [personInvolved, setPersonInvolved] = useState(formData.personInvolved);
+  const [employeeId, setEmployeeId] = useState('');
+  const [email, setEmail] = useState('');
+  const [employeeName, setEmployeeName] = useState('');
   const [severity, setSeverity] = useState<'low' | 'medium' | 'high' | null>(formData.severity);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
@@ -72,7 +75,13 @@ export default function ComplaintDetailsScreen() {
   const isFormValid = (() => {
     const basicValid = title.trim() !== '' && description.trim() !== '' && location.trim() !== '' && date !== '';
     if (formData.reportType === 'complaint') {
-      return basicValid && (isAnonymous || userName.trim() !== '');
+      if (isAnonymous) {
+        return basicValid;
+      } else if (user?.user_type === 'employee') {
+        return basicValid && employeeId.trim() !== '' && email.trim() !== '' && employeeName.trim() !== '';
+      } else {
+        return basicValid && userName.trim() !== '';
+      }
     } else {
       return basicValid && time !== '' && severity !== null;
     }
@@ -370,42 +379,124 @@ export default function ComplaintDetailsScreen() {
           )}
 
           {formData.reportType === 'complaint' && !isAnonymous && (
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                {user?.user_type === 'employee' ? 'Employee ID *' : 'Your Name *'}
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.colors.card,
-                    borderColor: theme.colors.border,
-                    color: theme.colors.foreground,
-                  },
-                ]}
-                placeholder={user?.user_type === 'employee' ? 'Enter your Employee ID' : 'Enter your full name'}
-                placeholderTextColor={theme.colors.mutedForeground}
-                value={userName}
-                onChangeText={setUserName}
-                testID="user-name-input"
-              />
-              <View
-                style={[
-                  styles.warningBox,
-                  {
-                    backgroundColor: '#f59e0b' + '10',
-                    borderColor: '#f59e0b',
-                  },
-                ]}
-              >
-                <Text style={[styles.warningText, { color: '#f59e0b' }]}>
-                  {user?.user_type === 'employee' 
-                    ? `You are posting with your Employee ID: ${userName || '(Please enter your Employee ID)'}`
-                    : `You are posting with your name: ${userName || '(Please enter your name)'}`
-                  }
-                </Text>
-              </View>
-            </View>
+            <>
+              {user?.user_type === 'employee' ? (
+                <>
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                      Employee ID *
+                    </Text>
+                    <TextInput
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: theme.colors.card,
+                          borderColor: theme.colors.border,
+                          color: theme.colors.foreground,
+                        },
+                      ]}
+                      placeholder="Enter your Employee ID"
+                      placeholderTextColor={theme.colors.mutedForeground}
+                      value={employeeId}
+                      onChangeText={setEmployeeId}
+                      testID="employee-id-input"
+                    />
+                  </View>
+
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                      Email *
+                    </Text>
+                    <TextInput
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: theme.colors.card,
+                          borderColor: theme.colors.border,
+                          color: theme.colors.foreground,
+                        },
+                      ]}
+                      placeholder="Enter your email address"
+                      placeholderTextColor={theme.colors.mutedForeground}
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      testID="email-input"
+                    />
+                  </View>
+
+                  <View style={styles.field}>
+                    <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                      Name of the Employee *
+                    </Text>
+                    <TextInput
+                      style={[
+                        styles.input,
+                        {
+                          backgroundColor: theme.colors.card,
+                          borderColor: theme.colors.border,
+                          color: theme.colors.foreground,
+                        },
+                      ]}
+                      placeholder="Enter your full name"
+                      placeholderTextColor={theme.colors.mutedForeground}
+                      value={employeeName}
+                      onChangeText={setEmployeeName}
+                      testID="employee-name-input"
+                    />
+                  </View>
+
+                  <View
+                    style={[
+                      styles.warningBox,
+                      {
+                        backgroundColor: '#f59e0b' + '10',
+                        borderColor: '#f59e0b',
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.warningText, { color: '#f59e0b' }]}>
+                      You are posting with your Employee ID: {employeeId || '(Please enter your details)'}
+                    </Text>
+                  </View>
+                </>
+              ) : (
+                <View style={styles.field}>
+                  <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                    Your Name *
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.colors.card,
+                        borderColor: theme.colors.border,
+                        color: theme.colors.foreground,
+                      },
+                    ]}
+                    placeholder="Enter your full name"
+                    placeholderTextColor={theme.colors.mutedForeground}
+                    value={userName}
+                    onChangeText={setUserName}
+                    testID="user-name-input"
+                  />
+                  <View
+                    style={[
+                      styles.warningBox,
+                      {
+                        backgroundColor: '#f59e0b' + '10',
+                        borderColor: '#f59e0b',
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.warningText, { color: '#f59e0b' }]}>
+                      You are posting with your name: {userName || '(Please enter your name)'}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </>
           )}
         </View>
       </ScrollView>

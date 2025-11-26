@@ -160,14 +160,25 @@ export default function ComplaintTypeScreen() {
               >
                 {getIconComponent(category.icon, 24, category.color)}
               </View>
-              <Text
-                style={[
-                  styles.categoryName,
-                  { color: theme.colors.cardForeground },
-                ]}
-              >
-                {getCategoryName(category)}
-              </Text>
+              <View style={styles.categoryTextContainer}>
+                <Text
+                  style={[
+                    styles.categoryName,
+                    { color: theme.colors.cardForeground },
+                  ]}
+                >
+                  {getCategoryName(category)}
+                </Text>
+                <Text
+                  style={[
+                    styles.categoryDescription,
+                    { color: theme.colors.mutedForeground },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {category.description}
+                </Text>
+              </View>
               <ChevronRight size={20} color={theme.colors.mutedForeground} />
             </Pressable>
           )) : safetyCategories.map((category) => (
@@ -320,10 +331,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  categoryName: {
+  categoryTextContainer: {
     flex: 1,
+    gap: spacing.xs,
+  },
+  categoryName: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.medium as any,
+  },
+  categoryDescription: {
+    fontSize: fontSize.sm,
   },
   subCategoriesSection: {
     marginTop: spacing.xl,

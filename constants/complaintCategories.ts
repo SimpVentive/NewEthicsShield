@@ -10,6 +10,7 @@ export interface Category {
   name: string;
   nameHi: string;
   nameTe: string;
+  description: string;
   icon: string;
   color: string;
   subCategories: SubCategory[];
@@ -21,6 +22,7 @@ export const complaintCategories: Category[] = [
     name: 'Financial Misconduct',
     nameHi: 'वित्तीय कदाचार',
     nameTe: 'ఆర్థిక దుష్ప్రవర్తన',
+    description: 'Report financial fraud, embezzlement, or bribery',
     icon: '₹',
     color: '#10b981',
     subCategories: [
@@ -35,6 +37,7 @@ export const complaintCategories: Category[] = [
     name: 'Harassment/Discrimination',
     nameHi: 'उत्पीड़न/भेदभाव',
     nameTe: 'వేధింపు/వివక్ష',
+    description: 'Report any form of workplace harassment or discrimination',
     icon: 'users',
     color: '#ef4444',
     subCategories: [
@@ -53,6 +56,7 @@ export const complaintCategories: Category[] = [
     name: 'Safety Violations',
     nameHi: 'सुरक्षा उल्लंघन',
     nameTe: 'భద్రతా ఉల్లంఘనలు',
+    description: 'Report unsafe conditions or health & safety violations',
     icon: 'shield-alert',
     color: '#f59e0b',
     subCategories: [
@@ -70,6 +74,7 @@ export const complaintCategories: Category[] = [
     name: 'Data Privacy Violations',
     nameHi: 'डेटा गोपनीयता उल्लंघन',
     nameTe: 'డేటా గోప్యతా ఉల్లంఘనలు',
+    description: 'Report unauthorized access or misuse of personal data',
     icon: 'lock',
     color: '#8b5cf6',
     subCategories: [
@@ -86,6 +91,7 @@ export const complaintCategories: Category[] = [
     name: 'Corruption',
     nameHi: 'भ्रष्टाचार',
     nameTe: 'అవినీతి',
+    description: 'Report bribery, conflicts of interest, or misuse of resources',
     icon: 'alert-triangle',
     color: '#dc2626',
     subCategories: [
@@ -102,6 +108,7 @@ export const complaintCategories: Category[] = [
     name: 'Others',
     nameHi: 'अन्य',
     nameTe: 'ఇతరులు',
+    description: 'Report policy violations or any other ethical concerns',
     icon: 'more-horizontal',
     color: '#6b7280',
     subCategories: [
