@@ -29,7 +29,7 @@ export default function UserManagement() {
     name: '',
     email: '',
     phone: '',
-    role: 'employee' as 'employee' | 'icc_member' | 'presiding_officer' | 'admin' | 'ceo' | 'chro' | 'legal' | 'case_manager',
+    role: 'employee' as 'employee' | 'contractor' | 'ex-employee' | 'customer' | 'supplier' | 'vendor' | 'icc_member' | 'presiding_officer' | 'admin' | 'ceo' | 'chro' | 'legal' | 'case_manager',
     department: '',
     designation: '',
   });
@@ -82,8 +82,13 @@ export default function UserManagement() {
     });
   };
 
-  const roleOptions: Array<{value: typeof newUser.role, label: string}> = [
+  const roleOptions: {value: typeof newUser.role; label: string}[] = [
     { value: 'employee', label: 'Employee' },
+    { value: 'contractor', label: 'Contractor' },
+    { value: 'ex-employee', label: 'Ex-Employee' },
+    { value: 'customer', label: 'Customer' },
+    { value: 'supplier', label: 'Supplier' },
+    { value: 'vendor', label: 'Vendor' },
     { value: 'icc_member', label: 'ICC Member' },
     { value: 'presiding_officer', label: 'Presiding Officer' },
     { value: 'admin', label: 'Admin' },
