@@ -43,6 +43,9 @@ import { getCaseDetailsProcedure } from "./routes/admin/cases/get-case-details/r
 import { assignCommitteeProcedure } from "./routes/admin/cases/assign-committee/route";
 import { assignInvestigatorProcedure } from "./routes/admin/cases/assign-investigator/route";
 import { getAvailableCommitteeMembersProcedure } from "./routes/admin/cases/get-available-committee-members/route";
+import { addCommitteeMemberProcedure } from "./routes/admin/cases/add-committee-member/route";
+import { removeCommitteeMemberProcedure } from "./routes/admin/cases/remove-committee-member/route";
+import { validateCommitteeProcedure } from "./routes/admin/cases/validate-committee/route";
 import { createComplaintProcedure as poshCreateComplaint } from "./routes/posh/create-complaint/route";
 import { listComplaintsProcedure as poshListComplaints } from "./routes/posh/list-complaints/route";
 import { getComplaintProcedure as poshGetComplaint } from "./routes/posh/get-complaint/route";
@@ -133,6 +136,9 @@ export const appRouter = createTRPCRouter({
       assignCommittee: assignCommitteeProcedure,
       assignInvestigator: assignInvestigatorProcedure,
       getAvailableCommitteeMembers: getAvailableCommitteeMembersProcedure,
+      addCommitteeMember: addCommitteeMemberProcedure,
+      removeCommitteeMember: removeCommitteeMemberProcedure,
+      validateCommittee: validateCommitteeProcedure,
       updateStatus: updateCaseStatusProcedure,
     }),
     dashboard: createTRPCRouter({

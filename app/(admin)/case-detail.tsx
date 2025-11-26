@@ -18,7 +18,10 @@ import {
   Edit3,
   Save,
   PlayCircle,
-  XCircle
+  XCircle,
+  UserPlus,
+  UserMinus,
+  Info
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
@@ -33,10 +36,21 @@ export default function CaseDetailScreen() {
   const [trackerUpdateText, setTrackerUpdateText] = useState('');
   const [isEditingStatus, setIsEditingStatus] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState('');
+  const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+  const [selectedMemberId, setSelectedMemberId] = useState('');
+  const [selectedMemberType, setSelectedMemberType] = useState<'presiding_officer' | 'employee_member' | 'external_member'>('employee_member');
+  const [showComplianceWarning, setShowComplianceWarning] = useState(false);
+  const [complianceData, setComplianceData] = useState<any>(null);
 
-  const { data: caseData, isLoading } = trpc.admin.dashboard.caseDetail.useQuery({
+  const { data: caseData, isLoading, refetch } = trpc.admin.dashboard.caseDetail.useQuery({
     caseId,
   });
+
+  const { data: availableMembers } = trpc.admin.cases.getAvailableCommitteeMembers.useQuery({});
+  const { data: validation } = trpc.admin.cases.validateCommittee.useQuery({ complaintId: caseId });
+  
+  const addMemberMutation = trpc.admin.cases.addCommitteeMember.useMutation();
+  const removeMemberMutation = trpc.admin.cases.removeCommitteeMember.useMutation();
 
   const data = caseData;
 
@@ -181,27 +195,29 @@ export default function CaseDetailScreen() {
           </View>
         </View>
 
-        <View style={styles.partyCard}>
-          <View style={styles.partyHeader}>
-            <View style={[styles.partyIcon, { backgroundColor: '#fee2e2' }]}>
-              <AlertCircle size={20} color="#ef4444" />
+        {data?.respondent && (
+          <View style={styles.partyCard}>
+            <View style={styles.partyHeader}>
+              <View style={[styles.partyIcon, { backgroundColor: '#fee2e2' }]}>
+                <AlertCircle size={20} color="#ef4444" />
+              </View>
+              <Text style={styles.partyRole}>Respondent</Text>
             </View>
-            <Text style={styles.partyRole}>Respondent</Text>
+            <Text style={styles.partyName}>{data?.respondent?.name}</Text>
+            <View style={styles.partyDetails}>
+              <View style={styles.partyDetail}>
+                <Building2 size={14} color="#6b7280" />
+                <Text style={styles.partyDetailText}>{data?.respondent?.department}</Text>
+              </View>
+              {data?.respondent?.designation && (
+              <View style={styles.partyDetail}>
+                <Briefcase size={14} color="#6b7280" />
+                <Text style={styles.partyDetailText}>{data?.respondent?.designation}</Text>
+              </View>
+              )}
+            </View>
           </View>
-          <Text style={styles.partyName}>{data?.respondent?.name}</Text>
-          <View style={styles.partyDetails}>
-            <View style={styles.partyDetail}>
-              <Building2 size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.respondent?.department}</Text>
-            </View>
-            {data?.respondent?.designation && (
-            <View style={styles.partyDetail}>
-              <Briefcase size={14} color="#6b7280" />
-              <Text style={styles.partyDetailText}>{data?.respondent?.designation}</Text>
-            </View>
-            )}
-          </View>
-        </View>
+        )}
       </View>
 
       {data?.investigator && (
