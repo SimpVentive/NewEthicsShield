@@ -1,8 +1,8 @@
-import { publicProcedure } from '../../../../create-context';
+import { protectedProcedure, publicProcedure } from '../../../../create-context';
 import { z } from 'zod';
 import { getMySQL } from '../../../../../db/mysql-client';
 
-export const getCaseDetailsProcedure = publicProcedure
+export const getCaseDetailsProcedure = protectedProcedure
   .input(
     z.object({
       caseId: z.string(),

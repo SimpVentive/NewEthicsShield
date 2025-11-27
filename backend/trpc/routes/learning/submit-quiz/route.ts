@@ -1,8 +1,9 @@
-import { protectedProcedure } from "../../../create-context";
+import { protectedProcedure, publicProcedure, userProcedure } from "../../../create-context";
 import { z } from "zod";
 import { getMySQL } from "@/backend/db/mysql-client";
+import { randomUUID } from "crypto";
 
-export const submitQuizProcedure = protectedProcedure
+export const submitQuizProcedure = userProcedure
   .input(
     z.object({
       trainingType: z.enum(["posh", "safety"]),
@@ -14,19 +15,22 @@ export const submitQuizProcedure = protectedProcedure
     })
   )
   .mutation(async ({ input, ctx }) => {
+    console.log("Submitting quiz for user:", ctx.user?.id, "Training Type:", input.trainingType);
     const mysql = getMySQL();
     const userId = ctx.user.id;
     const passed = input.score >= 70;
 
+    const id = randomUUID();
+
     const attemptId = await mysql.queryOne<{ id: string }>(
-      `INSERT INTO quiz_attempts 
-       (id, user_id, training_type, answers, score, time_taken, total_questions, correct_answers, passed)
-       VALUES (UUID(), ?, ?, ?, ?, ?, ?, ?, ?)
-       RETURNING id`,
+      `INSERT INTO quiz_attempts
+      (id, user_id, training_type, answers, score, time_taken, total_questions, correct_answers, passed)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        id,
         userId,
         input.trainingType,
-        JSON.stringify(input.answers),
+        JSON.stringify(input.answers),  // proper JSON
         input.score,
         input.timeTaken,
         input.totalQuestions,
@@ -35,21 +39,22 @@ export const submitQuizProcedure = protectedProcedure
       ]
     );
 
+
     if (passed) {
       const certificateNumber = `${input.trainingType.toUpperCase()}-${Date.now()}-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
       const expiresAt = new Date();
       expiresAt.setFullYear(expiresAt.getFullYear() + 1);
-
+      const cid = randomUUID();
       const certificateId = await mysql.queryOne<{ id: string }>(
         `INSERT INTO training_certificates
          (id, certificate_number, user_id, training_type, quiz_attempt_id, score, expires_at)
-         VALUES (UUID(), ?, ?, ?, ?, ?, ?)
-         RETURNING id`,
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
+          cid,
           certificateNumber,
           userId,
           input.trainingType,
-          attemptId?.id || '',
+          id,
           input.score,
           expiresAt.toISOString().split('T')[0],
         ]
@@ -68,7 +73,7 @@ export const submitQuizProcedure = protectedProcedure
         success: true,
         passed: true,
         score: input.score,
-        certificateId: certificateId?.id,
+        certificateId: cid,
         certificateNumber,
         message: "Congratulations! You have passed the certification quiz. Your certificate is now available.",
       };

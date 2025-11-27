@@ -1,7 +1,7 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { db } from "../../../../../db/client";
 
-export const legalDashboardProcedure = publicProcedure.query(async () => {
+export const legalDashboardProcedure = protectedProcedure.query(async () => {
   const mockMetrics = {
     legalReviewRequired: 5,
     legalReviewThisWeek: 2,

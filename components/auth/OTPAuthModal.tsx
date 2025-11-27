@@ -103,6 +103,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
       onSuccess: async (data) => {
         console.log('OTP verification successful:', data);
         await AsyncStorage.setItem('user', JSON.stringify(data.user));
+        await AsyncStorage.setItem('token', data.token);
         setIsLoading(false);
         setStep('success');
       },

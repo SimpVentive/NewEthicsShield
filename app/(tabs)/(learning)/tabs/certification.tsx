@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { Award, Download, Share2, Calendar, CheckCircle } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface Certificate {
   id: string;
@@ -17,13 +18,24 @@ interface CertificationTabProps {
   trainingType: 'posh' | 'safety';
 }
 
-export default function CertificationTab({ trainingType }: CertificationTabProps) {
+export default  function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
-  
+  const [user, setUser] = React.useState<string | null>(null);
   const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
-
-
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await AsyncStorage.getItem("user"); 
+      console.log("[CertificationTab] Fetched user from storage:", user ? JSON.parse(user) : "None");
+      setUser(user);
+    };
+    fetchUser();
+  }, []);
+  
+  //const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
+
+
+  
 
   const handleDownload = async (certId: string) => {
     try {
@@ -175,7 +187,7 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
               This is to certify that
             </Text>
             <Text style={[styles.certName, { color: theme.colors.foreground }]}>
-              [Employee Name]
+              {user ? JSON.parse(user).name : 'John Doe'}
             </Text>
             <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
               has successfully completed the

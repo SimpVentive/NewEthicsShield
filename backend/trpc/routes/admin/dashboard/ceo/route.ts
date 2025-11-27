@@ -2,7 +2,7 @@ import { protectedProcedure, publicProcedure } from "../../../../create-context"
 import { db } from "../../../../../db/client";
 import { getMySQL } from '../../../../../db/mysql-client';
 
-export const ceoDashboardProcedure = publicProcedure.query(async () => {
+export const ceoDashboardProcedure = protectedProcedure.query(async () => {
   try {
     const mysql = getMySQL();
 
@@ -24,10 +24,10 @@ export const ceoDashboardProcedure = publicProcedure.query(async () => {
       FROM safety_reports`
     );
 
-    const openCases = (complaintsCount?.pending || 0) + (safetyCount?.pending || 0);
-    const openCasesThisWeek = (complaintsCount?.thisWeek || 0) + (safetyCount?.thisWeek || 0);
-    const totalCases = (complaintsCount?.total || 0) + (safetyCount?.total || 0);
-    const resolvedCases = (complaintsCount?.resolved || 0) + (safetyCount?.resolved || 0);
+    const openCases = (parseInt(complaintsCount?.pending || '0') || 0) + (parseInt(safetyCount?.pending || '0') || 0);
+    const openCasesThisWeek = (parseInt(complaintsCount?.thisWeek || '0') || 0) + (parseInt(safetyCount?.thisWeek || '0') || 0);
+    const totalCases = (parseInt(complaintsCount?.total || '0') || 0) + (parseInt(safetyCount?.total || '0') || 0);
+    const resolvedCases = (parseInt(complaintsCount?.resolved || '0') || 0) + (parseInt(safetyCount?.resolved || '0') || 0);
     const slaCompliance = totalCases > 0 ? Math.round((resolvedCases / totalCases) * 100) : 0;
 
     const departmentCases = await mysql.query<{department: string, count: number}>(
@@ -47,6 +47,7 @@ export const ceoDashboardProcedure = publicProcedure.query(async () => {
     const caseTrends = await mysql.query<{month: string, filed: number, resolved: number}>(
       `SELECT 
         DATE_FORMAT(created_date, '%b') as month,
+        DATE_FORMAT(created_date, '%Y') as year,
         SUM(filed) as filed,
         SUM(resolved) as resolved
       FROM (
@@ -64,7 +65,7 @@ export const ceoDashboardProcedure = publicProcedure.query(async () => {
         FROM safety_reports
         WHERE submitted_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
       ) as all_cases
-      GROUP BY created_date, month
+      GROUP BY year, month
       ORDER BY created_date ASC`
     );
 
@@ -89,6 +90,8 @@ export const ceoDashboardProcedure = publicProcedure.query(async () => {
       metrics: {
         openCases,
         openCasesThisWeek,
+        totalCases,
+        resolvedCases,
         slaCompliance,
         slaComplianceChange: 5,
         trainingCompletion: 94,
@@ -110,6 +113,8 @@ export const ceoDashboardProcedure = publicProcedure.query(async () => {
       metrics: {
         openCases: 0,
         openCasesThisWeek: 0,
+        totalCases: 0,
+        resolvedCases: 0,
         slaCompliance: 0,
         slaComplianceChange: 0,
         trainingCompletion: 0,

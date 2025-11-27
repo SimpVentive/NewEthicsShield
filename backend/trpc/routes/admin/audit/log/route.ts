@@ -1,7 +1,7 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
 
-export const logAuditEventProcedure = publicProcedure
+export const logAuditEventProcedure = protectedProcedure
   .input(
     z.object({
       action: z.string(),

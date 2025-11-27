@@ -341,7 +341,7 @@ export default function DashboardScreen() {
                     Date Submitted
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                    {complaintDetailsQuery.data.date}
+                    { complaintDetailsQuery.data.date?.toISOString().split("T")[0] }
                   </Text>
                 </View>
 

@@ -1,7 +1,7 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
 
-export const listCasesProcedure = publicProcedure
+export const listCasesProcedure = protectedProcedure
   .input(
     z.object({
       status: z.enum(['open', 'under_investigation', 'pending_action', 'closed', 'not_taken_up']).optional(),

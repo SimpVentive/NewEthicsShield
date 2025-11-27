@@ -106,36 +106,36 @@ export default function ReportsAnalytics() {
                 <View style={styles.metricIconContainer}>
                   <FileText size={24} color="#3b82f6" />
                 </View>
-                <Text style={styles.metricValue}>{ceoData?.metrics.openCases || 0}</Text>
+                <Text style={styles.metricValue}>{ceoData?.metrics.totalCases || 0}</Text>
                 <Text style={styles.metricLabel}>Total Cases</Text>
-                <View style={styles.metricTrend}>
+                {/* <View style={styles.metricTrend}>
                   <TrendingUp size={14} color="#10b981" />
                   <Text style={[styles.metricTrendText, { color: '#10b981' }]}>+12%</Text>
-                </View>
+                </View> */}
               </View>
 
               <View style={[styles.metricCard, { borderLeftColor: '#f59e0b' }]}>
                 <View style={styles.metricIconContainer}>
                   <Clock size={24} color="#f59e0b" />
                 </View>
-                <Text style={styles.metricValue}>{Math.floor((ceoData?.metrics.openCases || 0) * 0.3)}</Text>
+                <Text style={styles.metricValue}>{Math.floor((ceoData?.metrics.openCases || 0))}</Text>
                 <Text style={styles.metricLabel}>Pending</Text>
-                <View style={styles.metricTrend}>
+                {/* <View style={styles.metricTrend}>
                   <TrendingDown size={14} color="#ef4444" />
                   <Text style={[styles.metricTrendText, { color: '#ef4444' }]}>-5%</Text>
-                </View>
+                </View> */}
               </View>
 
               <View style={[styles.metricCard, { borderLeftColor: '#10b981' }]}>
                 <View style={styles.metricIconContainer}>
                   <CheckCircle size={24} color="#10b981" />
                 </View>
-                <Text style={styles.metricValue}>{Math.floor((ceoData?.metrics.openCases || 0) * 0.6)}</Text>
+                <Text style={styles.metricValue}>{Math.floor((ceoData?.metrics.resolvedCases || 0))}</Text>
                 <Text style={styles.metricLabel}>Resolved</Text>
-                <View style={styles.metricTrend}>
+                {/* <View style={styles.metricTrend}>
                   <TrendingUp size={14} color="#10b981" />
                   <Text style={[styles.metricTrendText, { color: '#10b981' }]}>+8%</Text>
-                </View>
+                </View> */}
               </View>
 
               <View style={[styles.metricCard, { borderLeftColor: '#ef4444' }]}>
@@ -144,10 +144,10 @@ export default function ReportsAnalytics() {
                 </View>
                 <Text style={styles.metricValue}>{ceoData?.priorityCases.filter((p) => p.risk === 'High').length || 0}</Text>
                 <Text style={styles.metricLabel}>Critical</Text>
-                <View style={styles.metricTrend}>
+                {/* <View style={styles.metricTrend}>
                   <TrendingDown size={14} color="#10b981" />
                   <Text style={[styles.metricTrendText, { color: '#10b981' }]}>-15%</Text>
-                </View>
+                </View> */}
               </View>
             </View>
           </View>

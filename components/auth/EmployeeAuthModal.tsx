@@ -69,6 +69,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
         console.log('Login successful, no 2FA required');
         if (data.user) {
           await AsyncStorage.setItem('user', JSON.stringify(data.user));
+          await AsyncStorage.setItem('token', data.token);
         }
         onClose();
         router.push('/welcome');
@@ -134,6 +135,10 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
 
       if (result) {
         setIsLoading(false);
+        if (result.user) {
+          await AsyncStorage.setItem('user', JSON.stringify(result.user));
+          await AsyncStorage.setItem('token', result.token);
+        }
         console.log('2FA verification successful');
         onClose();
         router.push('/welcome');

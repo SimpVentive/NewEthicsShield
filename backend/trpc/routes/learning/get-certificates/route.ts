@@ -1,8 +1,8 @@
-import { protectedProcedure } from "../../../create-context";
+import { protectedProcedure, userProcedure } from "../../../create-context";
 import { z } from "zod";
 import { getMySQL } from "@/backend/db/mysql-client";
 
-export const getCertificatesProcedure = protectedProcedure
+export const getCertificatesProcedure = userProcedure
   .input(
     z.object({
       trainingType: z.enum(["posh", "safety"]).optional(),

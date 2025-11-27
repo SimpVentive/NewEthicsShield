@@ -2,7 +2,7 @@ import { protectedProcedure, publicProcedure } from "../../../../create-context"
 import { z } from "zod";
 import { getMySQL } from "../../../../../db/mysql-client";
 
-export const listUsersProcedure = publicProcedure
+export const listUsersProcedure = protectedProcedure
   .input(
     z.object({
       role: z.enum(['employee', 'vendor', 'contractor', 'supplier', 'customer', 'ex-employee', 'icc_member', 'presiding_officer', 'admin', 'ceo', 'chro', 'legal', 'case_manager']).optional(),

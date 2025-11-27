@@ -1,7 +1,7 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
 
-export const complaintsDetailProcedure = publicProcedure
+export const complaintsDetailProcedure = protectedProcedure
   .input(
     z.object({
       filter: z.enum(['all', 'active', 'resolved', 'overdue']),

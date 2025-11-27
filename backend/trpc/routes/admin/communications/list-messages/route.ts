@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "../../../../../db/client";
 import { getMySQL } from "../../../../../db/mysql-client";
 
-export const listMessagesProcedure = publicProcedure
+export const listMessagesProcedure = protectedProcedure
   .input(
     z.object({
       complaintId: z.string().optional(),

@@ -64,17 +64,9 @@ export default function CaseDetailScreen() {
     ...(data?.findings ? [{ label: 'Investigation', value: 'findings' as TabType }] : []),
     { label: 'Update Tracker', value: 'tracker' },
   ];
-
+  
   const statusOptions = [
-    'Submitted',
-    'Acknowledged',
-    'Under Investigation',
-    'Evidence Collection',
-    'Committee Review',
-    'Hearing Scheduled',
-    'Final Report',
-    'Action Taken',
-    'Closed'
+    'pending','acknowledged','conciliation_requested','under_investigation','investigation_completed','action_recommended','action_taken','closed','dismissed','withdrawn','resolved'
   ];
 
   const handleUpdateTracker = () => {
