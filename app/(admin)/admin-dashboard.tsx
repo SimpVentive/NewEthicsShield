@@ -49,6 +49,8 @@ export default function AdminDashboard() {
     refetchInterval: 30000,
   });
 
+  const { data: statsData, isLoading: loadingStats } = trpc.admin.dashboard.stats.useQuery({ timeFilter });
+
   React.useEffect(() => {
     if (newComplaintsData && newComplaintsData.total > 0) {
       Animated.sequence([
@@ -76,32 +78,44 @@ export default function AdminDashboard() {
     }
   }, [newComplaintsData?.total]);
   
-  const [stats] = useState({
-    totalComplaints: 147,
-    activeInvestigations: 82,
-    avgResolutionDays: 37,
-    resolvedCases: 62,
-    overdueHighPriority: 8,
-    complianceRate: 94,
-    totalUsers: 1247,
-    trainingsCompleted: 892,
-  });
+  const stats = statsData?.stats || {
+    totalComplaints: 0,
+    activeInvestigations: 0,
+    avgResolutionDays: 0,
+    resolvedCases: 0,
+    overdueHighPriority: 0,
+    complianceRate: 0,
+    totalUsers: 0,
+    trainingsCompleted: 0,
+  };
 
-  const [categoryData] = useState<CategoryData[]>([
-    { name: 'POSH', count: 45, color: '#3b82f6', trend: 12, icon: AlertTriangle },
-    { name: 'Financial Fraud', count: 38, color: '#8b5cf6', trend: -5, icon: Users },
-    { name: 'Discrimination', count: 25, color: '#f59e0b', trend: 8, icon: Shield },
-    { name: 'Harassment', count: 20, color: '#ef4444', trend: -3, icon: AlertCircle },
-    { name: 'Retaliation', count: 12, color: '#10b981', trend: 15, icon: FileText },
-    { name: 'Policy Violation', count: 7, color: '#06b6d4', trend: 5, icon: FileText },
-  ]);
+  const categoryData: CategoryData[] = (statsData?.categoryData || []).map((cat: any) => ({
+    name: cat.name,
+    count: cat.count,
+    color: cat.color,
+    trend: cat.trend,
+    icon: getIconForCategory(cat.name),
+  }));
 
-  const [trendData] = useState<TrendData[]>([
-    { period: 'Jan', filed: 45, resolved: 38, pending: 7 },
-    { period: 'Feb', filed: 52, resolved: 41, pending: 11 },
-    { period: 'Mar', filed: 48, resolved: 45, pending: 3 },
-    { period: 'Apr', filed: 42, resolved: 40, pending: 2 },
-  ]);
+  const trendData: TrendData[] = (statsData?.trendData || []).map((item: any) => ({
+    period: item.month || item.period || '',
+    filed: item.filed || 0,
+    resolved: item.resolved || 0,
+    pending: item.pending || 0,
+  }));
+
+  function getIconForCategory(category: string) {
+    const iconMap: Record<string, any> = {
+      'POSH': AlertTriangle,
+      'Financial Fraud': Shield,
+      'Discrimination': AlertCircle,
+      'Harassment': AlertCircle,
+      'Retaliation': Shield,
+      'Policy Violation': FileText,
+      'Safety': AlertCircle,
+    };
+    return iconMap[category] || AlertCircle;
+  }
 
   const timeFilters: { label: string; value: TimeFilter }[] = [
     { label: '7 Days', value: '7d' },

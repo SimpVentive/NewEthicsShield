@@ -66,6 +66,7 @@ import { caseDetailProcedure } from "./routes/admin/dashboard/case-detail/route"
 import { getNewComplaintsProcedure } from "./routes/admin/dashboard/new-complaints/route";
 import { listMessagesProcedure, sendMessageProcedure as adminSendMessage } from "./routes/admin/communications/list-messages/route";
 import { listDocumentsProcedure } from "./routes/admin/documents/list-documents/route";
+import { dashboardStatsProcedure } from "./routes/admin/dashboard/stats/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -146,6 +147,7 @@ export const appRouter = createTRPCRouter({
       updateStatus: updateCaseStatusProcedure,
     }),
     dashboard: createTRPCRouter({
+      stats: dashboardStatsProcedure,
       ceo: ceoDashboardProcedure,
       chro: chroDashboardProcedure,
       legal: legalDashboardProcedure,
