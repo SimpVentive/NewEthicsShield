@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Pressable,Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
   Shield, 
@@ -116,7 +116,11 @@ export default function LandingScreen() {
         <View style={styles.hero}>
           <View style={styles.logoContainer}>
             <View style={styles.logoCircle}>
-              <Shield size={56} color="#ffffff" strokeWidth={2.5} />
+              <Image 
+              source={require('../assets/images/logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
             </View>
             <Text style={styles.title}>Aparna EthicsShield</Text>
             <Text style={styles.subtitle}>
@@ -310,10 +314,16 @@ const styles = StyleSheet.create({
   logoCircle: {
     width: 100,
     height: 100,
-    borderRadius: 50,
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  logo: {
+    width: 100,
+    height: 100,
+    marginBottom: 0,
     borderWidth: 3,
     borderColor: 'rgba(255, 255, 255, 0.3)',
   },

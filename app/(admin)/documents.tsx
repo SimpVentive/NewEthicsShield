@@ -23,8 +23,9 @@ export default function Documents() {
   });
 
   const filteredDocuments = data?.documents.filter((doc) =>
-    doc.fileName.toLowerCase().includes(searchText.toLowerCase()) ||
-    doc.category.toLowerCase().includes(searchText.toLowerCase())
+    doc.fileName.toLowerCase().includes(searchText.toLowerCase())
+  // ||
+    //doc.category.toLowerCase().includes(searchText.toLowerCase())
   );
 
   const getFileIcon = (fileType: string) => {
@@ -102,7 +103,7 @@ export default function Documents() {
                     <FileIcon size={24} color="#1e3a8a" />
                     <View style={styles.docHeaderText}>
                       <Text style={styles.docFileName}>{doc.fileName}</Text>
-                      <Text style={styles.docCategory}>{doc.category}</Text>
+                      {/* <Text style={styles.docCategory}>{doc.category}</Text> */}
                     </View>
                     {doc.isAdmissible && (
                       <View style={styles.admissibleBadge}>

@@ -78,11 +78,12 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
           useNativeDriver: true,
         }),
       ]).start();
-
-      setTimeout(() => {
+      handleClose();
+      router.push('/welcome');
+      /*setTimeout(() => {
         handleClose();
         router.push('/welcome');
-      }, 2000);
+      }, 2000);*/
     }
   }, [step, router]);
 

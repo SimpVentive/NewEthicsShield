@@ -14,11 +14,11 @@ interface Complaint {
   date: string;
   type: string;
   evidence: string;
-  status: 'pending' | 'investigating' | 'resolved' | 'closed';
+  status: 'pending' | 'under_investigation' | 'resolved' | 'closed';
 }
 
 export default function DashboardScreen() {
-  const { isAuthenticated,user } = useAuth();
+  const { isAuthenticated,user,isLoading } = useAuth();
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -26,12 +26,12 @@ export default function DashboardScreen() {
   const [selectedComplaint, setSelectedComplaint] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   useEffect(() => {
-      if (!isAuthenticated) {
+      if (isLoading) return; // wait for Auth to initialize
+  
+      if (!isAuthenticated || !user || user.role == 'admin') {
         router.replace('/');
-      } else {
-        console.log('User is authenticated:', user?.id);
       }
-    }, [isAuthenticated, router, user?.id]);
+  }, [isLoading, isAuthenticated, user]);
     
   const userId = user?.id || '';
 
@@ -62,7 +62,7 @@ export default function DashboardScreen() {
     switch (status) {
       case 'pending':
         return '#ef4444';
-      case 'investigating':
+      case 'under_investigation':
         return '#f59e0b';
       case 'resolved':
         return '#10b981';
@@ -77,7 +77,7 @@ export default function DashboardScreen() {
     switch (status) {
       case 'pending':
         return t.complaint.notTakenUp;
-      case 'investigating':
+      case 'under_investigation':
         return t.complaint.underInvestigation;
       case 'resolved':
         return t.complaint.resolved;
@@ -92,7 +92,7 @@ export default function DashboardScreen() {
     switch (status) {
       case 'pending':
         return Clock;
-      case 'investigating':
+      case 'under_investigation':
         return AlertCircle;
       case 'resolved':
         return CheckCircle;
@@ -107,7 +107,7 @@ export default function DashboardScreen() {
 
   const groupedComplaints = {
     pending: complaints.filter(c => c.status === 'pending'),
-    investigating: complaints.filter(c => c.status === 'investigating'),
+    investigating: complaints.filter(c => c.status === 'under_investigation'),
     resolved: complaints.filter(c => c.status === 'resolved'),
     closed: complaints.filter(c => c.status === 'closed'),
   };

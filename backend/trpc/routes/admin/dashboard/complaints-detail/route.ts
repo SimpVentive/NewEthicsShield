@@ -13,7 +13,16 @@ export const complaintsDetailProcedure = protectedProcedure
   )
   .query(async ({ input }) => {
     const { filter, timeFilter = '30d', category, location, sortBy } = input;
+    console.log(category);
+    const parsed = JSON.parse(category || "[]");
 
+    if (Array.isArray(parsed)) {
+      parsed.forEach(item => {
+        console.log(item.id);
+      });
+    } else {
+      console.log("Invalid category format", parsed);
+    }
     const mockComplaintsByCategory = [
       { category: 'POSH', count: 45, percentage: 30.6 },
       { category: 'Financial Fraud', count: 38, percentage: 25.9 },
@@ -150,6 +159,8 @@ export const complaintsDetailProcedure = protectedProcedure
         investigator: 'Security Team',
       },
     ];
+
+    
 
     const filteredCases = mockCases.filter(c => {
       if (category && c.category !== category) return false;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,13 +6,21 @@ import { FileText, ChevronRight } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { useAuth } from '@/hooks/auth-store';
 
 export default function ReportStartScreen() {
+  const { isAuthenticated,user } = useAuth();
   const { theme } = useTheme();
   const { setReportType } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-
+  useEffect(() => {
+        if (!isAuthenticated) {
+          router.replace('/');
+        } else {
+          console.log('User is authenticated:', user?.id);
+        }
+  }, [isAuthenticated, router, user?.id]);
   const handleComplaintReport = () => {
     console.log('Starting complaint report');
     setReportType('complaint');

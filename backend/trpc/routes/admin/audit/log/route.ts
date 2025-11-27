@@ -36,7 +36,7 @@ export const logAuditEventProcedure = protectedProcedure
     };
   });
 
-export const getAuditLogsProcedure = publicProcedure
+export const getAuditLogsProcedure = protectedProcedure
   .input(
     z.object({
       userId: z.string().optional(),

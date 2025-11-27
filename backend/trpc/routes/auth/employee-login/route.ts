@@ -101,6 +101,16 @@ export const employeeLoginProcedure = publicProcedure
         await mysql.execute(`INSERT INTO two_factor_codes (user_id, code, delivery_method, expires_at, created_at) VALUES (?, ?, ?, ?, NOW())`, [user.id, otp.toString(), 'app', expiresAtIST]);
         console.log("[Auth] ⚠️  FOR TESTING ONLY - 2FA Code:", otp);
       }
+      else{
+        // Generate login token
+            const token = crypto.randomBytes(32).toString("hex");
+        
+            await mysql.execute(
+              `INSERT INTO auth_tokens (user_id, token, expires_at)
+               VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))`,
+              [user.id, token]
+            );
+      }
       return {
         success: true,
         require2FA: user.two_factor_enabled,

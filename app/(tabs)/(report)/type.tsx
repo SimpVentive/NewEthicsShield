@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,8 +11,10 @@ import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { complaintCategories, Category, SubCategory } from '@/constants/complaintCategories';
 import { safetyCategories } from '@/constants/safetyCategories';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import { useAuth } from '@/hooks/auth-store';
 
 export default function ComplaintTypeScreen() {
+  const { isAuthenticated,user } = useAuth();
   const { t, language } = useLanguage();
   const { theme } = useTheme();
   const { formData, updateCategory, updateSafetyCategories } = useComplaint();
@@ -21,6 +23,14 @@ export default function ComplaintTypeScreen() {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState<SubCategory | null>(null);
   const [selectedSafetyCategories, setSelectedSafetyCategories] = useState<{id: string; name: string}[]>([]);
+
+  useEffect(() => {
+        if (!isAuthenticated) {
+          router.replace('/');
+        } else {
+          console.log('User is authenticated:', user?.id);
+        }
+      }, [isAuthenticated, router, user?.id]);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings, LogOutIcon } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/hooks/auth-store';
 
 const windowWidth = Dimensions.get('window').width;
 const isTablet = windowWidth >= 768;
@@ -41,10 +42,18 @@ interface NewComplaint {
 }
 
 export default function AdminDashboard() {
+  const { isAuthenticated,user,logout,isLoading  } = useAuth();
   const router = useRouter();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
   const [bellAnimation] = useState(new Animated.Value(0));
-  
+  useEffect(() => {
+    if (isLoading) return; // wait for Auth to initialize
+
+    if (!isAuthenticated || !user || user.role !== 'admin') {
+      router.replace('/');
+    }
+  }, [isLoading, isAuthenticated, user]);
+
   const { data: newComplaintsData, isLoading: loadingNewComplaints } = trpc.admin.dashboard.newComplaints.useQuery(undefined, {
     refetchInterval: 30000,
   });
@@ -116,6 +125,11 @@ export default function AdminDashboard() {
     };
     return iconMap[category] || AlertCircle;
   }
+  const handleLogout = () => {
+    console.log('User logging out');
+    logout();
+    router.replace('/');
+  };
 
   const timeFilters: { label: string; value: TimeFilter }[] = [
     { label: '7 Days', value: '7d' },
@@ -487,7 +501,12 @@ export default function AdminDashboard() {
             <TouchableOpacity
               key={index}
               style={[styles.menuCard, isTablet && styles.menuCardTablet]}
-              onPress={() => router.push(item.route as any)}
+              onPress={() =>
+                item.label === 'Logout'
+                  ? handleLogout()
+                  : router.push(item.route as any)
+              }
+
               activeOpacity={0.7}
             >
               <View style={[styles.menuIconContainer, { backgroundColor: `${item.color}15` }]}>

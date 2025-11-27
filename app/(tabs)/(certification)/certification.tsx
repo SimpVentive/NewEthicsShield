@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useRouter } from 'expo-router';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -10,8 +11,15 @@ import { useAuth } from '@/hooks/auth-store';
 export default function CertificationScreen() {
   const { theme } = useTheme();
   const { t } = useLanguage();
-  const { user } = useAuth();
-  
+  const { isAuthenticated,user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+          if (!isAuthenticated) {
+            router.replace('/');
+          } else {
+            console.log('User is authenticated:', user?.id);
+          }
+        }, [isAuthenticated, router, user?.id]);
   const certificatesQuery = trpc.learning.getCertificates.useQuery(undefined, {
     enabled: !!user,
   });

@@ -76,13 +76,20 @@ export const verifyOTPProcedure = publicProcedure
       [input.sessionId]
     );
 
-    const token = crypto.randomBytes(32).toString('hex');
+    //const token = crypto.randomBytes(32).toString('hex');
     const userId = crypto.randomUUID();
     const user = await mysql.queryOne<any>(
       `SELECT id, email, name, phone, role, two_factor_secret FROM users WHERE phone = ? AND role  = ? AND is_active = TRUE`,
       [otpRecord.phone_number, otpRecord.user_role]
     );
+    // Generate login token
+    const token = crypto.randomBytes(32).toString("hex");
 
+    await mysql.execute(
+      `INSERT INTO auth_tokens (user_id, token, expires_at)
+        VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))`,
+      [user.id, token]
+    );
     console.log("[OTP] OTP verified successfully for:", otpRecord.phone_number);
 
     return {
