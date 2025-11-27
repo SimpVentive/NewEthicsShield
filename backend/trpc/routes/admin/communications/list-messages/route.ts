@@ -1,6 +1,7 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
 import { db } from "../../../../../db/client";
+import { getMySQL } from "../../../../../db/mysql-client";
 
 export const listMessagesProcedure = publicProcedure
   .input(
@@ -14,78 +15,75 @@ export const listMessagesProcedure = publicProcedure
   )
   .query(async ({ input }) => {
     console.log('[Admin] Fetching messages:', input);
+    const mysql = getMySQL();
+    const offset = (input.page - 1) * input.limit;
 
-    try {
-      const messages = await db.getMessages({
-        complaintId: input.complaintId,
-        userId: input.userId,
-        messageType: input.messageType,
+    let query = `
+      SELECT m.*, 
+             c.complaint_id as case_id,
+             sender.name as sender_name, sender.role as sender_role,
+             recipient.name as recipient_name, recipient.role as recipient_role
+      FROM messages m
+      LEFT JOIN complaints c ON m.complaint_id = c.id
+      LEFT JOIN users sender ON m.sender_id = sender.id
+      LEFT JOIN users recipient ON m.recipient_id = recipient.id
+      WHERE 1=1
+    `;
+    const params: any[] = [];
+
+    if (input.complaintId) {
+      query += ' AND c.complaint_id = ?';
+      params.push(input.complaintId);
+    }
+
+    if (input.userId) {
+      query += ' AND (m.sender_id = ? OR m.recipient_id = ?)';
+      params.push(input.userId, input.userId);
+    }
+
+    if (input.messageType !== 'all') {
+      query += ' AND m.message_type = ?';
+      params.push(input.messageType);
+    }
+
+    const countQuery = `SELECT COUNT(*) as total FROM (${query}) as counted`;
+    const totalResult = await mysql.queryOne<any>(countQuery, params);
+    const total = totalResult?.total || 0;
+
+    query += ' ORDER BY m.sent_at DESC LIMIT ? OFFSET ?';
+    params.push(input.limit, offset);
+
+    const messages = await mysql.query<any>(query, params);
+
+    return {
+      messages: messages.map((m: any) => ({
+        id: m.id,
+        complaintId: m.complaint_id,
+        caseId: m.case_id,
+        sender: {
+          id: m.sender_id,
+          name: m.sender_name || 'Unknown',
+          role: m.sender_role || 'user',
+        },
+        recipient: {
+          id: m.recipient_id,
+          name: m.recipient_name || 'Unknown',
+          role: m.recipient_role || 'user',
+        },
+        subject: m.subject,
+        message: m.message,
+        messageType: m.message_type,
+        status: m.status,
+        sentAt: m.sent_at,
+        readAt: m.read_at,
+      })),
+      pagination: {
         page: input.page,
         limit: input.limit,
-      });
-
-      return {
-        messages: messages.data,
-        pagination: messages.pagination,
-      };
-    } catch (error) {
-      console.error('[Admin] Error fetching messages:', error);
-      
-      const mockMessages = [
-        {
-          id: 'MSG_001',
-          complaintId: 'COMP_12345',
-          caseId: 'CASE_001',
-          sender: {
-            id: 'USER_001',
-            name: 'Ramesh Kumar',
-            role: 'investigator',
-          },
-          recipient: {
-            id: 'USER_002',
-            name: 'Priya Sharma',
-            role: 'complainant',
-          },
-          subject: 'Case Update Required',
-          message: 'Please provide additional details regarding the incident.',
-          messageType: 'external' as const,
-          status: 'delivered' as const,
-          sentAt: new Date(Date.now() - 86400000).toISOString(),
-          readAt: new Date(Date.now() - 43200000).toISOString(),
-        },
-        {
-          id: 'MSG_002',
-          complaintId: 'COMP_12346',
-          caseId: 'CASE_002',
-          sender: {
-            id: 'ADMIN_001',
-            name: 'Admin User',
-            role: 'admin',
-          },
-          recipient: {
-            id: 'USER_003',
-            name: 'ICC Member',
-            role: 'icc_member',
-          },
-          subject: 'New Case Assignment',
-          message: 'You have been assigned to investigate CASE_002.',
-          messageType: 'internal' as const,
-          status: 'delivered' as const,
-          sentAt: new Date(Date.now() - 172800000).toISOString(),
-          readAt: null,
-        },
-      ];
-
-      return {
-        messages: mockMessages,
-        pagination: {
-          page: input.page,
-          limit: input.limit,
-          total: mockMessages.length,
-          totalPages: Math.ceil(mockMessages.length / input.limit),
-        },
-      };
-    }
+        total,
+        totalPages: Math.ceil(total / input.limit),
+      },
+    };
   });
 
 export const sendMessageProcedure = protectedProcedure

@@ -46,11 +46,11 @@ export default function CaseDetailScreen() {
     caseId,
   });
 
-  const { data: availableMembers } = trpc.admin.cases.getAvailableCommitteeMembers.useQuery({});
-  const { data: validation } = trpc.admin.cases.validateCommittee.useQuery({ complaintId: caseId });
-  
-  const addMemberMutation = trpc.admin.cases.addCommitteeMember.useMutation();
-  const removeMemberMutation = trpc.admin.cases.removeCommitteeMember.useMutation();
+  const updateStatusMutation = trpc.admin.cases.updateStatus.useMutation({
+    onSuccess: () => {
+      refetch();
+    },
+  });
 
   const data = caseData;
 
@@ -83,16 +83,25 @@ export default function CaseDetailScreen() {
       return;
     }
 
-    console.log('Updating tracker:', {
-      caseId,
-      update: trackerUpdateText,
-      timestamp: new Date().toISOString(),
-    });
-
-    Alert.alert(
-      'Success',
-      'Case tracker updated successfully',
-      [{ text: 'OK', onPress: () => setTrackerUpdateText('') }]
+    updateStatusMutation.mutate(
+      {
+        caseId,
+        status: '',
+        notes: trackerUpdateText,
+        updateType: 'progress',
+      },
+      {
+        onSuccess: () => {
+          Alert.alert(
+            'Success',
+            'Progress update added successfully',
+            [{ text: 'OK', onPress: () => setTrackerUpdateText('') }]
+          );
+        },
+        onError: (error) => {
+          Alert.alert('Error', error.message || 'Failed to add progress update');
+        },
+      }
     );
   };
 
@@ -102,16 +111,25 @@ export default function CaseDetailScreen() {
       return;
     }
 
-    console.log('Updating status:', {
-      caseId,
-      newStatus: selectedStatus,
-      timestamp: new Date().toISOString(),
-    });
-
-    Alert.alert(
-      'Success',
-      `Status updated to "${selectedStatus}"`,
-      [{ text: 'OK', onPress: () => setIsEditingStatus(false) }]
+    updateStatusMutation.mutate(
+      {
+        caseId,
+        status: selectedStatus,
+        notes: `Status changed to ${selectedStatus}`,
+        updateType: 'status',
+      },
+      {
+        onSuccess: () => {
+          Alert.alert(
+            'Success',
+            `Status updated to "${selectedStatus}"`,
+            [{ text: 'OK', onPress: () => setIsEditingStatus(false) }]
+          );
+        },
+        onError: (error) => {
+          Alert.alert('Error', error.message || 'Failed to update status');
+        },
+      }
     );
   };
 
@@ -124,6 +142,18 @@ export default function CaseDetailScreen() {
             <Text style={styles.infoLabel}>Case ID</Text>
             <Text style={styles.infoValue}>{data?.caseId}</Text>
           </View>
+          {data?.complainant.employeeId && data.complainant.employeeId !== 'Hidden' && (
+            <View style={styles.infoItem}>
+              <Text style={styles.infoLabel}>Employee ID</Text>
+              <Text style={styles.infoValue}>{data.complainant.employeeId}</Text>
+            </View>
+          )}
+          {data?.complainant.email && data.complainant.email !== 'Hidden' && (
+            <View style={styles.infoItem}>
+              <Text style={styles.infoLabel}>Email</Text>
+              <Text style={styles.infoValue}>{data.complainant.email}</Text>
+            </View>
+          )}
           <View style={styles.infoItem}>
             <Text style={styles.infoLabel}>Category</Text>
             <Text style={styles.infoValue}>{data?.category}</Text>
@@ -220,24 +250,35 @@ export default function CaseDetailScreen() {
         )}
       </View>
 
-      {data?.investigator && (
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Investigator</Text>
-        <View style={styles.investigatorCard}>
-          <Text style={styles.investigatorName}>{data?.investigator.name}</Text>
-          <Text style={styles.investigatorExp}>{data?.investigator.experience}</Text>
-          <View style={styles.investigatorContact}>
-            <View style={styles.contactItem}>
-              <Phone size={14} color="#6b7280" />
-              <Text style={styles.contactText}>{data?.investigator.phone}</Text>
+      {data?.peopleInvolved && data.peopleInvolved.length > 0 && (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>People Involved</Text>
+          {data.peopleInvolved.map((person: any, index: number) => (
+            <View key={index} style={styles.partyCard}>
+              <Text style={styles.partyName}>{person.name}</Text>
+              <View style={styles.partyDetails}>
+                {person.department && (
+                  <View style={styles.partyDetail}>
+                    <Building2 size={14} color="#6b7280" />
+                    <Text style={styles.partyDetailText}>{person.department}</Text>
+                  </View>
+                )}
+                {person.designation && (
+                  <View style={styles.partyDetail}>
+                    <Briefcase size={14} color="#6b7280" />
+                    <Text style={styles.partyDetailText}>{person.designation}</Text>
+                  </View>
+                )}
+                {person.location && (
+                  <View style={styles.partyDetail}>
+                    <Building2 size={14} color="#6b7280" />
+                    <Text style={styles.partyDetailText}>{person.location}</Text>
+                  </View>
+                )}
+              </View>
             </View>
-            <View style={styles.contactItem}>
-              <Mail size={14} color="#6b7280" />
-              <Text style={styles.contactText}>{data?.investigator.email}</Text>
-            </View>
-          </View>
+          ))}
         </View>
-      </View>
       )}
     </View>
   );

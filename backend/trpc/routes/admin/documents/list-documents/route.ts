@@ -1,6 +1,6 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
-import { db } from "../../../../../db/client";
+import { getMySQL } from "../../../../../db/mysql-client";
 
 export const listDocumentsProcedure = publicProcedure
   .input(
@@ -13,88 +13,59 @@ export const listDocumentsProcedure = publicProcedure
   )
   .query(async ({ input }) => {
     console.log('[Admin] Fetching documents:', input);
+    const mysql = getMySQL();
+    const offset = (input.page - 1) * input.limit;
 
-    try {
-      const documents = await db.getDocuments({
-        complaintId: input.complaintId,
-        fileType: input.fileType,
+    let query = `
+      SELECT d.*, c.complaint_id as case_id, u.name as uploaded_by_name
+      FROM documents d
+      LEFT JOIN complaints c ON d.complaint_id = c.id
+      LEFT JOIN users u ON d.uploaded_by = u.id
+      WHERE 1=1
+    `;
+    const params: any[] = [];
+
+    if (input.complaintId) {
+      query += ' AND c.complaint_id = ?';
+      params.push(input.complaintId);
+    }
+
+    if (input.fileType) {
+      query += ' AND d.file_type LIKE ?';
+      params.push(`%${input.fileType}%`);
+    }
+
+    const countQuery = `SELECT COUNT(*) as total FROM (${query}) as counted`;
+    const totalResult = await mysql.queryOne<any>(countQuery, params);
+    const total = totalResult?.total || 0;
+
+    query += ' ORDER BY d.upload_date DESC LIMIT ? OFFSET ?';
+    params.push(input.limit, offset);
+
+    const documents = await mysql.query<any>(query, params);
+
+    return {
+      documents: documents.map((d: any) => ({
+        id: d.id,
+        complaintId: d.complaint_id,
+        caseId: d.case_id,
+        fileName: d.file_name,
+        fileType: d.file_type,
+        fileSize: d.file_size,
+        filePath: d.file_path,
+        uploadDate: d.upload_date,
+        uploadedBy: {
+          id: d.uploaded_by,
+          name: d.uploaded_by_name || 'Unknown',
+        },
+        isAdmissible: d.is_admissible,
+        category: d.category,
+      })),
+      pagination: {
         page: input.page,
         limit: input.limit,
-      });
-
-      return {
-        documents: documents.data,
-        pagination: documents.pagination,
-      };
-    } catch (error) {
-      console.error('[Admin] Error fetching documents:', error);
-      
-      const mockDocuments = [
-      {
-        id: 'DOC_001',
-        complaintId: 'COMP_12345',
-        caseId: 'CASE_001',
-        fileName: 'evidence_photo_001.jpg',
-        fileType: 'image/jpeg',
-        fileSize: 2458000,
-        uploadDate: new Date(Date.now() - 86400000).toISOString(),
-        uploadedBy: {
-          id: 'USER_001',
-          name: 'Ramesh Kumar',
-        },
-        isAdmissible: true,
-        category: 'Evidence',
+        total,
+        totalPages: Math.ceil(total / input.limit),
       },
-      {
-        id: 'DOC_002',
-        complaintId: 'COMP_12346',
-        caseId: 'CASE_002',
-        fileName: 'witness_statement.pdf',
-        fileType: 'application/pdf',
-        fileSize: 1024000,
-        uploadDate: new Date(Date.now() - 172800000).toISOString(),
-        uploadedBy: {
-          id: 'USER_002',
-          name: 'Priya Sharma',
-        },
-        isAdmissible: true,
-        category: 'Witness Statement',
-      },
-      {
-        id: 'DOC_003',
-        complaintId: 'COMP_12347',
-        caseId: 'CASE_003',
-        fileName: 'investigation_report.docx',
-        fileType: 'application/msword',
-        fileSize: 3145728,
-        uploadDate: new Date(Date.now() - 259200000).toISOString(),
-        uploadedBy: {
-          id: 'ADMIN_001',
-          name: 'Admin User',
-        },
-        isAdmissible: false,
-        category: 'Report',
-      },
-    ];
-
-      let filteredDocuments = mockDocuments;
-
-      if (input.complaintId) {
-        filteredDocuments = filteredDocuments.filter((doc) => doc.complaintId === input.complaintId);
-      }
-
-      if (input.fileType) {
-        filteredDocuments = filteredDocuments.filter((doc) => doc.fileType.includes(input.fileType!));
-      }
-
-      return {
-        documents: filteredDocuments,
-        pagination: {
-          page: input.page,
-          limit: input.limit,
-          total: filteredDocuments.length,
-          totalPages: Math.ceil(filteredDocuments.length / input.limit),
-        },
-      };
-    }
+    };
   });

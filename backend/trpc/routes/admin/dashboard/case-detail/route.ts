@@ -1,5 +1,6 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
 import { z } from "zod";
+import { getMySQL } from "../../../../../db/mysql-client";
 
 export const caseDetailProcedure = publicProcedure
   .input(
@@ -9,182 +10,161 @@ export const caseDetailProcedure = publicProcedure
   )
   .query(async ({ input }) => {
     const { caseId } = input;
+    const mysql = getMySQL();
 
-    const mockCaseDetail = {
-      id: '1',
-      caseId: caseId,
-      category: 'POSH',
-      title: 'Sexual harassment complaint - Sales Department',
-      description: 'Complainant reported unwanted advances and inappropriate comments by supervisor during team meetings and private conversations.',
-      status: 'Under Investigation',
-      priority: 'High',
-      severity: 'Severe',
-      location: 'Mumbai HQ',
-      department: 'Sales',
-      createdAt: '2024-01-15T10:30:00Z',
-      updatedAt: '2024-02-28T14:20:00Z',
-      daysOpen: 45,
-      slaDeadline: '2024-02-14',
-      slaStatus: 'Breached',
-      
+    const complaint = await mysql.queryOne<any>(
+      `SELECT c.*, u.name as complainant_name, u.employee_id, u.email as complainant_email, 
+              u.department as complainant_department, u.designation as complainant_designation
+       FROM complaints c
+       LEFT JOIN users u ON c.user_id = u.id
+       WHERE c.complaint_id = ?`,
+      [caseId]
+    );
+
+    if (!complaint) {
+      throw new Error('Case not found');
+    }
+
+    const timeline = await mysql.query<any>(
+      `SELECT event_type as event, description, performed_by_user_id, event_date as date
+       FROM complaint_timeline
+       WHERE complaint_id = ?
+       ORDER BY event_date ASC`,
+      [complaint.id]
+    );
+
+    const timelineWithActors = await Promise.all(
+      timeline.map(async (t: any) => {
+        let actorName = 'System';
+        if (t.performed_by_user_id) {
+          const actor = await mysql.queryOne<any>(
+            'SELECT name FROM users WHERE id = ?',
+            [t.performed_by_user_id]
+          );
+          actorName = actor?.name || 'Unknown';
+        }
+        return {
+          date: t.date,
+          event: t.event,
+          description: t.description || '',
+          actor: actorName,
+        };
+      })
+    );
+
+    const inquiry = await mysql.queryOne<any>(
+      'SELECT * FROM inquiries WHERE complaint_id = ?',
+      [complaint.id]
+    );
+
+    let committee = [];
+    if (inquiry && inquiry.inquiry_committee_members) {
+      try {
+        const memberIds = typeof inquiry.inquiry_committee_members === 'string'
+          ? JSON.parse(inquiry.inquiry_committee_members)
+          : inquiry.inquiry_committee_members;
+        
+        if (Array.isArray(memberIds) && memberIds.length > 0) {
+          const placeholders = memberIds.map(() => '?').join(',');
+          committee = await mysql.query<any>(
+            `SELECT id, name, email, phone, role, designation 
+             FROM users 
+             WHERE id IN (${placeholders})`,
+            memberIds
+          );
+        }
+      } catch (e) {
+        console.error('Error parsing committee members:', e);
+      }
+    }
+
+    const documents = await mysql.query<any>(
+      `SELECT d.*, u.name as uploaded_by_name
+       FROM documents d
+       LEFT JOIN users u ON d.uploaded_by = u.id
+       WHERE d.complaint_id = ?
+       ORDER BY d.upload_date DESC`,
+      [complaint.id]
+    );
+
+    const daysSinceFiling = Math.floor(
+      (Date.now() - new Date(complaint.filing_date).getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    const slaDeadline = new Date(new Date(complaint.filing_date).getTime() + 90 * 24 * 60 * 60 * 1000);
+    const slaStatus = Date.now() > slaDeadline.getTime() ? 'Breached' : 'On Track';
+
+    const parsedCategories = (() => {
+      try {
+        return typeof complaint.categories === 'string' 
+          ? JSON.parse(complaint.categories) 
+          : complaint.categories;
+      } catch {
+        return [];
+      }
+    })();
+
+    const peopleInvolved = (() => {
+      try {
+        return typeof complaint.people_involved === 'string'
+          ? JSON.parse(complaint.people_involved)
+          : complaint.people_involved || [];
+      } catch {
+        return [];
+      }
+    })();
+
+    return {
+      id: complaint.id,
+      caseId: complaint.complaint_id,
+      category: parsedCategories.length > 0 ? parsedCategories[0].name : 'POSH',
+      title: complaint.title,
+      description: complaint.description,
+      status: complaint.status,
+      priority: complaint.severity || 'Medium',
+      severity: complaint.severity || 'Moderate',
+      location: complaint.incident_location,
+      department: complaint.respondent_department || 'N/A',
+      createdAt: complaint.filing_date,
+      updatedAt: complaint.updated_at,
+      daysOpen: daysSinceFiling,
+      slaDeadline: slaDeadline.toISOString(),
+      slaStatus,
       complainant: {
-        id: 'EMP-2345',
-        name: 'Anonymous',
-        department: 'Sales',
-        location: 'Mumbai HQ',
-        designation: 'Senior Sales Executive',
+        id: complaint.employee_id || complaint.user_id,
+        name: complaint.is_anonymous ? 'Anonymous' : (complaint.complainant_name || complaint.reporter_name),
+        email: complaint.is_anonymous ? 'Hidden' : (complaint.complainant_email || 'N/A'),
+        employeeId: complaint.is_anonymous ? 'Hidden' : (complaint.employee_id || 'N/A'),
+        department: complaint.complainant_department || 'N/A',
+        designation: complaint.complainant_designation || 'N/A',
       },
-      
-      respondent: {
-        id: 'EMP-1234',
-        name: 'John Doe',
-        department: 'Sales',
-        location: 'Mumbai HQ',
-        designation: 'Sales Manager',
-      },
-      
-      committee: [
-        {
-          id: 'ICC-001',
-          name: 'Dr. Sarah Johnson',
-          role: 'Presiding Officer',
-          phone: '+91-9876543210',
-          email: 'sarah.j@company.com',
-          qualification: 'PhD in Psychology, 15 years HR experience',
-          photo: null,
-        },
-        {
-          id: 'ICC-002',
-          name: 'Raj Kumar',
-          role: 'Member',
-          phone: '+91-9876543211',
-          email: 'raj.k@company.com',
-          qualification: 'MBA, Legal Compliance Expert',
-          photo: null,
-        },
-        {
-          id: 'EXT-001',
-          name: 'Priya Sharma',
-          role: 'External Member',
-          phone: '+91-9876543212',
-          email: 'priya.sharma@external.com',
-          qualification: 'Social Worker, NGO Director',
-          organization: 'Women Safety Initiative',
-          photo: null,
-          linkedin: 'https://linkedin.com/in/priyasharma',
-        },
-      ],
-      
-      investigator: {
-        id: 'INV-001',
-        name: 'Meera Desai',
-        phone: '+91-9876543215',
-        email: 'meera.d@company.com',
-        areas: ['POSH', 'Harassment'],
-        experience: '8 years investigation experience',
-      },
-      
-      timeline: [
-        {
-          date: '2024-01-15T10:30:00Z',
-          event: 'Complaint Filed',
-          description: 'Initial complaint received through secure portal',
-          actor: 'Complainant',
-        },
-        {
-          date: '2024-01-16T09:00:00Z',
-          event: 'Complaint Acknowledged',
-          description: 'ICC acknowledged receipt and assigned case ID',
-          actor: 'ICC Team',
-        },
-        {
-          date: '2024-01-18T11:00:00Z',
-          event: 'Investigation Started',
-          description: 'Investigator assigned and preliminary inquiry initiated',
-          actor: 'Meera Desai',
-        },
-        {
-          date: '2024-01-25T14:30:00Z',
-          event: 'Witness Statement Recorded',
-          description: 'Three witness statements recorded',
-          actor: 'Investigator',
-        },
-        {
-          date: '2024-02-05T10:00:00Z',
-          event: 'Respondent Interviewed',
-          description: 'Respondent provided their statement and evidence',
-          actor: 'ICC Panel',
-        },
-        {
-          date: '2024-02-20T15:00:00Z',
-          event: 'Additional Evidence Submitted',
-          description: 'Email communications and CCTV footage reviewed',
-          actor: 'Investigator',
-        },
-      ],
-      
-      documents: [
-        { id: '1', name: 'Initial Complaint.pdf', type: 'application/pdf', uploadedAt: '2024-01-15T10:30:00Z', uploadedBy: 'Complainant' },
-        { id: '2', name: 'Witness Statement 1.pdf', type: 'application/pdf', uploadedAt: '2024-01-25T14:30:00Z', uploadedBy: 'Investigator' },
-        { id: '3', name: 'Email Evidence.pdf', type: 'application/pdf', uploadedAt: '2024-02-20T15:00:00Z', uploadedBy: 'Investigator' },
-        { id: '4', name: 'Investigation Report Draft.pdf', type: 'application/pdf', uploadedAt: '2024-02-28T14:20:00Z', uploadedBy: 'ICC Team' },
-      ],
-      
-      communications: [
-        {
-          id: '1',
-          date: '2024-01-16T09:00:00Z',
-          from: 'ICC',
-          to: 'Complainant',
-          subject: 'Complaint Acknowledgment',
-          type: 'Email',
-        },
-        {
-          id: '2',
-          date: '2024-01-18T11:00:00Z',
-          from: 'ICC',
-          to: 'Respondent',
-          subject: 'Notice of Complaint',
-          type: 'Email',
-        },
-        {
-          id: '3',
-          date: '2024-02-01T10:00:00Z',
-          from: 'Investigator',
-          to: 'Witnesses',
-          subject: 'Request for Statement',
-          type: 'Email',
-        },
-      ],
-      
-      actions: [
-        {
-          id: '1',
-          action: 'Interim Protection Measures',
-          description: 'Complainant moved to different team, no direct reporting to respondent',
-          takenBy: 'HR',
-          takenAt: '2024-01-17T12:00:00Z',
-        },
-        {
-          id: '2',
-          action: 'Respondent Placed on Leave',
-          description: 'Administrative leave pending investigation outcome',
-          takenBy: 'HR Head',
-          takenAt: '2024-02-06T10:00:00Z',
-        },
-      ],
-      
-      findings: {
-        status: 'Draft',
-        summary: 'Preliminary findings indicate pattern of inappropriate behavior. Multiple corroborating witness testimonies received.',
-        evidence: [
-          'Email communications showing inappropriate personal messages',
-          'Three independent witness statements',
-          'CCTV footage showing unwanted physical contact',
-        ],
-        recommendation: 'Case to proceed to full inquiry. Recommend termination if findings confirmed.',
-      },
+      respondent: complaint.respondent_name ? {
+        name: complaint.respondent_name,
+        department: complaint.respondent_department || 'N/A',
+        designation: complaint.respondent_designation || 'N/A',
+      } : null,
+      peopleInvolved,
+      committee: committee.map((m: any) => ({
+        id: m.id,
+        name: m.name,
+        role: m.role === 'presiding_officer' ? 'Presiding Officer' : 'Member',
+        phone: m.phone || 'N/A',
+        email: m.email || 'N/A',
+        qualification: m.designation || 'N/A',
+      })),
+      timeline: timelineWithActors,
+      documents: documents.map((d: any) => ({
+        id: d.id,
+        name: d.file_name,
+        type: d.file_type,
+        uploadedAt: d.upload_date,
+        uploadedBy: d.uploaded_by_name || 'Unknown',
+      })),
+      findings: inquiry ? {
+        status: inquiry.findings || 'In Progress',
+        summary: inquiry.conclusion_of_investigation || 'Investigation in progress',
+        evidence: inquiry.evidence_items || [],
+        recommendation: inquiry.recommendations || 'Pending',
+      } : null,
     };
-
-    return mockCaseDetail;
   });
