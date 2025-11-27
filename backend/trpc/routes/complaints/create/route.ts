@@ -1,5 +1,6 @@
-import { z } from 'zod';
-import { publicProcedure } from '../../../create-context';
+import { v4 as uuidv4 } from 'uuid';
+import {  z } from 'zod';
+import { publicProcedure, userProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
 import nodemailer from 'nodemailer';
 
@@ -189,7 +190,7 @@ const formatComplaintEmail = (complaint: any, referenceNumber: string) => {
 };
 
 
-export const createComplaintProcedure = publicProcedure
+export const createComplaintProcedure = userProcedure
   .input(createComplaintSchema)
   .mutation(async ({ input }: { input: z.infer<typeof createComplaintSchema> }) => {
     console.log('[Create Report] Received report data:', {
@@ -290,18 +291,20 @@ export const createComplaintProcedure = publicProcedure
             evidenceJson,
             'pending'
           );
-
+        const ccid = uuidv4();
+        console.log(ccid)
         await mysql.execute(
           `INSERT INTO complaints (
-            complaint_id, tracking_id, organization_id,
+            id, complaint_id, tracking_id, organization_id,
             user_id, reporter_name, is_anonymous,
             title, description, incident_location,
             incident_date, 
             categories,
             people_involved,
             evidence_files, status
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
+            ccid,
             complaintId,
             trackingId,
             'b2c88101-7e1b-4e72-afc8-52eb86a670ca',
@@ -318,7 +321,24 @@ export const createComplaintProcedure = publicProcedure
             'pending'
           ]
         );
-
+        // Insert evidence
+      for (const file of input.evidence || []) {
+        await mysql.query(
+          `INSERT INTO documents 
+            (id, complaint_id, file_name, file_size, file_type, file_path,category,uploaded_by) 
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            uuidv4(),
+            ccid,
+            file.name,
+            file.size,
+            file.type,
+            file.url,
+            categoriesJson,
+            input.userId || null,
+          ]
+        );
+      }
         console.log('[Create Report] POSH complaint report persisted to database:', complaintId);
       }
 

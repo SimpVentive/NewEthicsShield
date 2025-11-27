@@ -204,7 +204,7 @@ export default function ReportsAnalytics() {
             {ceoData?.departmentCases.slice(0, 5).map((category: any, index: number) => (
               <View key={index} style={styles.categoryCard}>
                 <View style={styles.categoryInfo}>
-                  <Text style={styles.categoryName}>{category.department}</Text>
+                  <Text style={styles.categoryName}>{JSON.parse(category.department)[0]?.name}</Text>
                   <Text style={styles.categoryCount}>{category.count} cases</Text>
                 </View>
                 <View style={styles.categoryBar}>

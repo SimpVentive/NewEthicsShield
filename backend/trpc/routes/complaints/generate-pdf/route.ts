@@ -41,7 +41,6 @@ export const generatePDFProcedure = publicProcedure
       }
 
       if (!reportData) throw new Error("Report not found");
-
       // 👉 Create PDF document
       const doc = new PDFDocument({ margin: 40 });
       const bufferPromise = streamToBuffer(doc);
@@ -49,8 +48,8 @@ export const generatePDFProcedure = publicProcedure
       // --- HEADER ---
       doc.fontSize(18).text(
         reportType === "safety"
-          ? "ETHICS SHIELD - SAFETY REPORT SUMMARY"
-          : "ETHICS SHIELD - COMPLAINT REPORT SUMMARY",
+          ? "APARNA ETHICS SHIELD - SAFETY REPORT SUMMARY"
+          : "APARNA ETHICS SHIELD - COMPLAINT REPORT SUMMARY",
         { underline: true }
       );
       doc.moveDown();
@@ -82,14 +81,29 @@ export const generatePDFProcedure = publicProcedure
         doc.text(reportData.description);
         doc.moveDown();
       } else {
-        doc.fontSize(12).text(`Complaint Reference: ${input.complaintId}`);
-        doc.text(`Date Submitted: ${new Date().toLocaleDateString()}`);
+        const categories = reportData.categories;
+        const categoryNames = categories.map((c: any) => c.name).join(", ");
+
+        doc.fontSize(12).text(`Report Reference: ${reportData.complaint_id}`);
+        doc.text(`ID: ${reportData.id}`);
+        doc.text(`Tracking ID: ${reportData.tracking_id}`);
+        doc.text(`Submitted: ${reportData.filing_date}`);
         doc.moveDown();
 
-        doc.text("COMPLAINT DETAILS", { underline: true });
-        doc.text("Status: Under Review");
-        doc.text("Category: [REDACTED]");
-        doc.text("Description: [REDACTED]");
+        doc.text("REPORT DETAILS", { underline: true });
+        doc.text(`Title: ${reportData.title}`);
+        doc.text(`Location: ${reportData.location}`);
+        doc.text(`Incident Date: ${reportData.incident_date}`);
+        doc.text(`Severity: ${reportData.severity?.toUpperCase() || "Not specified"}`);
+        doc.text(`Status: ${reportData.status}`);
+        doc.moveDown();
+
+        doc.text("COMPLAINT CATEGORIES", { underline: true });
+        doc.text(categoryNames);
+        doc.moveDown();
+
+        doc.text("DESCRIPTION", { underline: true });
+        doc.text(reportData.description);
         doc.moveDown();
       }
 

@@ -223,7 +223,7 @@ export default function DashboardScreen() {
                       <View style={styles.cardHeader}>
                         <View style={styles.cardNumber}>
                           <Text style={[styles.cardNumberText, { color: '#64748b' }]}>
-                            #{complaint.id.slice(0, 6).toUpperCase()}
+                            #{complaint.complaintId.toUpperCase()}
                           </Text>
                         </View>
                       </View>
@@ -232,7 +232,7 @@ export default function DashboardScreen() {
                         style={[styles.cardTitle, { color: '#0f172a' }]}
                         numberOfLines={2}
                       >
-                        {complaint.type}
+                        {complaint.title}
                       </Text>
 
                       <View style={styles.cardMeta}>
@@ -299,10 +299,34 @@ export default function DashboardScreen() {
               <ScrollView style={styles.modalScroll}>
                 <View style={styles.detailSection}>
                   <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    ID
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                    {complaintDetailsQuery.data.id}
+                  </Text>
+                </View>
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Complaint ID
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                    {complaintDetailsQuery.data.complaintId}
+                  </Text>
+                </View>
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
                     Tracking ID
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                     {complaintDetailsQuery.data.trackingId || complaintDetailsQuery.data.id}
+                  </Text>
+                </View>
+                <View style={styles.detailSection}>
+                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
+                    Tracking ID
+                  </Text>
+                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                    {complaintDetailsQuery.data.trackingId}
                   </Text>
                 </View>
 

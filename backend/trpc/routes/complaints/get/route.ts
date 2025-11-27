@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { publicProcedure } from '../../../create-context';
+import { publicProcedure, userProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
 
 const getComplaintSchema = z.object({ id: z.string() });
 
-export const getComplaintProcedure = publicProcedure
+export const getComplaintProcedure = userProcedure
   .input(getComplaintSchema)
   .query(async ({ input }: { input: z.infer<typeof getComplaintSchema> }) => {
     console.log('[Get Complaint] Fetching complaint:', input.id);
@@ -37,7 +37,7 @@ export const getComplaintProcedure = publicProcedure
         const peopleInvolved = reportData.people_involved ? JSON.parse(reportData.people_involved) : [];
 
         return {
-          id: reportData.report_id,
+          id: reportData.id,
           complaintId: reportData.report_id,
           trackingId: reportData.tracking_id,
           reportType: 'safety',
@@ -68,7 +68,7 @@ export const getComplaintProcedure = publicProcedure
         const witnessDetails = reportData.witness_details ? JSON.parse(reportData.witness_details) : [];
 
         return {
-          id: reportData.complaint_id,
+          id: reportData.id,
           complaintId: reportData.complaint_id,
           trackingId: reportData.tracking_id,
           reportType: 'complaint',
