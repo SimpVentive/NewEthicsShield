@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { set } from 'zod';
 
 export default function ComplaintDetailsScreen() {
   const { t } = useLanguage();
@@ -66,6 +67,23 @@ export default function ComplaintDetailsScreen() {
     }
   };
 
+  const setannnonymous = () => {
+    setIsAnonymous(!isAnonymous);
+    if (isAnonymous) {
+      if(user?.user_type === 'employee'){
+        setEmployeeId(user.employee_number || '');
+        setEmail(user.email || '');
+        setEmployeeName(user.name || '');
+        setUserName(user.name || '');
+      } else{
+        
+        setUserName('');
+        setEmployeeId('');
+        setEmail('');
+        setEmployeeName('');
+      }
+    }
+  };
   const formatDate = (dateString: string) => {
     if (!dateString) return 'Select date';
     const d = new Date(dateString);
@@ -105,7 +123,7 @@ export default function ComplaintDetailsScreen() {
         <View style={styles.form}>
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              Title *
+              {t.report.title} *
             </Text>
             <TextInput
               style={[
@@ -126,7 +144,7 @@ export default function ComplaintDetailsScreen() {
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              Description *
+              {t.report.description} *
             </Text>
             <TextInput
               style={[
@@ -151,7 +169,7 @@ export default function ComplaintDetailsScreen() {
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              Location *
+              {t.report.location} *
             </Text>
             <TextInput
               style={[
@@ -172,7 +190,7 @@ export default function ComplaintDetailsScreen() {
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              Date *
+              {t.report.date} *
             </Text>
             {Platform.OS === 'web' ? (
               <input
@@ -231,7 +249,7 @@ export default function ComplaintDetailsScreen() {
           {formData.reportType === 'safety' && (
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                Time *
+                {t.report.time} *
               </Text>
               <TextInput
                 style={[
@@ -277,7 +295,7 @@ export default function ComplaintDetailsScreen() {
           {formData.reportType === 'safety' && (
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                Severity *
+                {t.report.severity} *
               </Text>
               <View style={styles.severityButtons}>
                 <Pressable
@@ -302,7 +320,7 @@ export default function ComplaintDetailsScreen() {
                       } as any,
                     ]}
                   >
-                    Low
+                    {t.report.low}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -327,7 +345,7 @@ export default function ComplaintDetailsScreen() {
                       } as any,
                     ]}
                   >
-                    Medium
+                    {t.report.medium}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -352,7 +370,7 @@ export default function ComplaintDetailsScreen() {
                       } as any,
                     ]}
                   >
-                    High
+                    {t.report.high}
                   </Text>
                 </Pressable>
               </View>
@@ -362,7 +380,7 @@ export default function ComplaintDetailsScreen() {
           {formData.reportType === 'complaint' && (
             <View style={styles.field}>
               <Pressable
-                onPress={() => setIsAnonymous(!isAnonymous)}
+                onPress={() => setannnonymous()}
                 style={styles.checkboxContainer}
                 testID="anonymous-checkbox"
               >
@@ -372,7 +390,7 @@ export default function ComplaintDetailsScreen() {
                   <Square size={24} color={theme.colors.mutedForeground} />
                 )}
                 <Text style={[styles.checkboxLabel, { color: theme.colors.foreground }]}>
-                  Post Anonymously (Recommended)
+                  {t.report.postedAnonymously} (Recommended)
                 </Text>
               </Pressable>
             </View>
@@ -384,7 +402,7 @@ export default function ComplaintDetailsScreen() {
                 <>
                   <View style={styles.field}>
                     <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                      Employee ID *
+                      {t.report.employeeId} *
                     </Text>
                     <TextInput
                       style={[
@@ -400,12 +418,13 @@ export default function ComplaintDetailsScreen() {
                       value={employeeId}
                       onChangeText={setEmployeeId}
                       testID="employee-id-input"
+                      readOnly
                     />
                   </View>
 
                   <View style={styles.field}>
                     <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                      Email *
+                      {t.report.email} *
                     </Text>
                     <TextInput
                       style={[
@@ -423,12 +442,13 @@ export default function ComplaintDetailsScreen() {
                       keyboardType="email-address"
                       autoCapitalize="none"
                       testID="email-input"
+                      readOnly
                     />
                   </View>
 
                   <View style={styles.field}>
                     <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                      Name of the Employee *
+                      {t.report.employeeName} *
                     </Text>
                     <TextInput
                       style={[
@@ -444,6 +464,7 @@ export default function ComplaintDetailsScreen() {
                       value={employeeName}
                       onChangeText={setEmployeeName}
                       testID="employee-name-input"
+                      readOnly
                     />
                   </View>
 
@@ -464,7 +485,7 @@ export default function ComplaintDetailsScreen() {
               ) : (
                 <View style={styles.field}>
                   <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                    Your Name *
+                    {t.report.yourName} *
                   </Text>
                   <TextInput
                     style={[

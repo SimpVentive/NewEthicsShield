@@ -1,7 +1,9 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Stack } from 'expo-router';
 import React from 'react';
 
 export default function DashboardLayout() {
+  const { t } = useLanguage();
   return (
     <Stack
       screenOptions={{
@@ -18,7 +20,7 @@ export default function DashboardLayout() {
       <Stack.Screen 
         name="dashboard" 
         options={{ 
-          title: 'Dashboard',
+          title: t.tabs.dashboard,
           headerBackVisible: false 
         }} 
       />

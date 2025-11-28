@@ -66,10 +66,10 @@ export default function PeopleInvolvedScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.title, { color: theme.colors.foreground }]}>
-          People Involved
+          {t.report.peopleInvolved}
         </Text>
         <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-          Who was involved in this incident?
+          {t.report.peopleInvolvedDesc}
         </Text>
 
         <View style={styles.peopleList}>
@@ -86,7 +86,7 @@ export default function PeopleInvolvedScreen() {
             >
               <View style={styles.personHeader}>
                 <Text style={[styles.personNumber, { color: theme.colors.foreground }]}>
-                  Person {index + 1}
+                  {t.report.person} {index + 1}
                 </Text>
                 {people.length > 1 && (
                   <Pressable
@@ -104,7 +104,7 @@ export default function PeopleInvolvedScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                  Name *
+                  {t.report.name} *
                 </Text>
                 <TextInput
                   style={[
@@ -126,7 +126,7 @@ export default function PeopleInvolvedScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                  Department
+                  {t.report.department}
                 </Text>
                 <TextInput
                   style={[
@@ -148,7 +148,7 @@ export default function PeopleInvolvedScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                  Designation
+                  {t.report.designation}
                 </Text>
                 <TextInput
                   style={[
@@ -170,7 +170,7 @@ export default function PeopleInvolvedScreen() {
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                  Location *
+                  {t.report.location} *
                 </Text>
                 <TextInput
                   style={[
@@ -205,7 +205,7 @@ export default function PeopleInvolvedScreen() {
           testID="add-person-button"
         >
           <Plus size={20} color="#1e3a8a" />
-          <Text style={styles.addButtonText}>Add Another Person</Text>
+          <Text style={styles.addButtonText}>{t.report.addAnotherPerson}</Text>
         </Pressable>
       </ScrollView>
 

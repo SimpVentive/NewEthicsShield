@@ -1,7 +1,9 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Stack } from 'expo-router';
 import React from 'react';
 
 export default function CertificationLayout() {
+  const { t } = useLanguage();
   return (
     <Stack
       screenOptions={{
@@ -18,7 +20,7 @@ export default function CertificationLayout() {
       <Stack.Screen 
         name="certification" 
         options={{ 
-          title: 'Certification',
+          title: t.tabs.certification,
           headerBackVisible: false 
         }} 
       />

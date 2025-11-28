@@ -79,7 +79,7 @@ export const verifyOTPProcedure = publicProcedure
     //const token = crypto.randomBytes(32).toString('hex');
     const userId = crypto.randomUUID();
     const user = await mysql.queryOne<any>(
-      `SELECT id, email, name, phone, role, two_factor_secret FROM users WHERE phone = ? AND role  = ? AND is_active = TRUE`,
+      `SELECT id, email, name, phone, role, two_factor_secret, employee_id FROM users WHERE phone = ? AND role  = ? AND is_active = TRUE`,
       [otpRecord.phone_number, otpRecord.user_role]
     );
     // Generate login token
@@ -102,6 +102,7 @@ export const verifyOTPProcedure = publicProcedure
         email: user.email,
         mobile: user.phone,
         role: 'user',
+        employee_number: user.employee_id,
       },
     };
   });

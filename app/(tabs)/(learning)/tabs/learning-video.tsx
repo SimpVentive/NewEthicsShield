@@ -139,7 +139,11 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
           </View>
         ))}
       </View>
-
+      <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
+        <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
+          Please Login to access quiz and certification.
+        </Text>
+      </View>
       <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
         <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
           💡 After watching the training video, proceed to the Quiz tab to test your understanding and earn your certification.

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface SecureFile {
   name: string;
@@ -33,6 +34,7 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   testID,
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { t } = useLanguage();
 
   // 📱 Pick file (Native)
   const pickDocument = async () => {
@@ -87,18 +89,18 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
 
   return (
     <View style={styles.container} testID={testID}>
-      <Text style={styles.label}>Attach Files</Text>
+      <Text style={styles.label}>{t.report.attachFiles}</Text>
 
       {Platform.OS === 'web' ? (
         <View style={styles.webDropZone}>
           <Ionicons name="cloud-upload-outline" size={40} color="#007bff" />
           <Text style={{ textAlign: 'center', marginTop: 4 }}>
-            Click to upload files or{' '}
+            {t.report.clickToUpload} or{' '}
             <Text
               onPress={handleBrowseClick}
               style={{ color: '#007bff', fontWeight: 'bold', textDecorationLine: 'underline' }}
             >
-              browse
+              {t.report.browse}
             </Text>
           </Text>
 

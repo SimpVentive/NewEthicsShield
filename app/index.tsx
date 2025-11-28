@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable,Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
@@ -21,6 +21,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { EmployeeAuthModal } from '@/components/auth/EmployeeAuthModal';
 import { OTPAuthModal } from '@/components/auth/OTPAuthModal';
+import { useAuth } from '@/hooks/auth-store';
 
 type UserRole = 'employee' | 'contractor' | 'customer' | 'ex-employee' | 'supplier';
 
@@ -65,6 +66,7 @@ const trustBadges = [
 ];
 
 export default function LandingScreen() {
+  const { isAuthenticated,user,isLoading } = useAuth();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -72,7 +74,16 @@ export default function LandingScreen() {
   const [employeeModalVisible, setEmployeeModalVisible] = useState(false);
   const [otpModalVisible, setOtpModalVisible] = useState(false);
   const [showRoleSelection, setShowRoleSelection] = useState(false);
-
+  useEffect(() => {
+      if (isLoading) return; // wait for Auth to initialize
+  
+      if (isAuthenticated && user?.role == 'admin') {
+        router.replace('/admin-dashboard');
+      }
+      if (isAuthenticated && user?.role == 'user') {
+        router.replace('/welcome');
+      }
+  }, [isLoading, isAuthenticated, user]);
   const handleRaiseComplaint = () => {
     console.log('Raise complaint clicked');
     setShowRoleSelection(true);

@@ -41,10 +41,53 @@ export interface Translations {
     clickToView: string;
   };
   report: {
+    selectReportType: string;
+    selectReportTypeDescription: string;
+    reporttypetitle: string;
+    reporttypedesc: string;
     title: string;
+    description: string;
+    location: string;
+    date: string;
+    postedAnonymously: string;
+    employeeId: string;
+    email: string;
+    employeeName: string;
+    yourName: string;
+    time: string;
+    severity: string;
+    low: string;
+    medium: string;
+    high: string;
+    peopleInvolved: string;
+    peopleInvolvedDesc: string;
+    addAnotherPerson: string;
+    person: string;
+    name: string;
+    designation: string;
+    department: string;
+    evidence: string;
+    uploadEvidence: string;
+    uploadEvidenceDesc: string;
+    attachFiles: string;
+    clickToUpload: string;
+    browse: string;
+    review: string;
+    reviewAndSubmit: string;
+    reviewAndSubmitDesc1: string;
+    reviewAndSubmitDesc2: string;
+    details: string;
+    safetyReport: string;
+    complaint: string;
+    submissionType: string;
+    submissionTypeAnonymous: string;
+    postingWithYourName: string;
+    complaintType: string;
     continueToReport: string;
     selectCategory: string;
     selectSubCategory: string;
+    selectType: string;
+    report: string;
     step1: string;
     step2: string;
     step3: string;
@@ -106,6 +149,17 @@ export interface Translations {
     downloadSummary: string;
     trackStatus: string;
     backToDashboard: string;
+  };  
+  certification: {
+    myCertifications: string;
+    certificateEarned: string;
+    certificatesEarned: string;
+    noCertifications: string;
+    viewDetails: string;
+    earnedOn: string;
+    expiresOn: string;
+    score: string;
+    verified: string;
   };
 }
 
@@ -153,10 +207,53 @@ export const translations: Record<Language, Translations> = {
       clickToView: 'Click to view details',
     },
     report: {
+      selectReportType: 'Select Report Type',
+      selectReportTypeDescription: 'Choose the type of report you like to submit',
+      reporttypetitle: 'Complaint Report',
+      reporttypedesc: 'Report harassment, misconduct, or ethical violations',
       title: 'File a Report',
+      description: 'Description',
+      location: 'Location',
+      date: 'Date',
+      postedAnonymously: 'Posted Anonymously',
+      employeeId: 'Employee ID',
+      email: 'Email',
+      employeeName: 'Employee Name',
+      yourName: 'Your Name',
+      time: 'Time',
+      severity: 'Severity',
+      low: 'Low',
+      medium: 'Medium',
+      high: 'High',
+      peopleInvolved: 'People Involved',
+      peopleInvolvedDesc: 'List all individuals involved in the incident',
+      addAnotherPerson: 'Add Another Person',
+      person: 'Person',
+      name: 'Name',
+      designation: 'Designation',
+      department: 'Department',
+      evidence: 'Evidence',
+      uploadEvidence: 'Upload Evidence',
+      uploadEvidenceDesc: 'Attach any relevant files to support your report',
+      attachFiles: 'Attach Files',
+      clickToUpload: 'Click to Upload',
+      browse: 'Browse',
+      review: 'Review',
+      reviewAndSubmit: 'Review and Submit',
+      reviewAndSubmitDesc1: 'Please review your',
+      reviewAndSubmitDesc2: 'before submitting',
+      details: 'Details',
+      submissionType: 'Submission Type',
+      submissionTypeAnonymous: 'Posted Anonymously',
+      postingWithYourName: 'Posting with Your Name',
+      complaintType: 'Complaint Type',
+      safetyReport: 'Safety Report',
+      complaint: 'Complaint',
       continueToReport: 'Continue to Report',
       selectCategory: 'Select Complaint Category',
       selectSubCategory: 'Select Sub-Category',
+      selectType: 'Select Type',
+      report: 'Report',
       step1: 'Type',
       step2: 'Details',
       step3: 'People',
@@ -219,6 +316,17 @@ export const translations: Record<Language, Translations> = {
       trackStatus: 'Track Status',
       backToDashboard: 'Back to Dashboard',
     },
+    certification: {
+      myCertifications: 'My Certifications',
+      certificateEarned: 'Certificate Earned',
+      certificatesEarned: 'Certificates Earned',
+      noCertifications: 'No certifications earned yet',
+      viewDetails: 'View Details',
+      earnedOn: 'Earned on',
+      expiresOn: 'Expires on',
+      score: 'Score',
+      verified: 'Verified',
+    },
   },
   hi: {
     welcome: {
@@ -263,10 +371,53 @@ export const translations: Record<Language, Translations> = {
       clickToView: 'विवरण देखने के लिए क्लिक करें',
     },
     report: {
+      selectReportType: 'रिपोर्ट प्रकार चुनें',
+      selectReportTypeDescription: 'आप जिस प्रकार की रिपोर्ट प्रस्तुत करना चाहते हैं उसे चुनें',
+      reporttypetitle: 'शिकायत रिपोर्ट',
+      reporttypedesc: 'हैरासमेंट, कदाचार, या नैतिक उल्लंघनों की रिपोर्ट करें',
       title: 'रिपोर्ट दर्ज करें',
+      description: 'विवरण',
+      location: 'स्थान',
+      date: 'तारीख',
+      postedAnonymously: 'गुमनाम रूप से पोस्ट किया गया',
+      employeeId: 'कर्मचारी आईडी',
+      email: 'ईमेल',
+      employeeName: 'कर्मचारी का नाम',
+      yourName: 'आपका नाम',
+      time: 'समय',
+      severity: 'गंभीरता',
+      low: 'कम',
+      medium: 'मध्यम',
+      high: 'उच्च',
+      peopleInvolved: 'शामिल लोग',
+      peopleInvolvedDesc: 'घटना में शामिल सभी व्यक्तियों की सूची बनाएं',
+      addAnotherPerson: 'एक और व्यक्ति जोड़ें',
+      person: 'व्यक्ति',
+      name: 'नाम',
+      designation: 'पदनाम',
+      department: 'विभाग',
+      evidence: 'साक्ष्य',
+      uploadEvidence: 'साक्ष्य अपलोड करें',
+      uploadEvidenceDesc: 'अपनी रिपोर्ट का समर्थन करने के लिए कोई भी प्रासंगिक फ़ाइलें संलग्न करें',
+      attachFiles: 'फ़ाइलें संलग्न करें',
+      clickToUpload: 'अपलोड करने के लिए क्लिक करें',
+      browse: 'ब्राउज़ करें',
+      review: 'समीक्षा',
+      reviewAndSubmit: 'समीक्षा और सबमिट करें',
+      reviewAndSubmitDesc1: 'कृपया अपनी',
+      reviewAndSubmitDesc2: 'सबमिट करने से पहले समीक्षा करें',
+      details: 'विवरण',
+      submissionType: 'सबमिशन प्रकार',
+      submissionTypeAnonymous: 'गुमनाम रूप से पोस्ट किया गया',
+      postingWithYourName: 'अपने नाम के साथ पोस्ट करना',
+      complaintType: 'शिकायत का प्रकार',
+      safetyReport: 'सुरक्षा रिपोर्ट',
+      complaint: 'शिकायत',
       continueToReport: 'रिपोर्ट करने के लिए जारी रखें',
       selectCategory: 'शिकायत श्रेणी चुनें',
       selectSubCategory: 'उप-श्रेणी चुनें',
+      selectType: 'प्रकार चुनें',
+      report: 'रिपोर्ट',
       step1: 'प्रकार',
       step2: 'विवरण',
       step3: 'लोग',
@@ -329,6 +480,17 @@ export const translations: Record<Language, Translations> = {
       trackStatus: 'स्थिति ट्रैक करें',
       backToDashboard: 'डैशबोर्ड पर वापस जाएं',
     },
+    certification: {
+      myCertifications: 'मेरी प्रमाणपत्र',
+      certificateEarned: 'प्रमाणपत्र प्राप्त किया',
+      certificatesEarned: 'प्रमाणपत्र प्राप्त किए',
+      noCertifications: 'अभी तक कोई प्रमाणपत्र प्राप्त नहीं हुआ',
+      viewDetails: 'विवरण देखें',
+      earnedOn: 'प्राप्त किया गया',
+      expiresOn: 'समाप्ति',
+      score: 'स्कोर',
+      verified: 'सत्यापित',
+    },
   },
   te: {
     welcome: {
@@ -373,10 +535,53 @@ export const translations: Record<Language, Translations> = {
       clickToView: 'వివరాలు చూడటానికి క్లిక్ చేయండి',
     },
     report: {
+      selectReportType: 'నివేదిక రకం ఎంచుకోండి',
+      selectReportTypeDescription: 'మీరు సమర్పించదలచుకున్న నివేదిక రకాన్ని ఎంచుకోండి',
+      reporttypetitle: 'ఫిర్యాదు నివేదిక',
+      reporttypedesc: 'హెరాస్‌మెంట్, దుర్వినియోగం లేదా నైతిక ఉల్లంఘనలను నివేదించండి',
       title: 'నివేదిక దాఖలు చేయండి',
+      description: 'వివరణ',
+      location: 'స్థానం',
+      date: 'తేదీ',
+      postedAnonymously: 'అనామకంగా పోస్ట్ చేయబడింది',
+      employeeId: 'ఉద్యోగి ID',
+      email: 'ఇమెయిల్',
+      employeeName: 'ఉద్యోగి పేరు',
+      yourName: 'మీ పేరు',
+      time: 'సమయం',
+      severity: 'తీవ్రత',
+      low: 'తక్కువ',
+      medium: 'మధ్యస్థ',
+      high: 'అధిక',
+      peopleInvolved: 'జనాలు పాల్గొన్నారు',
+      peopleInvolvedDesc: 'సంఘటనలో పాల్గొన్న అన్ని వ్యక్తులను జాబితా చేయండి',
+      addAnotherPerson: 'మరొక వ్యక్తిని జోడించండి',
+      person: 'వ్యక్తి',
+      name: 'పేరు',
+      designation: 'హోదా',
+      department: 'విభాగం',
+      evidence: 'సాక్ష్యం',
+      review: 'సమీక్ష',
+      uploadEvidence: 'సాక్ష్యాన్ని అప్‌లోడ్ చేయండి',
+      uploadEvidenceDesc: 'మీ నివేదికకు మద్దతుగా సంబంధిత ఫైళ్లను జతచేయండి',
+      attachFiles: 'ఫైళ్లను జతచేయండి',
+      clickToUpload: 'అప్‌లోడ్ చేయడానికి క్లిక్ చేయండి',
+      browse: 'బ్రౌజ్ చేయండి',
+      reviewAndSubmit: 'సమీక్ష మరియు సమర్పించండి',
+      reviewAndSubmitDesc1: 'దయచేసి మీ',
+      reviewAndSubmitDesc2: 'సమర్పించడానికి ముందు సమీక్షించండి',
+      details: 'వివరాలు',
+      complaintType: 'ఫిర్యాదు రకం',
+      submissionType: 'సబ్మిషన్ రకం',
+      submissionTypeAnonymous: 'అనామకంగా పోస్ట్ చేయబడింది',
+      postingWithYourName: 'మీ పేరుతో పోస్ట్ చేయడం',
+      safetyReport: 'సురక్షిత నివేదిక',
+      complaint: 'ఫిర్యాదు',
       continueToReport: 'నివేదించడానికి కొనసాగండి',
       selectCategory: 'ఫిర్యాదు వర్గాన్ని ఎంచుకోండి',
       selectSubCategory: 'ఉప-వర్గాన్ని ఎంచుకోండి',
+      selectType: 'రకం ఎంచుకోండి',
+      report: 'నివేదిక',
       step1: 'రకం',
       step2: 'వివరాలు',
       step3: 'వ్యక్తులు',
@@ -384,6 +589,7 @@ export const translations: Record<Language, Translations> = {
       step5: 'సమీక్ష',
     },
     complaint: {
+
       date: 'తేదీ',
       type: 'రకం',
       evidence: 'సాక్ష్యం',
@@ -438,6 +644,17 @@ export const translations: Record<Language, Translations> = {
       downloadSummary: 'నివేదిక సారాంశం డౌన్‌లోడ్ చేయండి',
       trackStatus: 'స్థితిని ట్రాక్ చేయండి',
       backToDashboard: 'డాష్‌బోర్డ్‌కు తిరిగి వెళ్ళండి',
+    },    
+    certification: {
+      myCertifications: 'నా ధృవపత్రాలు',
+      certificateEarned: 'ధృవపత్రం పొందింది',
+      certificatesEarned: 'ధృవపత్రాలు పొందినవి',
+      noCertifications: 'ఇంకా ధృవపత్రాలు పొందలేదు',
+      viewDetails: 'వివరాలు చూడండి',
+      earnedOn: 'పొందిన తేదీ',
+      expiresOn: 'గడువు ముగియడం',
+      score: 'స్కోరు',
+      verified: 'సమర్థించబడింది',
     },
   },
 };

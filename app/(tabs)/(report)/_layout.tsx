@@ -1,7 +1,9 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Stack } from 'expo-router';
 import React from 'react';
 
 export default function ReportLayout() {
+  const { t } = useLanguage();
   return (
     <Stack
       screenOptions={{
@@ -18,7 +20,7 @@ export default function ReportLayout() {
       <Stack.Screen 
         name="report-start" 
         options={{ 
-          title: 'Report', 
+          title: t.report.report, 
           headerShown: true,
           headerBackVisible: false 
         }} 
@@ -26,35 +28,35 @@ export default function ReportLayout() {
       <Stack.Screen 
         name="type" 
         options={{ 
-          title: 'Select Type', 
+          title: t.report.selectType, 
           headerShown: true 
         }} 
       />
       <Stack.Screen 
         name="details" 
         options={{ 
-          title: 'Details', 
+          title: t.report.details, 
           headerShown: true 
         }} 
       />
       <Stack.Screen 
         name="people" 
         options={{ 
-          title: 'People Involved', 
+          title: t.report.peopleInvolved, 
           headerShown: true 
         }} 
       />
       <Stack.Screen 
         name="evidence" 
         options={{ 
-          title: 'Evidence', 
+          title: t.report.evidence, 
           headerShown: true 
         }} 
       />
       <Stack.Screen 
         name="review" 
         options={{ 
-          title: 'Review', 
+          title: t.report.review, 
           headerShown: true 
         }} 
       />

@@ -122,7 +122,8 @@ export const employeeLoginProcedure = publicProcedure
           name: user.name,
           email: user.email,
           mobile: user.phone,
-          role: 'user',
+          role:'user',
+          employee_number: user.employee_id,
         } : undefined,
         message: user.two_factor_enabled ? "2FA required" : "Login successful",
       };

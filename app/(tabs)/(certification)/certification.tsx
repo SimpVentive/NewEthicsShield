@@ -11,15 +11,15 @@ import { useAuth } from '@/hooks/auth-store';
 export default function CertificationScreen() {
   const { theme } = useTheme();
   const { t } = useLanguage();
-  const { isAuthenticated,user } = useAuth();
+  const { isAuthenticated, user, isLoading } = useAuth();
   const router = useRouter();
   useEffect(() => {
-          if (!isAuthenticated) {
-            router.replace('/');
-          } else {
-            console.log('User is authenticated:', user?.id);
-          }
-        }, [isAuthenticated, router, user?.id]);
+        if (isLoading) return; // wait for Auth to initialize
+    
+        if (!isAuthenticated || !user || user.role == 'admin') {
+          router.replace('/');
+        }
+  }, [isLoading, isAuthenticated, user]);
   const certificatesQuery = trpc.learning.getCertificates.useQuery(undefined, {
     enabled: !!user,
   });
@@ -71,10 +71,10 @@ export default function CertificationScreen() {
     >
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: theme.colors.foreground }]}>
-          My Certificates
+          {t.certification.myCertifications}
         </Text>
         <Text style={[styles.headerSubtitle, { color: theme.colors.mutedForeground }]}>
-          {certificates.length} {certificates.length === 1 ? 'certificate' : 'certificates'} earned
+          {certificates.length} {certificates.length === 1 ? t.certification.certificateEarned : t.certification.certificatesEarned} 
         </Text>
       </View>
 
@@ -103,14 +103,14 @@ export default function CertificationScreen() {
                 <View style={styles.metaItem}>
                   <Calendar size={14} color={theme.colors.mutedForeground} />
                   <Text style={[styles.metaText, { color: theme.colors.mutedForeground }]}>
-                    Earned on {new Date(cert.issuedDate).toLocaleDateString()}
+                    {t.certification.earnedOn} {new Date(cert.issuedDate).toLocaleDateString()}
                   </Text>
                 </View>
                 
                 <View style={styles.metaItem}>
                   <FileText size={14} color={theme.colors.mutedForeground} />
                   <Text style={[styles.metaText, { color: theme.colors.mutedForeground }]}>
-                    Score: {cert.score || 'N/A'}%
+                    {t.certification.score}: {cert.score || 'N/A'}%
                   </Text>
                 </View>
               </View>
@@ -118,7 +118,7 @@ export default function CertificationScreen() {
             
             <View style={[styles.badge, { backgroundColor: '#22c55e20' }]}>
               <Text style={[styles.badgeText, { color: '#22c55e' }]}>
-                ✓ Verified
+                ✓ {t.certification.verified}
               </Text>
             </View>
           </View>

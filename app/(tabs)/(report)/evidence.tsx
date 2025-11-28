@@ -51,10 +51,10 @@ export default function EvidenceScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.title, { color: theme.colors.foreground }]}>
-          Upload Evidence
+          {t.report.uploadEvidence}
         </Text>
         <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-          Attach documents, images, or other supporting evidence (optional)
+          {t.report.uploadEvidenceDesc}
         </Text>
 
         <SecureFileUpload

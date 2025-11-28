@@ -83,6 +83,28 @@ export default function ComplaintTypeScreen() {
     }
   };
 
+  const getCategoryDescription = (category: Category) => {
+    switch (language) {
+      case 'hi':
+        return category.descriptionHi;
+      case 'te':
+        return category.descriptionTe;
+      default:
+        return category.description;
+    }
+  };
+
+  const getSubCategoryDescription = (subCategory: SubCategory) => {
+    switch (language) {
+      case 'hi':
+        return subCategory.descriptionHi;
+      case 'te':
+        return subCategory.descriptionTe;
+      default:
+        return subCategory.description;
+    }
+  };
+
   const getSubCategoryName = (subCategory: SubCategory) => {
     switch (language) {
       case 'hi':
@@ -186,7 +208,7 @@ export default function ComplaintTypeScreen() {
                   ]}
                   numberOfLines={1}
                 >
-                  {category.description}
+                  {getCategoryDescription(category)}
                 </Text>
               </View>
               <ChevronRight size={20} color={theme.colors.mutedForeground} />
@@ -270,6 +292,13 @@ export default function ComplaintTypeScreen() {
                     ]}
                   >
                     {getSubCategoryName(subCategory)}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.subCategoryDescription,
+                    ]}
+                  >
+                    {getSubCategoryDescription(subCategory)}
                   </Text>
                 </Pressable>
               ))}
@@ -364,6 +393,11 @@ const styles = StyleSheet.create({
   },
   subCategoryName: {
     fontSize: fontSize.base,
+  },
+  subCategoryDescription: {
+    fontSize: fontSize.sm,
+    color: '#6b7280',
+    marginTop: spacing.xs,
   },
   footer: {
     position: 'absolute' as const,

@@ -14,7 +14,7 @@ interface Complaint {
   date: string;
   type: string;
   evidence: string;
-  status: 'pending' | 'under_investigation' | 'resolved' | 'closed';
+  status: 'pending' | 'investigating' | 'resolved' | 'closed';
 }
 
 export default function DashboardScreen() {
@@ -62,7 +62,7 @@ export default function DashboardScreen() {
     switch (status) {
       case 'pending':
         return '#ef4444';
-      case 'under_investigation':
+      case 'investigating':
         return '#f59e0b';
       case 'resolved':
         return '#10b981';
@@ -74,11 +74,12 @@ export default function DashboardScreen() {
   };
 
   const getStatusLabel = (status: Complaint['status']) => {
+    console.log('Getting status label for status:', status);
     switch (status) {
       case 'pending':
         return t.complaint.notTakenUp;
-      case 'under_investigation':
-        return t.complaint.underInvestigation;
+      case 'investigating':
+        return t.complaint.investigating;
       case 'resolved':
         return t.complaint.resolved;
       case 'closed':
@@ -92,7 +93,7 @@ export default function DashboardScreen() {
     switch (status) {
       case 'pending':
         return Clock;
-      case 'under_investigation':
+      case 'investigating':
         return AlertCircle;
       case 'resolved':
         return CheckCircle;

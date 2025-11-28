@@ -59,6 +59,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     setState(prevState => ({ ...prevState, isLoading: true }));
     try {
       await AsyncStorage.removeItem('user');
+      await AsyncStorage.removeItem('token');
       setState({
         user: null,
         isAuthenticated: false,

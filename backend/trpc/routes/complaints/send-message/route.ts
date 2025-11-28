@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { publicProcedure } from '../../../create-context';
+import { publicProcedure, userProcedure } from '../../../create-context';
 
 const sendMessageSchema = z.object({
   complaintId: z.string(),
   message: z.string(),
 });
 
-export const sendMessageProcedure = publicProcedure
+export const sendMessageProcedure = userProcedure
   .input(sendMessageSchema)
   .mutation(async ({ input }: { input: z.infer<typeof sendMessageSchema> }) => {
     console.log('Sending message:', input);

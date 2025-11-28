@@ -4,6 +4,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import { useRouter } from 'expo-router';
+import { useAuth } from '@/hooks/auth-store';
 
 interface Question {
   id: string;
@@ -20,13 +22,21 @@ interface QuizTabProps {
 }
 
 export default function QuizTab({ trainingType }: QuizTabProps) {
+  const { isAuthenticated, user, isLoading } = useAuth();
+  const router = useRouter();
   const { theme } = useTheme();
   const [quizState, setQuizState] = useState<QuizState>('start');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [timeRemaining, setTimeRemaining] = useState<number>(600);
   const [score, setScore] = useState<number>(0);
+  useEffect(() => {
+    if (isLoading) return; // wait for Auth to initialize
 
+    if (!isAuthenticated || !user || user.role == 'admin') {
+      router.replace('/');
+    }
+  }, [isLoading, isAuthenticated, user]);
   const questionsQuery = trpc.learning.getQuizQuestions.useQuery({ trainingType });
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 

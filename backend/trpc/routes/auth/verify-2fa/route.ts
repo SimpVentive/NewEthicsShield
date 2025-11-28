@@ -14,7 +14,7 @@ export const verify2FAProcedure = publicProcedure
     const mysql = ctx.mysql;
 
     const user = await mysql.queryOne<any>(
-      `SELECT id, email, name, phone, role 
+      `SELECT id, email, name, phone, role, employee_id 
        FROM users 
        WHERE id = ? AND is_active = TRUE`,
       [input.userId]
@@ -74,7 +74,9 @@ export const verify2FAProcedure = publicProcedure
         name: user.name,
         email: user.email,
         mobile: user.phone,
-        role: user.role,
+        user_type: user.role,
+        role:'user',
+        employee_number: user.employee_id,
       },
     };
   });

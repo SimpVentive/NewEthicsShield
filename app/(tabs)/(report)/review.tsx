@@ -170,10 +170,10 @@ export default function ReviewSubmitScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={[styles.title, { color: theme.colors.foreground }]}>
-          Review & Submit
+          {t.report.reviewAndSubmit}
         </Text>
         <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-          Please review your {formData.reportType === 'safety' ? 'safety report' : 'complaint'} before submitting
+           {t.report.reviewAndSubmitDesc1} {formData.reportType === 'safety' ? t.report.safetyReport : t.report.complaint} {t.report.reviewAndSubmitDesc2}
         </Text>
 
         <View style={styles.reviewSections}>
@@ -188,7 +188,7 @@ export default function ReviewSubmitScreen() {
               ]}
             >
               <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-                Submission Type
+                {t.report.submissionType}
               </Text>
               <View style={styles.anonymousStatus}>
                 {formData.isAnonymous ? (
@@ -202,7 +202,7 @@ export default function ReviewSubmitScreen() {
                     ]}
                   >
                     <Text style={[styles.badgeText, { color: '#10b981' }]}>
-                      Anonymous Submission
+                      {t.report.submissionTypeAnonymous}
                     </Text>
                   </View>
                 ) : (
@@ -217,11 +217,11 @@ export default function ReviewSubmitScreen() {
                       ]}
                     >
                       <Text style={[styles.badgeText, { color: '#f59e0b' }]}>
-                        Posting with your name
+                        {t.report.postingWithYourName}
                       </Text>
                     </View>
                     <Text style={[styles.sectionValue, { color: theme.colors.foreground, marginTop: spacing.xs }]}>
-                      {user?.user_type === 'employee' ? 'Employee ID' : 'Name'}: {formData.userName}
+                      {user?.user_type === 'employee' ? t.report.employeeName : t.report.yourName}: {formData.userName}
                     </Text>
                   </View>
                 )}
@@ -266,12 +266,12 @@ export default function ReviewSubmitScreen() {
             ]}
           >
             <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-              Details
+              {t.report.details}
             </Text>
             <View style={styles.detailsList}>
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                  Title:
+                  {t.report.title}:
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                   {formData.title || 'Not specified'}
@@ -280,7 +280,7 @@ export default function ReviewSubmitScreen() {
               {formData.description && (
                 <View style={styles.detailRow}>
                   <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                    Description:
+                    {t.report.description}:
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]} numberOfLines={3}>
                     {formData.description}
@@ -289,7 +289,7 @@ export default function ReviewSubmitScreen() {
               )}
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                  Location:
+                  {t.report.location}:
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                   {formData.location || 'Not specified'}
@@ -297,7 +297,7 @@ export default function ReviewSubmitScreen() {
               </View>
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                  Date:
+                  {t.report.date}:
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                   {formatDate(formData.date)}
@@ -307,7 +307,7 @@ export default function ReviewSubmitScreen() {
                 <>
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                      Time:
+                      {t.report.time}:
                     </Text>
                     <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                       {formData.time || 'Not specified'}
@@ -315,7 +315,7 @@ export default function ReviewSubmitScreen() {
                   </View>
                   <View style={styles.detailRow}>
                     <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                      Severity:
+                      {t.report.severity}:
                     </Text>
                     <View style={[
                       styles.severityBadge,
@@ -334,7 +334,7 @@ export default function ReviewSubmitScreen() {
                   {formData.personInvolved && (
                     <View style={styles.detailRow}>
                       <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                        Person Involved:
+                        {t.report.peopleInvolved}:
                       </Text>
                       <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                         {formData.personInvolved}
@@ -357,7 +357,7 @@ export default function ReviewSubmitScreen() {
               ]}
             >
               <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-                People Involved
+                {t.report.peopleInvolved}
               </Text>
               {formData.people.length > 0 ? (
                 <View style={styles.peopleList}>
@@ -400,7 +400,7 @@ export default function ReviewSubmitScreen() {
             ]}
           >
             <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-              Evidence
+              {t.report.evidence}
             </Text>
             <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground }]}>
               {formData.files.length > 0 ? `${formData.files.length} file(s) attached` : 'No files attached'}

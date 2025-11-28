@@ -7,20 +7,22 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { useAuth } from '@/hooks/auth-store';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function ReportStartScreen() {
-  const { isAuthenticated,user } = useAuth();
+  const { isAuthenticated, user, isLoading } = useAuth();
+  const { t } = useLanguage();
   const { theme } = useTheme();
   const { setReportType } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   useEffect(() => {
-        if (!isAuthenticated) {
-          router.replace('/');
-        } else {
-          console.log('User is authenticated:', user?.id);
-        }
-  }, [isAuthenticated, router, user?.id]);
+      if (isLoading) return; // wait for Auth to initialize
+
+      if (!isAuthenticated || !user || user.role == 'admin') {
+        router.replace('/');
+      }
+  }, [isLoading, isAuthenticated, user]);
   const handleComplaintReport = () => {
     console.log('Starting complaint report');
     setReportType('complaint');
@@ -39,10 +41,10 @@ export default function ReportStartScreen() {
       >
         <View style={styles.content}>
           <Text style={[styles.title, { color: theme.colors.foreground }]}>
-            Select Report Type
+            {t.report.selectReportType}
           </Text>
           <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-            Choose the type of report you&apos;d like to submit
+            {t.report.selectReportTypeDescription}
           </Text>
 
           <View style={styles.reportTypes}>
@@ -63,10 +65,10 @@ export default function ReportStartScreen() {
               </View>
               <View style={styles.reportTypeContent}>
                 <Text style={[styles.reportTypeTitle, { color: theme.colors.foreground }]}>
-                  Complaint Report
+                  {t.report.reporttypetitle}
                 </Text>
                 <Text style={[styles.reportTypeDesc, { color: theme.colors.mutedForeground }]}>
-                  Report harassment, misconduct, or ethical violations
+                  {t.report.reporttypedesc}
                 </Text>
               </View>
               <ChevronRight size={24} color={theme.colors.mutedForeground} />

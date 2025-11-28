@@ -175,7 +175,7 @@ export default function SuccessScreen() {
                 {t.success.timeline.acknowledgment}
               </Text>
             </View>
-            <View style={styles.timelineRow}>
+            {/* <View style={styles.timelineRow}>
               <View style={[styles.timelineDot, { backgroundColor: '#f59e0b' }]} />
               <Text style={[styles.timelineText, { color: theme.colors.foreground }]}>
                 {t.success.timeline.investigation}
@@ -186,11 +186,11 @@ export default function SuccessScreen() {
               <Text style={[styles.timelineText, { color: theme.colors.foreground }]}>
                 {t.success.timeline.updates}
               </Text>
-            </View>
+            </View> */}
           </View>
         </Card>
 
-        <Card elevation="lg" style={styles.card}>
+        {/* <Card elevation="lg" style={styles.card}>
           <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
             {t.success.preferences.title}
           </Text>
@@ -284,7 +284,7 @@ export default function SuccessScreen() {
               <Send size={20} color="#ffffff" />
             </Button>
           </View>
-        </Card>
+        </Card> */}
 
         <View style={styles.actions}>
           <Button
