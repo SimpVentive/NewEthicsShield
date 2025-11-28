@@ -74,12 +74,25 @@ export const [AuthContext, useAuth] = createContextHook(() => {
       }));
     }
   };
-
+  const roleData = async (data:any) => {
+    setState(prevState => ({ ...prevState, isLoading: true }));
+    await AsyncStorage.setItem('user', JSON.stringify(data.user));
+        await AsyncStorage.setItem('token', data.token);
+        setState({
+        user: {
+          ...data.user,
+          role: (data.user.role as 'admin' | 'user' | undefined) || undefined,
+        },
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+        });
+  }
   const createVerify2FAMutation = trpc.auth.verify2FA.useMutation({
     onSuccess: async (data) => {
         console.log('2FA verification successful:', data);
         await AsyncStorage.setItem('user', JSON.stringify(data.user));
-
+        await AsyncStorage.setItem('token', data.token);
         setState({
         user: {
           ...data.user,
@@ -107,6 +120,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     isLoading: state.isLoading,
     error: state.error,
     createVerify2FAMutation,
+    roleData,
     logout,
     clearError,
   };

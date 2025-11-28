@@ -26,12 +26,15 @@ export default function DashboardScreen() {
   const [selectedComplaint, setSelectedComplaint] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   useEffect(() => {
-      if (isLoading) return; // wait for Auth to initialize
+        if (isLoading) return;
   
-      if (!isAuthenticated || !user || user.role == 'admin') {
-        router.replace('/');
-      }
-  }, [isLoading, isAuthenticated, user]);
+        if (isAuthenticated && user && user.role === 'admin') {
+          router.replace('/(admin)/admin-dashboard');
+        }
+        if(!isAuthenticated){
+          router.replace('/');
+        }
+    }, [isLoading, isAuthenticated, user]);
     
   const userId = user?.id || '';
 
@@ -562,13 +565,13 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
+    justifyContent: 'flex-start',
   },
   modalContent: {
     borderTopLeftRadius: borderRadius.xl,
     borderTopRightRadius: borderRadius.xl,
     padding: spacing.lg,
-    maxHeight: '80%',
+    maxHeight: '100%',
   },
   modalHeader: {
     flexDirection: 'row',

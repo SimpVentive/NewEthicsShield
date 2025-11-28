@@ -16,6 +16,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '@/hooks/auth-store';
 
 type RoleType = 'contractor' | 'customer' | 'ex-employee' | 'supplier';
 
@@ -36,6 +37,7 @@ const COUNTRY_CODES = [
 
 export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModalProps) {
   const { theme } = useTheme();
+  const { roleData } = useAuth();
   const router = useRouter();
   const [step, setStep] = useState<'phone' | 'otp' | 'success'>('phone');
   const [countryCode, setCountryCode] = useState('+91');
@@ -102,9 +104,10 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
 
   const createVerifyOTPMutation = trpc.auth.verifyOTP.useMutation({
       onSuccess: async (data) => {
-        console.log('OTP verification successful:', data);
-        await AsyncStorage.setItem('user', JSON.stringify(data.user));
-        await AsyncStorage.setItem('token', data.token);
+        //console.log('OTP verification successful:', data);
+        //await AsyncStorage.setItem('user', JSON.stringify(data.user));
+        //await AsyncStorage.setItem('token', data.token);
+        roleData(data);
         setIsLoading(false);
         setStep('success');
       },

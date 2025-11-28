@@ -19,12 +19,11 @@ import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { AuthContext, useAuth } from '@/hooks/auth-store';
 
 export default function WelcomeScreen() {
-  const { isAuthenticated,user } = useAuth();
+  const { isAuthenticated,user,isLoading } = useAuth();
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
 
   const expectations = [
     { icon: Lock, text: t.expectations.confidential, color: '#10b981' },
@@ -34,33 +33,15 @@ export default function WelcomeScreen() {
   ];
 
   useEffect(() => {
-    let isMounted = true;
-    
-    const checkAuth = () => {
-      try {
-        if (!isMounted) return;
-        
-        if (!isAuthenticated) {
-          router.replace('/');
-        } else {
-          console.log('User is authenticated:', user?.id);
-          setIsLoading(false);
-        }
-      } catch (error) {
-        console.error('Dashboard auth check error:', error);
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    };
-    
-    checkAuth();
-    
-    return () => {
-      isMounted = false;
-    };
-  }, [isAuthenticated, router]);
+      if (isLoading) return;
 
+      if (isAuthenticated && user && user.role == 'admin') {
+        router.replace('/admin-dashboard');
+      }
+      if(!isAuthenticated && !user){
+        router.replace('/');
+      }
+  }, [isLoading, isAuthenticated, user]);
   const handleProceed = () => {
     console.log('Proceeding to tabs');
     router.replace('/(tabs)/(dashboard)/dashboard');

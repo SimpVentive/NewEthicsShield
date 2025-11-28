@@ -6,7 +6,9 @@
     "start": "bunx rork start -p ay1uzrz7f89kt6s6wluod --tunnel",
     "start-web": "bunx rork start -p ay1uzrz7f89kt6s6wluod --web --tunnel",
     "start-web-dev": "DEBUG=expo* bunx rork start -p ay1uzrz7f89kt6s6wluod --web --tunnel",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@ai-sdk/react": "^2.0.104",
@@ -58,10 +60,12 @@
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
     "react-native-gesture-handler": "~2.28.0",
+    "react-native-reanimated": "~4.1.1",
     "react-native-safe-area-context": "~5.6.2",
     "react-native-screens": "~4.16.0",
     "react-native-svg": "15.12.1",
     "react-native-web": "^0.21.2",
+    "react-native-webview": "^13.16.0",
     "superjson": "^2.2.6",
     "uuid": "^13.0.0",
     "zod": "^4.1.13",
