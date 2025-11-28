@@ -7,8 +7,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export const trpc = createTRPCReact<AppRouter>();
 
 const getBaseUrl = () => {
-  if (process.env.EXPO_PUBLIC_RORK_API_BASE_URL) {
-    const url = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
+  const configuredUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
+  
+  if (configuredUrl && configuredUrl.trim() !== '') {
+    const url = configuredUrl.trim();
     console.log('[tRPC] ✓ Using configured API base URL:', url);
     return url;
   }
@@ -20,10 +22,9 @@ const getBaseUrl = () => {
     return origin;
   }
 
-  const projectId = 'ay1uzrz7f89kt6s6wluod';
-  const fallbackUrl = `https://${projectId}.rork.app`;
-  console.log('[tRPC] ⚠️  Not in browser, using fallback URL:', fallbackUrl);
-  return fallbackUrl;
+  const productionUrl = 'https://apitesting.ethicsshield.in';
+  console.log('[tRPC] ⚠️  Using production API URL:', productionUrl);
+  return productionUrl;
 };
 
 export const baseUrl = getBaseUrl();

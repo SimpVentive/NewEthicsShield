@@ -80,18 +80,18 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
       console.error('Error message:', error.message);
       setIsLoading(false);
       
-      const backendUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL || 'https://ay1uzrz7f89kt6s6wluod.rork.app';
+      const backendUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL || 'https://apitesting.ethicsshield.in';
       
       if (error.message.includes('JSON Parse') || error.message.includes('Unexpected character')) {
-        setError(`Server error: Backend returned HTML instead of JSON. This usually means:\n\n1. Server configuration issue (.htaccess)\n2. Backend endpoint error\n3. Wrong API path\n\nBackend URL: ${backendUrl}\nEndpoint: /api/trpc/auth.employeeLogin`);
-      } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch') || error.message.includes('timeout')) {
-        setError(`Cannot reach backend at ${backendUrl}. Please check:\n\n1. Backend is deployed on Rork platform\n2. Internet connection is working\n3. URL is correct in .env file\n\nTry the test connection page for diagnostics.`);
+        setError(`Server error: Backend returned HTML instead of JSON.\n\nBackend URL: ${backendUrl}`);
+      } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch') || error.message.includes('timeout') || error.message.includes('Network')) {
+        setError(`Cannot reach backend. Please check your internet connection.\n\nAPI: ${backendUrl}`);
       } else if (error.message.includes('404')) {
-        setError(`Backend endpoint not found. The backend may not be deployed yet. Please ensure the backend is deployed on the Rork platform.`);
+        setError(`Backend endpoint not found at ${backendUrl}`);
       } else if (error.message) {
         setError(error.message);
       } else {
-        setError('Unable to connect to server. Navigate to /test-connection to diagnose the issue.');
+        setError('Unable to connect to server. Please check your connection.');
       }
     },
   });
