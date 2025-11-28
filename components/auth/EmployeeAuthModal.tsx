@@ -67,7 +67,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
         setShow2FA(true);
       } else {
         console.log('Login successful, no 2FA required');
-        if (data.user) {
+        if (data.user && data.token) {
           await AsyncStorage.setItem('user', JSON.stringify(data.user));
           await AsyncStorage.setItem('token', data.token);
         }
@@ -77,13 +77,13 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
     },
     onError: (error) => {
       console.error('Login failed:', error);
-      console.error('Error details:', JSON.stringify(error, null, 2));
+      console.error('Error message:', error.message);
       setIsLoading(false);
       
       const backendUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL || 'https://ay1uzrz7f89kt6s6wluod.rork.app';
       
-      if (error.message.includes('HTML instead of JSON')) {
-        setError(`Backend not responding correctly at ${backendUrl}. The API endpoint may not exist. Please contact support.`);
+      if (error.message.includes('JSON Parse') || error.message.includes('Unexpected character')) {
+        setError(`Server error: Backend returned HTML instead of JSON. This usually means:\n\n1. Server configuration issue (.htaccess)\n2. Backend endpoint error\n3. Wrong API path\n\nBackend URL: ${backendUrl}\nEndpoint: /api/trpc/auth.employeeLogin`);
       } else if (error.message.includes('Failed to fetch') || error.message.includes('fetch') || error.message.includes('timeout')) {
         setError(`Cannot reach backend at ${backendUrl}. Please check:\n\n1. Backend is deployed on Rork platform\n2. Internet connection is working\n3. URL is correct in .env file\n\nTry the test connection page for diagnostics.`);
       } else if (error.message.includes('404')) {
