@@ -366,6 +366,9 @@ export default function TestConnectionScreen() {
               • Project ID: ay1uzrz7f89kt6s6wluod
             </Text>
             <Text style={styles.infoItem}>
+              • EXPO_PUBLIC_RORK_API_BASE_URL: {process.env.EXPO_PUBLIC_RORK_API_BASE_URL || '(not set)'}
+            </Text>
+            <Text style={styles.infoItem}>
               • On Rork platform, backend runs automatically on same domain
             </Text>
             <Text style={styles.infoItem}>

@@ -1,10 +1,34 @@
-EXPO_PUBLIC_RORK_API_BASE_URL=https://ay1uzrz7f89kt6s6wluod.rork.app
+# Backend API URL - Update this to your actual backend URL
+EXPO_PUBLIC_RORK_API_BASE_URL=https://apitesting.ethicsshield.in
 
-MYSQL_HOST=mysql.ay1uzrz7f89kt6s6wluod.rork.app
+# MySQL Database Configuration
+MYSQL_HOST=localhost
 MYSQL_PORT=3306
-MYSQL_USER=rork_user
-MYSQL_PASSWORD=rork_password
-MYSQL_DATABASE=ethicsshield
-MYSQL_SSL=true
+MYSQL_USER=root
+MYSQL_PASSWORD=UniTol@2011
+MYSQL_DATABASE=posh_compliance2
+MYSQL_CONNECTION_LIMIT=100
+MYSQL_SSL=false
 
-NODE_ENV=production
+# Application Configuration
+NODE_ENV=development
+PORT=5016
+
+# Security
+JWT_SECRET=your_jwt_secret_here_change_in_production
+BCRYPT_ROUNDS=12
+
+# API Configuration
+EXPO_PUBLIC_TOOLKIT_URL=https://toolkit.rork.com
+
+# AWS Configuration
+AWS_REGION=ap-south-1
+AWS_BUCKET_NAME=ethicsshield-bucket
+AWS_ACCESS_KEY_ID=AKIAYPIZEQVR6KS72E66
+AWS_SECRET_ACCESS_KEY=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
+
+# AWS SES Email Configuration
+SES_HOST=email-smtp.us-east-1.amazonaws.com
+SES_USER=AKIAYPIZEQVRWEU4KFFH
+SES_PASS=BFNkvEpZC3CSArG2CldcRqO0a1PeY2QL8dVtvKP+X74k
+SMTP_FROM=info@c-complete.com
