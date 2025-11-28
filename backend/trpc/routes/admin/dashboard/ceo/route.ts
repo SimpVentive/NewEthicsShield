@@ -24,10 +24,10 @@ export const ceoDashboardProcedure = protectedProcedure.query(async () => {
       FROM safety_reports`
     );
 
-    const openCases = (parseInt(complaintsCount?.pending || '0') || 0) + (parseInt(safetyCount?.pending || '0') || 0);
-    const openCasesThisWeek = (parseInt(complaintsCount?.thisWeek || '0') || 0) + (parseInt(safetyCount?.thisWeek || '0') || 0);
-    const totalCases = (parseInt(complaintsCount?.total || '0') || 0) + (parseInt(safetyCount?.total || '0') || 0);
-    const resolvedCases = (parseInt(complaintsCount?.resolved || '0') || 0) + (parseInt(safetyCount?.resolved || '0') || 0);
+    const openCases = (Number(complaintsCount?.pending) || 0) + (Number(safetyCount?.pending) || 0);
+    const openCasesThisWeek = (Number(complaintsCount?.thisWeek) || 0) + (Number(safetyCount?.thisWeek) || 0);
+    const totalCases = (Number(complaintsCount?.total) || 0) + (Number(safetyCount?.total) || 0);
+    const resolvedCases = (Number(complaintsCount?.resolved) || 0) + (Number(safetyCount?.resolved) || 0);
     const slaCompliance = totalCases > 0 ? Math.round((resolvedCases / totalCases) * 100) : 0;
 
     const departmentCases = await mysql.query<{department: string, count: number}>(

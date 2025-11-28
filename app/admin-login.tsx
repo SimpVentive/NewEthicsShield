@@ -41,8 +41,10 @@ export default function AdminLoginScreen() {
         setShow2FA(true);
         setUserId(data.userId);
       } else {
-        await AsyncStorage.setItem('user', JSON.stringify(data.user));
-        await AsyncStorage.setItem('token', data.token);
+        if (data.user && data.token) {
+          await AsyncStorage.setItem('user', JSON.stringify(data.user));
+          await AsyncStorage.setItem('token', data.token);
+        }
         router.replace('/(admin)/admin-dashboard');
       }
     },
@@ -96,7 +98,7 @@ export default function AdminLoginScreen() {
 
     console.log('Verifying admin 2FA:', twoFACode);
     createVerify2FAMutation.mutate(
-      { userId: userId.toString(), code: twoFACode },
+      { userId: (userId ?? 0).toString(), code: twoFACode },
       {
         onSuccess: async (data) => {
           console.log('Admin 2FA verification successful');

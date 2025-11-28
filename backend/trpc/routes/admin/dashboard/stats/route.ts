@@ -68,10 +68,10 @@ export const dashboardStatsProcedure = protectedProcedure
       OR ${days} = 9999`
     );
 
-    const totalComplaints = parseInt(parseInt(complaintsStats?.total) || 0) + parseInt(parseInt(safetyStats?.total) || 0);
-    const activeInvestigations = parseInt(parseInt(complaintsStats?.active) || 0) + parseInt(parseInt(safetyStats?.active) || 0);
-    const resolvedCases = parseInt(parseInt(complaintsStats?.resolved) || 0) + parseInt(parseInt(safetyStats?.resolved) || 0);
-    const overdueHighPriority = parseInt(parseInt(complaintsStats?.overdue) || 0) + parseInt(parseInt(safetyStats?.overdue) || 0);
+    const totalComplaints = (Number(complaintsStats?.total) || 0) + (Number(safetyStats?.total) || 0);
+    const activeInvestigations = (Number(complaintsStats?.active) || 0) + (Number(safetyStats?.active) || 0);
+    const resolvedCases = (Number(complaintsStats?.resolved) || 0) + (Number(safetyStats?.resolved) || 0);
+    const overdueHighPriority = (Number(complaintsStats?.overdue) || 0) + (Number(safetyStats?.overdue) || 0);
 
     const resolutionTime = await mysql.queryOne<{ avgDays: number }>(
       `SELECT AVG(DATEDIFF(resolved_at, filing_date)) as avgDays
