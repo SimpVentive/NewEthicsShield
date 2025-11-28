@@ -417,7 +417,7 @@ export default function AdminDashboard() {
         </View>
         <View style={styles.categoriesWrapper}>
           {categoryData.map((category, index) => {
-            const percentage = ((category.count / stats.totalComplaints) * 100).toFixed(1);
+            const percentage = ((category.count / Number(stats.totalComplaints)) * 100).toFixed(1);
             return (
               <TouchableOpacity
                 key={index}

@@ -68,10 +68,10 @@ export const dashboardStatsProcedure = protectedProcedure
       OR ${days} = 9999`
     );
 
-    const totalComplaints = (Number(complaintsStats?.total) || 0) + (Number(safetyStats?.total) || 0);
-    const activeInvestigations = (Number(complaintsStats?.active) || 0) + (Number(safetyStats?.active) || 0);
-    const resolvedCases = (Number(complaintsStats?.resolved) || 0) + (Number(safetyStats?.resolved) || 0);
-    const overdueHighPriority = (Number(complaintsStats?.overdue) || 0) + (Number(safetyStats?.overdue) || 0);
+    const totalComplaints = String((Number(complaintsStats?.total) || 0) + (Number(safetyStats?.total) || 0));
+    const activeInvestigations = String((Number(complaintsStats?.active) || 0) + (Number(safetyStats?.active) || 0));
+    const resolvedCases = String((Number(complaintsStats?.resolved) || 0) + (Number(safetyStats?.resolved) || 0));
+    const overdueHighPriority = String((Number(complaintsStats?.overdue) || 0) + (Number(safetyStats?.overdue) || 0));
 
     const resolutionTime = await mysql.queryOne<{ avgDays: number }>(
       `SELECT AVG(DATEDIFF(resolved_at, filing_date)) as avgDays
@@ -82,8 +82,10 @@ export const dashboardStatsProcedure = protectedProcedure
       OR ${days} = 9999`
     );
 
-    const complianceRate = totalComplaints > 0 
-      ? Math.round((resolvedCases / totalComplaints) * 100) 
+    const totalComplaintsNum = (Number(complaintsStats?.total) || 0) + (Number(safetyStats?.total) || 0);
+    const resolvedCasesNum = (Number(complaintsStats?.resolved) || 0) + (Number(safetyStats?.resolved) || 0);
+    const complianceRate = totalComplaintsNum > 0 
+      ? Math.round((resolvedCasesNum / totalComplaintsNum) * 100) 
       : 0;
 
     const usersCount = await mysql.queryOne<{ total: number }>(
