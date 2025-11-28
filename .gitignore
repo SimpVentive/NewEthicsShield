@@ -5,6 +5,9 @@ node_modules/
 
 # Expo
 .env
+.env.production
+app.config.js
+eas.json
 .expo/
 dist/
 web-build/
