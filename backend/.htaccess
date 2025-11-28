@@ -2,6 +2,10 @@
   RewriteEngine On
   RewriteBase /
 
+  # Don't rewrite API routes
+  RewriteCond %{REQUEST_URI} ^/api [NC]
+  RewriteRule ^ - [L]
+
   # If the requested resource doesn't exist, serve index.html
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
