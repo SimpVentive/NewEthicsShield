@@ -321,6 +321,7 @@ const styles = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
     gap: spacing.md,
+    width: '100%',
   },
   logoCircle: {
     width: 100,
@@ -343,6 +344,7 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold as any,
     color: '#ffffff',
     letterSpacing: -0.5,
+    textAlign: 'center',
   },
   subtitle: {
     fontSize: fontSize.base,

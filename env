@@ -1,11 +1,7 @@
-# Backend API URL - This is automatically set by Rork platform
-# If running locally, the backend will be at the same origin as the frontend
-# For web preview, leave empty and it will use window.location.origin
-# For production, set to your deployed backend URL
-EXPO_PUBLIC_RORK_API_BASE_URL=https://apitesting.ethicsshield.in/
+# Backend API URL - Production API endpoint
+EXPO_PUBLIC_RORK_API_BASE_URL=https://apitesting.ethicsshield.in
 
 # MySQL Database Configuration
-# Update these with your actual MySQL credentials
 MYSQL_HOST=localhost
 MYSQL_PORT=3306
 MYSQL_USER=root
@@ -15,7 +11,7 @@ MYSQL_CONNECTION_LIMIT=100
 MYSQL_SSL=false
 
 # Application Configuration
-NODE_ENV=development
+NODE_ENV=production
 PORT=5016
 
 # Security
