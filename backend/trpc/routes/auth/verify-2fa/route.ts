@@ -75,7 +75,7 @@ export const verify2FAProcedure = publicProcedure
         email: user.email,
         mobile: user.phone,
         user_type: user.role,
-        role:'user',
+        role:user.role=='admin' ? 'admin' : 'user',
         employee_number: user.employee_id,
       },
     };

@@ -103,7 +103,7 @@ export const adminLoginProcedure = publicProcedure
           name: user.name,
           email: user.email,
           mobile: user.phone,
-          role: user.role,
+          role: 'admin',
           department: user.department,
           designation: user.designation,
         } : undefined,
