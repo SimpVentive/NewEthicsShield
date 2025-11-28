@@ -2,7 +2,7 @@
 # If running locally, the backend will be at the same origin as the frontend
 # For web preview, leave empty and it will use window.location.origin
 # For production, set to your deployed backend URL
-EXPO_PUBLIC_RORK_API_BASE_URL=https://apitesting.ethicsshield.in
+EXPO_PUBLIC_RORK_API_BASE_URL=https://apitesting.ethicsshield.in/
 
 # MySQL Database Configuration
 # Update these with your actual MySQL credentials
