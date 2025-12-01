@@ -78,7 +78,7 @@ export const getComplaintProcedure = userProcedure
         const evidence = safeJsonParse(reportData.evidence_files);
         const peopleInvolved = safeJsonParse(reportData.people_involved);
 
-        console.log(reportData);
+        //console.log(reportData);
         return {
           id: reportData.id,
           complaintId: reportData.complaint_id,
