@@ -35,7 +35,7 @@ export default function DashboardScreen() {
           router.replace('/');
         }
     }, [isLoading, isAuthenticated, user]);
-    
+   
   const userId = user?.id || '';
 
   const complaintsQuery = trpc.complaints.list.useQuery(
@@ -51,6 +51,10 @@ export default function DashboardScreen() {
       enabled: !!selectedComplaint,
     }
   );
+   useEffect(() => {
+  console.log("---- ANDROID DATA ----");
+  console.log(JSON.stringify(complaintDetailsQuery.data, null, 2));
+}, [complaintDetailsQuery.data]);
 
   const handleViewComplaint = (complaintId: string) => {
     setSelectedComplaint(complaintId);
@@ -299,14 +303,19 @@ export default function DashboardScreen() {
               <View style={styles.modalLoading}>
                 <ActivityIndicator size="large" color={theme.colors.primary} />
               </View>
-            ) : complaintDetailsQuery.data ? (
-              <ScrollView style={styles.modalScroll}>
+            ) : complaintDetailsQuery?.data ? (
+              <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: 40 }}
+          showsVerticalScrollIndicator={false}
+        >
                 <View style={styles.detailSection}>
                   <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
                     ID
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                    {complaintDetailsQuery.data.id}
+                    {complaintDetailsQuery?.data?.id}
+                    console.log("Complaint details (Android):", complaintDetailsQuery);
                   </Text>
                 </View>
                 <View style={styles.detailSection}>
@@ -314,7 +323,7 @@ export default function DashboardScreen() {
                     Complaint ID
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                    {complaintDetailsQuery.data.complaintId}
+                    {complaintDetailsQuery?.data?.complaintId}
                   </Text>
                 </View>
                 <View style={styles.detailSection}>
@@ -322,24 +331,15 @@ export default function DashboardScreen() {
                     Tracking ID
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                    {complaintDetailsQuery.data.trackingId || complaintDetailsQuery.data.id}
+                    {complaintDetailsQuery?.data?.trackingId}
                   </Text>
                 </View>
-                <View style={styles.detailSection}>
-                  <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
-                    Tracking ID
-                  </Text>
-                  <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                    {complaintDetailsQuery.data.trackingId}
-                  </Text>
-                </View>
-
                 <View style={styles.detailSection}>
                   <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
                     Type
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                    {complaintDetailsQuery.data.type}
+                    {complaintDetailsQuery?.data?.type}
                   </Text>
                 </View>
 
@@ -350,41 +350,41 @@ export default function DashboardScreen() {
                   <View
                     style={[
                       styles.statusBadge,
-                      { backgroundColor: getStatusColor(complaintDetailsQuery.data.status) + '20' },
+                      { backgroundColor: getStatusColor(complaintDetailsQuery?.data?.status) + '20' },
                     ]}
                   >
                     <Text
                       style={[
                         styles.statusBadgeText,
-                        { color: getStatusColor(complaintDetailsQuery.data.status) },
+                        { color: getStatusColor(complaintDetailsQuery?.data?.status) },
                       ]}
                     >
-                      {getStatusLabel(complaintDetailsQuery.data.status)}
+                      {getStatusLabel(complaintDetailsQuery?.data?.status)}
                     </Text>
                   </View>
                 </View>
 
-                <View style={styles.detailSection}>
+                {/*<View style={styles.detailSection}>
                   <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
                     Date Submitted
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                     { complaintDetailsQuery.data.date?.toISOString().split("T")[0] }
                   </Text>
-                </View>
+                </View>*/}
 
-                {complaintDetailsQuery.data.description && (
+                {complaintDetailsQuery?.data?.description && (
                   <View style={styles.detailSection}>
                     <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
                       Description
                     </Text>
                     <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                      {complaintDetailsQuery.data.description}
+                      {complaintDetailsQuery?.data?.description}
                     </Text>
                   </View>
                 )}
 
-                {complaintDetailsQuery.data.location && (
+                {complaintDetailsQuery?.data?.location && (
                   <View style={styles.detailSection}>
                     <View style={styles.detailWithIcon}>
                       <MapPin size={16} color={theme.colors.mutedForeground} />
@@ -393,7 +393,7 @@ export default function DashboardScreen() {
                       </Text>
                     </View>
                     <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
-                      {complaintDetailsQuery.data.location}
+                      {complaintDetailsQuery?.data?.location}
                     </Text>
                   </View>
                 )}
@@ -568,10 +568,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   modalContent: {
+    maxWidth:'100%',
     borderTopLeftRadius: borderRadius.xl,
     borderTopRightRadius: borderRadius.xl,
     padding: spacing.lg,
     maxHeight: '100%',
+    
   },
   modalHeader: {
     flexDirection: 'row',

@@ -3,6 +3,16 @@ import { publicProcedure, userProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
 
 const getComplaintSchema = z.object({ id: z.string() });
+function safeJsonParse(value: any) {
+  if (!value) return [];
+  try {
+    if (typeof value === 'object') return value; // already parsed by MySQL
+    return JSON.parse(value);
+  } catch (err) {
+    console.warn("Invalid JSON detected:", value);
+    return [];
+  }
+}
 
 export const getComplaintProcedure = userProcedure
   .input(getComplaintSchema)
@@ -32,9 +42,9 @@ export const getComplaintProcedure = userProcedure
       }
 
       if (reportType === 'safety') {
-        const categories = reportData.categories ? JSON.parse(reportData.categories) : [];
-        const evidence = reportData.evidence_files ? JSON.parse(reportData.evidence_files) : [];
-        const peopleInvolved = reportData.people_involved ? JSON.parse(reportData.people_involved) : [];
+        const categories = safeJsonParse(reportData.categories);
+        const evidence = safeJsonParse(reportData.evidence_files);
+        const peopleInvolved = safeJsonParse(reportData.people_involved);
 
         return {
           id: reportData.id,
@@ -65,8 +75,10 @@ export const getComplaintProcedure = userProcedure
           updates: [],
         };
       } else {
-        const witnessDetails = reportData.witness_details ? JSON.parse(reportData.witness_details) : [];
+        const evidence = safeJsonParse(reportData.evidence_files);
+        const peopleInvolved = safeJsonParse(reportData.people_involved);
 
+        console.log(reportData);
         return {
           id: reportData.id,
           complaintId: reportData.complaint_id,
@@ -82,12 +94,13 @@ export const getComplaintProcedure = userProcedure
           location: reportData.incident_location,
           severity: reportData.severity,
           status: reportData.status,
-          people: witnessDetails.map((w: any) => ({
-            name: w.name,
-            role: w.designation || 'Witness',
-            department: w.department,
+          people: peopleInvolved,
+          evidence: evidence.map((e: any, index: number) => ({
+            id: `${index + 1}`,
+            name: e.name,
+            size: e.size,
+            url: e.url,
           })),
-          evidence: [],
           createdAt: reportData.filing_date,
           updatedAt: reportData.updated_at,
           updates: [],
