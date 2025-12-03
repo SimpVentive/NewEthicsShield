@@ -1,10 +1,33 @@
 import { protectedProcedure, publicProcedure } from "../../../../create-context";
-import { db } from "../../../../../db/client";
+import { z } from "zod";
 import { getMySQL } from '../../../../../db/mysql-client';
 
-export const ceoDashboardProcedure = protectedProcedure.query(async () => {
+export const ceoDashboardProcedure = protectedProcedure
+.input(
+    z.object({
+      timeFilter: z.enum(['7d', '30d', '90d', '1y', 'all']).optional()
+    })
+  )
+.query(async ({ input }) => {
   try {
+    const { timeFilter } = input;
     const mysql = getMySQL();
+
+    let whereClauses = [`1 = 1`];
+    let params: any[] = [];
+
+    if(timeFilter){
+      const daysMap = {
+        '7d': 7,
+        '30d': 30,
+        '90d': 90,
+        '1y': 365,
+        'all': 9999,
+      };
+      const days = daysMap[timeFilter];
+      whereClauses.push(`DATE(filing_date) >= DATE_SUB(NOW(), INTERVAL ? DAY)`);
+      params.push(days);
+    }
 
     const complaintsCount = await mysql.queryOne<{total: number, pending: number, resolved: number, thisWeek: number}>(
       `SELECT 
@@ -12,7 +35,7 @@ export const ceoDashboardProcedure = protectedProcedure.query(async () => {
         SUM(CASE WHEN status IN ('pending', 'acknowledged', 'under_inquiry', 'under_investigation') THEN 1 ELSE 0 END) as pending,
         SUM(CASE WHEN status IN ('resolved', 'closed') THEN 1 ELSE 0 END) as resolved,
         SUM(CASE WHEN DATE(filing_date) >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) as thisWeek
-      FROM complaints`
+      FROM complaints WHERE ${whereClauses.join(' AND ')}`,params
     );
 
     const safetyCount = await mysql.queryOne<{total: number, pending: number, resolved: number, thisWeek: number}>(
@@ -21,7 +44,7 @@ export const ceoDashboardProcedure = protectedProcedure.query(async () => {
         SUM(CASE WHEN status IN ('pending', 'acknowledged', 'under_investigation') THEN 1 ELSE 0 END) as pending,
         SUM(CASE WHEN status IN ('resolved', 'closed') THEN 1 ELSE 0 END) as resolved,
         SUM(CASE WHEN DATE(submitted_at) >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) as thisWeek
-      FROM safety_reports`
+      FROM safety_reports `
     );
 
     const pendingCount = Number(complaintsCount?.pending ?? 0) + Number(safetyCount?.pending ?? 0);
@@ -37,11 +60,11 @@ export const ceoDashboardProcedure = protectedProcedure.query(async () => {
       FROM (
         SELECT categories FROM complaints WHERE categories IS NOT NULL
         UNION ALL
-        SELECT categories FROM safety_reports WHERE categories IS NOT NULL
+        SELECT categories FROM safety_reports WHERE categories IS NOT NULL AND ${whereClauses.join(' AND ')}
       ) as all_cases
       GROUP BY department
       ORDER BY count DESC
-      LIMIT 6`
+      LIMIT 6`,params
     );
 
     const caseTrends = await mysql.query<{month: string, filed: number, resolved: number}>(

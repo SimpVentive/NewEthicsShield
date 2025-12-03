@@ -63,15 +63,15 @@ export default function ComplaintsDetailScreen() {
             <TouchableOpacity
               key={case_.id}
               style={styles.caseCard}
-              onPress={() => handleCaseClick(case_.caseId)}
+              onPress={() => handleCaseClick(case_.complaint_id)}
               activeOpacity={0.7}
             >
               <View style={styles.caseHeader}>
                 <View style={styles.caseHeaderLeft}>
-                  <Text style={styles.caseId}>{case_.caseId}</Text>
-                  <View style={[styles.priorityBadge, getPriorityStyle(case_.priority)]}>
-                    <Text style={[styles.priorityText, getPriorityTextStyle(case_.priority)]}>
-                      {case_.priority}
+                  <Text style={styles.caseId}>{case_.complaint_id}</Text>
+                  <View style={[styles.priorityBadge, getPriorityStyle(case_.severity)]}>
+                    <Text style={[styles.priorityText, getPriorityTextStyle(case_.severity)]}>
+                      {case_.severity}
                     </Text>
                   </View>
                 </View>
@@ -83,11 +83,11 @@ export default function ComplaintsDetailScreen() {
               <View style={styles.caseMetaRow}>
                 <View style={styles.caseMeta}>
                   <Building2 size={14} color="#6b7280" />
-                  <Text style={styles.caseMetaText}>{case_.category}</Text>
+                  <Text style={styles.caseMetaText}>{case_.categories[0].name}</Text>
                 </View>
                 <View style={styles.caseMeta}>
                   <MapPin size={14} color="#6b7280" />
-                  <Text style={styles.caseMetaText}>{case_.location}</Text>
+                  <Text style={styles.caseMetaText}>{case_.incident_location}</Text>
                 </View>
               </View>
               
@@ -148,7 +148,7 @@ export default function ComplaintsDetailScreen() {
               <View style={[styles.progressFill, { width: `${item.percentage}%` }]} />
             </View>
             <View style={styles.breakdownFooter}>
-              <Text style={styles.breakdownPercentage}>{item.percentage.toFixed(1)}%</Text>
+              <Text style={styles.breakdownPercentage}>{item.percentage}%</Text>
               <ChevronRight size={16} color="#9ca3af" />
             </View>
           </TouchableOpacity>

@@ -303,7 +303,9 @@ export default function CaseManagement() {
                       )}
                     </View>
                   </View>
-
+                  <View style={styles.caseBody}>
+                    <Text style={styles.caseCategory}>{case_.title}</Text>
+                  </View>
                   <View style={styles.caseBody}>
                     <Text style={styles.caseCategory}>{case_.category}</Text>
                     {case_.subCategory && (

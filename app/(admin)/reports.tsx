@@ -21,18 +21,25 @@ import {
   Calendar,
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
-
+type TimeFilter = '7d' | '30d' | '90d' | '1y' | 'all';
 export default function ReportsAnalytics() {
   const router = useRouter();
-  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
-
-  const { data: ceoData, isLoading } = trpc.admin.dashboard.ceo.useQuery();
-
-  const periods = [
+  const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '90d' | '1y' | 'all'>('30d');
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
+  const { data: ceoData, isLoading } = trpc.admin.dashboard.ceo.useQuery({ timeFilter });
+  //const { data: statsData, isLoading: loadingStats } = trpc.admin.dashboard.stats.useQuery({ timeFilter });
+  /*const periods = [
     { label: 'Week', value: 'week' as const },
     { label: 'Month', value: 'month' as const },
     { label: 'Quarter', value: 'quarter' as const },
     { label: 'Year', value: 'year' as const },
+  ];*/
+  const periods: { label: string; value: TimeFilter }[] = [
+    { label: '7 Days', value: '7d' },
+    { label: '30 Days', value: '30d' },
+    { label: '90 Days', value: '90d' },
+    { label: '1 Year', value: '1y' },
+    { label: 'All Time', value: 'all' },
   ];
 
   return (
@@ -77,7 +84,7 @@ export default function ReportsAnalytics() {
               styles.periodButton,
               selectedPeriod === period.value && styles.periodButtonActive,
             ]}
-            onPress={() => setSelectedPeriod(period.value)}
+            onPress={() => {setTimeFilter(period.value);setSelectedPeriod(period.value);}}
             activeOpacity={0.7}
           >
             <Text

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable,Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { 
   Shield, 
   Lock, 
@@ -66,6 +68,7 @@ const trustBadges = [
 ];
 
 export default function LandingScreen() {
+  
   const { isAuthenticated,user,isLoading } = useAuth();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -115,13 +118,18 @@ export default function LandingScreen() {
   };
 
   return (
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: '#1e3a8a',
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom, // ⭐ Important for Android button navigation
+      }}
+      edges={['top', 'bottom']} // ensures Android button-nav space is added
+    >
     <View style={[styles.container, { backgroundColor: '#1e3a8a' }]}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingTop: insets.top, paddingBottom: insets.bottom },
-        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero}>
@@ -298,6 +306,7 @@ export default function LandingScreen() {
         )}
       
     </View>
+    </SafeAreaView>
   );
 }
 

@@ -19,16 +19,23 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
   const videoUrl = learningQuery.data?.videoUrl || defaultVideoUrl;
 
   const handleOpenVideo = async () => {
-    try {
-      const canOpen = await Linking.canOpenURL(videoUrl);
-      if (canOpen) {
-        await Linking.openURL(videoUrl);
-        setWatchedVideos((prev) => new Set([...prev, videoUrl]));
-      }
-    } catch (error) {
-      console.error('Error opening video:', error);
+  try {
+    let url = videoUrl;
+
+    // convert YouTube watch links to short links for iOS/Android support
+    if (url.includes("watch?v=")) {
+      const id = url.split("watch?v=")[1];
+      url = `https://youtu.be/${id}`;
     }
-  };
+
+    await Linking.openURL(url);
+
+    setWatchedVideos((prev) => new Set([...prev, videoUrl]));
+  } catch (error) {
+    console.error("Error opening video:", error);
+  }
+};
+
 
   const modules = [
     {

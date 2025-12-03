@@ -10,6 +10,7 @@ import { ComplaintProvider } from "@/contexts/ComplaintContext";
 import { trpc, trpcClient } from "@/lib/trpc";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthContext } from "@/hooks/auth-store"; 
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Prevent auto hide splash screen until app is ready
 SplashScreen.preventAutoHideAsync();
@@ -67,6 +68,7 @@ export default function RootLayout() {
   }, []);
 
   return (
+    <GestureHandlerRootView style={styles.gestureHandler}>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <trpc.Provider client={trpcClient} queryClient={queryClient}>
@@ -74,11 +76,11 @@ export default function RootLayout() {
             <LanguageProvider>
               <AuthContext>
               <ComplaintProvider>
+                <SafeAreaProvider>
                 
-                <GestureHandlerRootView style={styles.gestureHandler}>
                   <RootLayoutNav />
-                </GestureHandlerRootView>
                 
+                </SafeAreaProvider>
               </ComplaintProvider>
               </AuthContext>
             </LanguageProvider>
@@ -86,6 +88,7 @@ export default function RootLayout() {
         </trpc.Provider>
       </QueryClientProvider>
     </ErrorBoundary>
+    </GestureHandlerRootView>
   );
 }
 

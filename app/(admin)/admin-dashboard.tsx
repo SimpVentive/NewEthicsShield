@@ -422,7 +422,7 @@ export default function AdminDashboard() {
               <TouchableOpacity
                 key={index}
                 style={styles.categoryRow}
-                onPress={() => handleCategoryDrillDown(JSON.parse(category.name)[0]?.name)}
+                onPress={() => handleCategoryDrillDown(JSON.parse(category.name)[0]?.id)}
                 activeOpacity={0.7}
               >
                 <View style={styles.categoryLeft}>

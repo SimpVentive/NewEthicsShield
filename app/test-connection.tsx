@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
 import { CheckCircle, XCircle, AlertCircle, RefreshCw, Server, Wifi } from 'lucide-react-native';
 
@@ -17,6 +18,7 @@ interface TestResult {
 
 export default function TestConnectionScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [tests, setTests] = useState<TestResult[]>([]);
   const [isRunning, setIsRunning] = useState(false);
 
@@ -152,7 +154,10 @@ export default function TestConnectionScreen() {
           const result = await newComplaintsQuery.refetch();
           
           if (result.error) {
-            throw result.error;
+            return {
+              message: 'Database queries Error',
+              details: result.error
+            }
           }
           
           return {
@@ -237,7 +242,13 @@ export default function TestConnectionScreen() {
   const anyFailed = tests.some((t) => t.status === 'error');
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    <SafeAreaView 
+    style={{
+        flex: 1,
+        backgroundColor: '#fff',
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom, // ⭐ Important for Android button navigation
+      }}   edges={['top', 'bottom', 'left', 'right']} >
       <Stack.Screen
         options={{
           title: 'Connection Test',
@@ -299,7 +310,8 @@ export default function TestConnectionScreen() {
             </View>
 
             <View style={styles.testsContainer}>
-              {tests.map((test, index) => (
+              {tests.map((test, index) => {
+                return (
                 <View
                   key={index}
                   style={[
@@ -325,23 +337,24 @@ export default function TestConnectionScreen() {
                       {test.message}
                     </Text>
                   )}
+                  
 
                   {test.details && (
                     <View style={styles.testDetails}>
                       <Text style={styles.testDetailsTitle}>Details:</Text>
-                      <ScrollView 
-                        horizontal 
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.testDetailsScroll}
-                      >
+
+                      <ScrollView horizontal>
                         <Text style={styles.testDetailsText}>
-                          {JSON.stringify(test.details, null, 2)}
+                          {typeof test.details === "string"
+                            ? test.details
+                            : JSON.stringify(test.details, null, 2)}
                         </Text>
                       </ScrollView>
                     </View>
                   )}
-                </View>
-              ))}
+
+                </View>)
+              })}
             </View>
           </>
         )}

@@ -176,7 +176,6 @@ export default function DashboardScreen() {
           style={styles.boardScroll}
           contentContainerStyle={[
             styles.boardContent,
-            { paddingBottom: insets.bottom + spacing.xl },
           ]}
           showsHorizontalScrollIndicator={false}
         >
@@ -305,9 +304,7 @@ export default function DashboardScreen() {
               </View>
             ) : complaintDetailsQuery?.data ? (
               <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingBottom: 40 }}
-          showsVerticalScrollIndicator={false}
+          
         >
                 <View style={styles.detailSection}>
                   <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>
@@ -315,7 +312,6 @@ export default function DashboardScreen() {
                   </Text>
                   <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
                     {complaintDetailsQuery?.data?.id}
-                    console.log("Complaint details (Android):", complaintDetailsQuery);
                   </Text>
                 </View>
                 <View style={styles.detailSection}>
@@ -569,8 +565,6 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     maxWidth:'100%',
-    borderTopLeftRadius: borderRadius.xl,
-    borderTopRightRadius: borderRadius.xl,
     padding: spacing.lg,
     maxHeight: '100%',
     

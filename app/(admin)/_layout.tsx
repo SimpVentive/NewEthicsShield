@@ -13,93 +13,34 @@ export default function AdminLayout() {
           fontWeight: '600',
         },
         headerBackTitle: 'Back',
+        
+        // 💥 FIX OVERLAP
+        contentStyle: {
+          margin:0,
+          paddingTop:0,
+          paddingBottom: 60,
+        },
       }}
     >
       <Stack.Screen 
-        name="admin-dashboard" 
-        options={{ 
+        name="admin-dashboard"
+        options={{
           title: 'Admin Dashboard',
           headerShown: true,
-          headerBackVisible: false 
-        }} 
+          headerBackVisible: false,
+        }}
       />
-      <Stack.Screen 
-        name="ceo-dashboard" 
-        options={{ 
-          title: 'CEO Dashboard',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="chro-dashboard" 
-        options={{ 
-          title: 'CHRO Dashboard',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="legal-dashboard" 
-        options={{ 
-          title: 'Legal Dashboard',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="users" 
-        options={{ 
-          title: 'Users',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="cases" 
-        options={{ 
-          title: 'Cases',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="case-detail" 
-        options={{ 
-          title: 'Case Details',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="complaints-detail" 
-        options={{ 
-          title: 'Complaint Details',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="communications" 
-        options={{ 
-          title: 'Communications',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="documents" 
-        options={{ 
-          title: 'Documents',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="reports" 
-        options={{ 
-          title: 'Reports',
-          headerShown: true 
-        }} 
-      />
-      <Stack.Screen 
-        name="audit" 
-        options={{ 
-          title: 'Audit Log',
-          headerShown: true 
-        }} 
-      />
+      <Stack.Screen name="ceo-dashboard" options={{ title: 'CEO Dashboard', headerShown: true }} />
+      <Stack.Screen name="chro-dashboard" options={{ title: 'CHRO Dashboard', headerShown: true }} />
+      <Stack.Screen name="legal-dashboard" options={{ title: 'Legal Dashboard', headerShown: true }} />
+      <Stack.Screen name="users" options={{ title: 'Users', headerShown: true }} />
+      <Stack.Screen name="cases" options={{ title: 'Cases', headerShown: true }} />
+      <Stack.Screen name="case-detail" options={{ title: 'Case Details', headerShown: true }} />
+      <Stack.Screen name="complaints-detail" options={{ title: 'Complaint Details', headerShown: true }} />
+      <Stack.Screen name="communications" options={{ title: 'Communications', headerShown: true }} />
+      <Stack.Screen name="documents" options={{ title: 'Documents', headerShown: true }} />
+      <Stack.Screen name="reports" options={{ title: 'Reports', headerShown: true }} />
+      <Stack.Screen name="audit" options={{ title: 'Audit Log', headerShown: true }} />
     </Stack>
   );
 }

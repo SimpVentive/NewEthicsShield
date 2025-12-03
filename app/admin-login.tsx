@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import {
   ShieldCheck,
   Eye,
@@ -123,6 +125,15 @@ export default function AdminLoginScreen() {
 
   if (show2FA) {
     return (
+      <SafeAreaView
+            style={{
+              flex: 1,
+              backgroundColor: '#1e3a8a',
+              paddingTop: insets.top,
+              paddingBottom: insets.bottom, // ⭐ Important for Android button navigation
+            }}
+            edges={['top', 'bottom']} // ensures Android button-nav space is added
+          >
       <View
         style={[
           styles.container,
@@ -218,10 +229,20 @@ export default function AdminLoginScreen() {
           </View>
         </ScrollView>
       </View>
+      </SafeAreaView>
     );
   }
 
   return (
+    <SafeAreaView
+          style={{
+            flex: 1,
+            backgroundColor: '#1e3a8a',
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom, // ⭐ Important for Android button navigation
+          }}
+          edges={['top', 'bottom']} // ensures Android button-nav space is added
+        >
     <View
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
@@ -396,6 +417,7 @@ export default function AdminLoginScreen() {
         </View>
       </ScrollView>
     </View>
+    </SafeAreaView>
   );
 }
 
