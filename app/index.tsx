@@ -141,7 +141,7 @@ export default function LandingScreen() {
               resizeMode="contain"
             />
             </View>
-            <Text style={styles.title}>Aparna EthicsShield</Text>
+            <Text style={styles.title}>APARNA EthicsShield</Text>
             <Text style={styles.subtitle}>
               Confidential Ethics Reporting Platform
             </Text>
@@ -271,7 +271,7 @@ export default function LandingScreen() {
               </Text>
             </Pressable>
             
-            <Pressable
+            {/* <Pressable
               onPress={() => router.push('/test-connection')}
               style={[styles.adminLink, styles.testConnectionLink]}
               testID="test-connection-link"
@@ -280,7 +280,7 @@ export default function LandingScreen() {
               <Text style={[styles.adminLinkText, { color: '#059669' }]}>
                 Test Connection
               </Text>
-            </Pressable>
+            </Pressable> */}
           </View>
           <Text style={styles.footerText}>
             © 2025 EthicsShield. All rights reserved.
