@@ -82,7 +82,7 @@ export const generatePDFProcedure = publicProcedure
         doc.moveDown();
       } else {
         const categories = reportData.categories;
-        const categoryNames = categories.map((c: any) => c.name).join(", ");
+        const categoryNames = categories.map((c: any) => c.id).join(", ");
 
         doc.fontSize(12).text(`Report Reference: ${reportData.complaint_id}`);
         doc.text(`ID: ${reportData.id}`);

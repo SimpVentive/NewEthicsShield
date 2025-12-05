@@ -21,7 +21,7 @@ export const getAvailableCommitteeMembersProcedure = protectedProcedure
         u.designation,
         u.role,
         im.member_type,
-        im.gender,
+        u.gender,
         im.is_senior_level,
         im.experience_years,
         ic.committee_type

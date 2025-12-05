@@ -115,7 +115,7 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Enter full name"
+                  placeholder={t.report.namePlaceholder }
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.name}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'name', value)}
@@ -137,7 +137,7 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Enter department"
+                  placeholder={t.report.departmentPlaceholder}
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.department}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'department', value)}
@@ -159,7 +159,7 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Enter designation"
+                  placeholder={t.report.designationPlaceholder}
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.designation}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'designation', value)}
@@ -181,7 +181,7 @@ export default function PeopleInvolvedScreen() {
                       color: theme.colors.foreground,
                     },
                   ]}
-                  placeholder="Enter location"
+                  placeholder={t.report.locationPlaceholder}
                   placeholderTextColor={theme.colors.mutedForeground}
                   value={person.location}
                   onChangeText={(value) => handleUpdatePerson(person.id, 'location', value)}

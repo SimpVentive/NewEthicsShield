@@ -99,6 +99,7 @@ export default function AdminDashboard() {
   };
 
   const categoryData: CategoryData[] = (statsData?.categoryData || []).map((cat: any) => ({
+    id: cat.id,
     name: cat.name,
     count: cat.count,
     color: cat.color,
@@ -115,13 +116,13 @@ export default function AdminDashboard() {
 
   function getIconForCategory(category: string) {
     const iconMap: Record<string, any> = {
-      'POSH': AlertTriangle,
-      'Financial Fraud': Shield,
-      'Discrimination': AlertCircle,
-      'Harassment': AlertCircle,
-      'Retaliation': Shield,
-      'Policy Violation': FileText,
-      'Safety': AlertCircle,
+      'posh': AlertTriangle,
+      'financial': Shield,
+      'data-privacy': AlertCircle,
+      'harassment': AlertCircle,
+      'corruption': Shield,
+      'policy-violation': FileText,
+      'safety': AlertCircle,
     };
     return iconMap[category] || AlertCircle;
   }
@@ -422,11 +423,11 @@ export default function AdminDashboard() {
               <TouchableOpacity
                 key={index}
                 style={styles.categoryRow}
-                onPress={() => handleCategoryDrillDown(JSON.parse(category.name)[0]?.id)}
+                onPress={() => handleCategoryDrillDown(category.id)}
                 activeOpacity={0.7}
               >
                 <View style={styles.categoryLeft}>
-                  <Text style={styles.categoryRowName}>{JSON.parse(category.name)[0]?.name}</Text>
+                  <Text style={styles.categoryRowName}>{category.name}</Text>
                   <View style={styles.categoryRowInfo}>
                     <View style={styles.categoryProgressBar}>
                       <View 

@@ -134,7 +134,7 @@ export default function ComplaintDetailsScreen() {
                   color: theme.colors.foreground,
                 },
               ]}
-              placeholder="Brief summary of the incident"
+              placeholder={t.report.titlePlaceholder}
               placeholderTextColor={theme.colors.mutedForeground}
               value={title}
               onChangeText={setTitle}
@@ -156,7 +156,7 @@ export default function ComplaintDetailsScreen() {
                   color: theme.colors.foreground,
                 },
               ]}
-              placeholder="Provide detailed information about what happened..."
+              placeholder={t.report.descriptionPlaceholder}
               placeholderTextColor={theme.colors.mutedForeground}
               value={description}
               onChangeText={setDescription}
@@ -180,7 +180,7 @@ export default function ComplaintDetailsScreen() {
                   color: theme.colors.foreground,
                 },
               ]}
-              placeholder="Where did this occur?"
+              placeholder={t.report.locationPlaceholder}
               placeholderTextColor={theme.colors.mutedForeground}
               value={location}
               onChangeText={setLocation}
@@ -413,7 +413,7 @@ export default function ComplaintDetailsScreen() {
                           color: theme.colors.foreground,
                         },
                       ]}
-                      placeholder="Enter your Employee ID"
+                      placeholder={t.report.employeeIdPlaceholder}
                       placeholderTextColor={theme.colors.mutedForeground}
                       value={employeeId}
                       onChangeText={setEmployeeId}
@@ -435,7 +435,7 @@ export default function ComplaintDetailsScreen() {
                           color: theme.colors.foreground,
                         },
                       ]}
-                      placeholder="Enter your email address"
+                      placeholder={t.report.emailPlaceholder}
                       placeholderTextColor={theme.colors.mutedForeground}
                       value={email}
                       onChangeText={setEmail}
@@ -459,7 +459,7 @@ export default function ComplaintDetailsScreen() {
                           color: theme.colors.foreground,
                         },
                       ]}
-                      placeholder="Enter your full name"
+                      placeholder={t.report.employeeNamePlaceholder}
                       placeholderTextColor={theme.colors.mutedForeground}
                       value={employeeName}
                       onChangeText={setEmployeeName}
@@ -478,7 +478,7 @@ export default function ComplaintDetailsScreen() {
                     ]}
                   >
                     <Text style={[styles.warningText, { color: '#f59e0b' }]}>
-                      You are posting with your Employee ID: {employeeId || '(Please enter your details)'}
+                      {t.report.postingWithEmployeeId}: {employeeId || `(${t.report.pleaseenterdetails})`}
                     </Text>
                   </View>
                 </>
@@ -496,7 +496,7 @@ export default function ComplaintDetailsScreen() {
                         color: theme.colors.foreground,
                       },
                     ]}
-                    placeholder="Enter your full name"
+                    placeholder={t.report.yourNamePlaceholder}
                     placeholderTextColor={theme.colors.mutedForeground}
                     value={userName}
                     onChangeText={setUserName}
@@ -512,7 +512,7 @@ export default function ComplaintDetailsScreen() {
                     ]}
                   >
                     <Text style={[styles.warningText, { color: '#f59e0b' }]}>
-                      You are posting with your name: {userName || '(Please enter your name)'}
+                      {t.report.postingWithYourName}: {userName || `(${t.report.pleaseenterdetails})`}
                     </Text>
                   </View>
                 </View>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert, Modal } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { 
   ArrowLeft, 
@@ -41,6 +41,32 @@ export default function CaseDetailScreen() {
   const [selectedMemberType, setSelectedMemberType] = useState<'presiding_officer' | 'employee_member' | 'external_member'>('employee_member');
   const [showComplianceWarning, setShowComplianceWarning] = useState(false);
   const [complianceData, setComplianceData] = useState<any>(null);
+  const [validation, setValidation] = useState<any>(null);
+  const [showAssignCommitteeModal, setShowAssignCommitteeModal] = useState(false);
+  const [selectedCommittee, setSelectedCommittee] = useState<string[]>([]);
+  const [committeeNotes, setCommitteeNotes] = useState('');
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState<string | null>(null);
+
+  const addMemberMutation = trpc.admin.cases.addCommitteeMember.useMutation();
+  const removeMemberMutation = trpc.admin.cases.removeCommitteeMember.useMutation();
+  const validateCommitteeQuery = trpc.admin.cases.validateCommittee.useQuery({ complaintId:caseId }, { enabled: false });
+  const {
+  data: availableMembersData,
+  isLoading: isLoadingMembers,
+  isError: isErrorMembers,
+  error: availableMembersError,
+} = trpc.admin.cases.getAvailableCommitteeMembers.useQuery({  });
+
+const availableMembersList = React.useMemo(() => {
+  // Your API returns: data.json.committeeMembers
+  console.log('Available Members Data:', availableMembersData?.committeeMembers);
+  return (
+    availableMembersData?.committeeMembers ??
+    [] // fallback empty array to avoid .map errors
+  );
+}, [availableMembersData]);
+
 
   const { data: caseData, isLoading, refetch } = trpc.admin.dashboard.caseDetail.useQuery({
     caseId,
@@ -124,6 +150,24 @@ export default function CaseDetailScreen() {
       }
     );
   };
+
+  const handleRemoveMember = (memberId: string) => {
+    setMemberToRemove(memberId);
+    setShowRemoveConfirm(true); // opens modal on web + mobile
+  };
+
+const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
+  onSuccess: () => {
+    Alert.alert('Success', 'Committee assigned successfully');
+    setShowAssignCommitteeModal(false);
+    refetch(); // reload case details
+  },
+  onError: (err) => {
+    Alert.alert('Error', err.message);
+  },
+});
+
+
 
   const renderOverview = () => (
     <View style={styles.content}>
@@ -306,6 +350,57 @@ export default function CaseDetailScreen() {
 
   const renderCommittee = () => (
     <View style={styles.content}>
+      {/* POSH Compliance Banner */}
+    {validation && !validation.isCompliant && (
+      <View style={styles.complianceWarning}>
+        <Info size={20} color="#f59e0b" />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.complianceWarningTitle}>
+            POSH Compliance Issues
+          </Text>
+          <Text style={styles.complianceWarningText}>
+            {validation.violations.join(', ')}
+          </Text>
+        </View>
+      </View>
+    )}
+    <TouchableOpacity
+  style={{
+    backgroundColor: '#1e3a8a',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 10,
+  }}
+  onPress={() => setShowAssignCommitteeModal(true)}
+>
+  <Text style={{ color: 'white', fontWeight: '700' }}>
+    Assign Committee
+  </Text>
+</TouchableOpacity>
+
+    {/* Action Buttons */}
+    <View style={styles.committeeActions}>
+      <TouchableOpacity 
+        style={styles.addMemberButton}
+        onPress={() => setShowAddMemberModal(true)}
+      >
+        <UserPlus size={20} color="#ffffff" />
+        <Text style={styles.addMemberButtonText}>Add Member</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity 
+        style={styles.validateButton}
+        onPress={async () => {
+          const v = await validateCommitteeQuery.refetch();
+          setValidation(v.data);
+          setShowComplianceWarning(true);
+        }}
+      >
+        <Info size={20} color="#3b82f6" />
+        <Text style={styles.validateButtonText}>View Compliance</Text>
+      </TouchableOpacity>
+    </View>
       {data?.committee && data.committee.length > 0 ? data.committee.map((member: any, index: number) => (
         <View key={index} style={styles.committeeCard}>
           <View style={styles.committeeHeader}>
@@ -346,6 +441,13 @@ export default function CaseDetailScreen() {
                 </TouchableOpacity>
               )}
             </View>
+            <TouchableOpacity
+              style={styles.removeMemberButton}
+              onPress={() => handleRemoveMember(member.id)}
+            >
+              <UserMinus size={16} color="#ef4444" />
+              <Text style={styles.removeMemberButtonText}>Remove</Text>
+            </TouchableOpacity>
           </View>
         </View>
       )) : (
@@ -353,6 +455,380 @@ export default function CaseDetailScreen() {
           <Text style={styles.emptyStateText}>No committee members assigned yet</Text>
         </View>
       )}
+        <Modal visible={showAddMemberModal} animationType="slide" transparent>
+  <View style={{
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    padding: 20,
+  }}>
+    <View style={{
+      backgroundColor: '#fff',
+      borderRadius: 12,
+      padding: 16,
+      maxHeight: '85%',
+    }}>
+      <Text style={{ fontSize: 16, fontWeight: '700', marginBottom: 12 }}>
+        Add Committee Member
+      </Text>
+
+      {/* Role selection */}
+      <Text style={{ fontSize: 13, fontWeight: '600', marginBottom: 6 }}>Select Role</Text>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+        {(['presiding_officer','employee_member','external_member'] as const).map((t) => (
+          <TouchableOpacity
+            key={t}
+            style={{
+              padding: 10,
+              borderRadius: 8,
+              backgroundColor: selectedMemberType === t ? '#e0e7ff' : '#f3f4f6',
+            }}
+            onPress={() => setSelectedMemberType(t)}
+          >
+            <Text style={{ fontWeight: '600', color: '#1e3a8a', textTransform: 'capitalize' }}>
+              {t.replace('_', ' ')}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <Text style={{ fontSize: 13, fontWeight: '600', marginVertical: 6 }}>Available Members</Text>
+
+      {/* Loading / Error / Empty handling */}
+      {isLoadingMembers ? (
+        <View style={{ padding: 16, alignItems: 'center' }}>
+          <ActivityIndicator />
+          <Text style={{ marginTop: 8, color: '#6b7280' }}>Loading members...</Text>
+        </View>
+      ) : isErrorMembers ? (
+        <View style={{ padding: 12 }}>
+          <Text style={{ color: '#ef4444', fontWeight: '600' }}>
+            Failed to load members: {availableMembersError?.message ?? 'Unknown error'}
+          </Text>
+        </View>
+      ) : availableMembersData?.committeeMembers.length === 0 ? (
+        <View style={{ padding: 12 }}>
+          <Text style={{ color: '#6b7280' }}>No available members found.</Text>
+        </View>
+      ) : (
+        <View style={{ maxHeight: 250 }}>
+          <ScrollView>
+            {availableMembersData?.committeeMembers.map((m: any) => (
+              <TouchableOpacity
+                key={m.id}
+                onPress={() => setSelectedMemberId(m.id)}
+                style={{
+                  padding: 12,
+                  borderRadius: 8,
+                  borderWidth: selectedMemberId === m.id ? 2 : 1,
+                  borderColor: selectedMemberId === m.id ? '#3b82f6' : '#e5e7eb',
+                  backgroundColor: '#f9fafb',
+                  marginBottom: 8,
+                }}
+              >
+                <Text style={{ fontWeight: '700', fontSize: 14 }}>{m.name}</Text>
+                <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                  {m.gender ?? 'N/A'} • {m.member_type ?? m.role ?? 'N/A'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
+      {/* Add / Cancel */}
+      <TouchableOpacity
+        style={{
+          marginTop: 16,
+          backgroundColor: '#1e3a8a',
+          padding: 12,
+          borderRadius: 8,
+          alignItems: 'center',
+        }}
+        onPress={() => {
+          if (!selectedMemberId) {
+            return Alert.alert('Error', 'Select a member');
+          }
+          // call add mutation (kept as before)
+          addMemberMutation.mutate(
+            {
+              complaintId:caseId,
+              userId: selectedMemberId,
+              memberType: selectedMemberType,
+              overrideCompliance: false,
+            },
+            {
+              onSuccess: (res: any) => {
+                if (res?.requiresOverride || res?.validation?.violations?.length) {
+                  setComplianceData(res);
+                  setShowComplianceWarning(true);
+                } else {
+                  Alert.alert('Success', 'Member added');
+                  setShowAddMemberModal(false);
+                  refetch();
+                }
+              },
+              onError: (err) => Alert.alert('Error', err.message || 'Failed to add member'),
+            }
+          );
+        }}
+      >
+        <Text style={{ color: '#fff', fontWeight: '700' }}>Add Member</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => setShowAddMemberModal(false)}
+        style={{ marginTop: 10, alignItems: 'center' }}
+      >
+        <Text style={{ color: '#ef4444', fontWeight: '600' }}>Cancel</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+</Modal>
+{showComplianceWarning && complianceData && (
+  <Modal transparent animationType="fade">
+    <View style={{
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      padding: 20,
+    }}>
+      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 20 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', marginBottom: 10 }}>
+          POSH Compliance Warning
+        </Text>
+
+        {complianceData?.validation?.violations.map((v: string, i: number) => (
+          <Text key={i} style={{ fontSize: 13, color: '#b45309', marginBottom: 4 }}>
+            • {v}
+          </Text>
+        ))}
+
+        <TouchableOpacity
+          style={{
+            marginTop: 16,
+            backgroundColor: '#ef4444',
+            padding: 12,
+            borderRadius: 8,
+            alignItems: 'center',
+          }}
+          onPress={() => {
+            addMemberMutation.mutate(
+              {
+                complaintId:caseId,
+                userId: selectedMemberId,
+                memberType: selectedMemberType,
+                overrideCompliance: true,
+              },
+              {
+                onSuccess: () => {
+                  Alert.alert('Override Applied', 'Member added with override.');
+                  setShowComplianceWarning(false);
+                  setShowAddMemberModal(false);
+                  refetch();
+                },
+              }
+            );
+          }}
+        >
+          <Text style={{ color: 'white', fontWeight: '700' }}>
+            Override & Proceed
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => setShowComplianceWarning(false)}
+          style={{ marginTop: 10, alignItems: 'center' }}
+        >
+          <Text style={{ color: '#6b7280', fontWeight: '600' }}>Cancel</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </Modal>
+)}
+{/* ASSIGN COMMITTEE MODAL */}
+<Modal visible={showAssignCommitteeModal} animationType="slide" transparent>
+  <View style={{
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    padding: 20,
+  }}>
+    <View style={{
+      backgroundColor: '#fff',
+      borderRadius: 12,
+      padding: 16,
+      maxHeight: '85%',
+    }}>
+
+      <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 12 }}>
+        Assign Committee
+      </Text>
+
+      {/* Select Members */}
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>
+        Select Committee Members (Min 3)
+      </Text>
+
+      <ScrollView style={{ maxHeight: 300 }}>
+        {availableMembersList.map((m: any) => {
+          const isSelected = selectedCommittee.includes(m.id);
+          return (
+            <TouchableOpacity
+              key={m.id}
+              onPress={() => {
+                setSelectedCommittee((prev) =>
+                  isSelected
+                    ? prev.filter((id) => id !== m.id)
+                    : [...prev, m.id]
+                );
+              }}
+              style={{
+                padding: 12,
+                borderRadius: 8,
+                borderWidth: isSelected ? 2 : 1,
+                borderColor: isSelected ? '#3b82f6' : '#e5e7eb',
+                backgroundColor: '#f9fafb',
+                marginBottom: 8,
+              }}
+            >
+              <Text style={{ fontWeight: '700' }}>{m.name}</Text>
+              <Text style={{ color: '#6b7280', fontSize: 12 }}>
+                {m.department ?? 'N/A'} • {m.designation ?? ''}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      {/* Notes */}
+      <Text style={{ fontSize: 14, fontWeight: '600', marginTop: 12 }}>
+        Notes (optional)
+      </Text>
+
+      <TextInput
+        value={committeeNotes}
+        onChangeText={setCommitteeNotes}
+        placeholder="Add notes about this committee assignment..."
+        placeholderTextColor="#9ca3af"
+        multiline
+        style={{
+          marginTop: 6,
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          minHeight: 80,
+          textAlignVertical: 'top',
+        }}
+      />
+
+      {/* Submit Button */}
+      <TouchableOpacity
+        style={{
+          marginTop: 16,
+          backgroundColor: '#1e3a8a',
+          padding: 12,
+          borderRadius: 8,
+          alignItems: 'center',
+        }}
+        onPress={() => {
+          if (selectedCommittee.length < 3) {
+            return Alert.alert(
+              'Error',
+              'At least 3 committee members are required'
+            );
+          }
+
+          assignCommitteeMutation.mutate({
+            caseId,
+            committeeMemberIds: selectedCommittee,
+            notes: committeeNotes,
+          });
+        }}
+      >
+        <Text style={{ color: 'white', fontWeight: '700' }}>
+          Assign Committee
+        </Text>
+      </TouchableOpacity>
+
+      {/* Cancel */}
+      <TouchableOpacity
+        onPress={() => setShowAssignCommitteeModal(false)}
+        style={{ marginTop: 12, alignItems: 'center' }}
+      >
+        <Text style={{ color: '#ef4444', fontWeight: '600' }}>Cancel</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+</Modal>
+{/* REMOVE MEMBER CONFIRMATION MODAL */}
+<Modal visible={showRemoveConfirm} transparent animationType="fade">
+  <View style={{
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  }}>
+    <View style={{
+      backgroundColor: '#fff',
+      borderRadius: 12,
+      padding: 20,
+      width: '100%',
+      maxWidth: 400,
+    }}>
+      <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 10 }}>
+        Remove Member
+      </Text>
+
+      <Text style={{ fontSize: 14, color: '#6b7280', marginBottom: 20 }}>
+        Are you sure you want to remove this committee member?
+      </Text>
+
+      {/* Buttons */}
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 12 }}>
+        <TouchableOpacity
+          onPress={() => setShowRemoveConfirm(false)}
+          style={{ paddingVertical: 10, paddingHorizontal: 16 }}
+        >
+          <Text style={{ color: '#6b7280', fontWeight: '600' }}>Cancel</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => {
+            if (!memberToRemove) return;
+
+            removeMemberMutation.mutate(
+              { complaintId: caseId, userId: memberToRemove },
+              {
+                onSuccess: () => {
+                  setShowRemoveConfirm(false);
+                  setMemberToRemove(null);
+                  refetch();
+                },
+                onError: (err) => {
+                  setShowRemoveConfirm(false);
+                  Alert.alert('Error', err.message); // safe on native; web ignores but modal still closes
+                },
+              }
+            );
+          }}
+          style={{
+            paddingVertical: 10,
+            paddingHorizontal: 16,
+            backgroundColor: '#ef4444',
+            borderRadius: 8,
+          }}
+        >
+          <Text style={{ color: 'white', fontWeight: '700' }}>Remove</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
+
     </View>
   );
 
@@ -1279,5 +1755,79 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#9ca3af',
     textAlign: 'center',
+  },
+  complianceWarning: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    backgroundColor: '#fffbeb',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#fcd34d',
+  },
+  complianceWarningTitle: {
+    fontSize: 14,
+    fontWeight: '700' as any,
+    color: '#92400e',
+    marginBottom: 4,
+  },
+  complianceWarningText: {
+    fontSize: 13,
+    color: '#b45309',
+    lineHeight: 18,
+  },
+  committeeActions: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  addMemberButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#3b82f6',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+  },
+  addMemberButtonText: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#ffffff',
+  },
+  validateButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#f3f4f6',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  validateButtonText: {
+    fontSize: 14,
+    fontWeight: '600' as any,
+    color: '#3b82f6',
+  },
+  removeMemberButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 0,
+  },
+  removeMemberButtonText: {
+    fontSize: 12,
+    fontWeight: '600' as any,
+    color: '#ef4444',
   },
 });

@@ -49,7 +49,7 @@ export default function CaseManagement() {
       default: return '#6b7280';
     }
   };
-
+  //'pending','acknowledged','conciliation_requested','under_investigation','investigation_completed','action_recommended','action_taken','closed','dismissed','withdrawn','resolved'
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'closed': return '#10b981';

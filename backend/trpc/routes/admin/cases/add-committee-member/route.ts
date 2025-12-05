@@ -34,7 +34,7 @@ export const addCommitteeMemberProcedure = protectedProcedure
 
     const user = await mysql.queryOne<any>(
       `SELECT u.id, u.name, u.email, u.phone, u.department, u.designation, u.role,
-              im.gender, im.is_senior_level, im.experience_years, im.member_type
+              u.gender, im.is_senior_level, im.experience_years, im.member_type
        FROM users u
        LEFT JOIN icc_members im ON u.id = im.user_id
        WHERE u.id = ? AND u.is_active = TRUE`,
@@ -56,7 +56,7 @@ export const addCommitteeMemberProcedure = protectedProcedure
     const updatedMembers = [...currentMembers, input.userId];
 
     const allMembers = await mysql.query<any>(
-      `SELECT u.id, u.name, im.gender, im.is_senior_level, im.member_type
+      `SELECT u.id, u.name, u.gender, im.is_senior_level, im.member_type
        FROM users u
        LEFT JOIN icc_members im ON u.id = im.user_id
        WHERE u.id IN (${updatedMembers.map(() => '?').join(',')})`,

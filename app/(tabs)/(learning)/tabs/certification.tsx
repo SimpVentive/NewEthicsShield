@@ -1,10 +1,14 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share, Platform } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { Award, Download, Share2, Calendar, CheckCircle } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import ViewShot from 'react-native-view-shot';
+import * as FileSystem from 'expo-file-system';
+import * as MediaLibrary from 'expo-media-library';
+import html2canvas from "html2canvas";
 
 interface Certificate {
   id: string;
@@ -31,7 +35,9 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
     };
     fetchUser();
   }, []);
-  
+  const viewShotRefs = useRef<{ [key: string]: React.RefObject<any> }>({});
+
+
   //const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
 
 
@@ -57,6 +63,52 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
       console.error('Share error:', error);
     }
   };
+  const handleDownloadCertificate = async (certId: string) => {
+    try {
+      if (Platform.OS === "web") {
+        // 👨‍💻 Web: dynamically import html2canvas
+        const html2canvas = (await import("html2canvas")).default;
+
+        const element = document.getElementById(`cert-${certId}`);
+        if (!element) {
+          console.error("DOM element not found for", certId);
+          return;
+        }
+
+        const canvas = await html2canvas(element, {
+          scale: 3,
+          useCORS: true,
+        });
+
+        const dataUrl = canvas.toDataURL("image/png");
+
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `certificate-${certId}.png`;
+        a.click();
+        return;
+      }
+
+      // 📱 Mobile: use ViewShot
+      const ref = viewShotRefs.current[certId];
+      const uri = await ref.current.capture();
+
+      const perm = await MediaLibrary.requestPermissionsAsync();
+      if (!perm.granted) {
+        alert("Permission needed to save image.");
+        return;
+      }
+
+      const fileUri = FileSystem.documentDirectory + `certificate-${certId}.png`;
+      await FileSystem.copyAsync({ from: uri, to: fileUri });
+      await MediaLibrary.saveToLibraryAsync(fileUri);
+
+      alert("Saved to gallery!");
+    } catch (err) {
+      console.log("ERROR:", err);
+    }
+  };
+
 
   return (
     <ScrollView
@@ -114,11 +166,16 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
         </View>
       ) : (
         <View style={styles.certificatesList}>
-          {certificates.map((cert) => (
+          {certificates.map((cert) =>  {
+  if (!viewShotRefs.current[cert.id]) {
+    viewShotRefs.current[cert.id] = React.createRef();
+  }
+
+  return(
             <View
               key={cert.id}
-              style={[styles.certificateCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-            >
+              
+            ><View style={[styles.certificateCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
               <View style={[styles.certBadge, { backgroundColor: theme.colors.primary + '20' }]}>
                 <Award size={32} color={theme.colors.primary} />
               </View>
@@ -142,11 +199,11 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
                     </Text>
                   </View>
                 </View>
-
+                
                 <View style={styles.certActions}>
                   <TouchableOpacity
                     style={[styles.certButton, { backgroundColor: theme.colors.primary }]}
-                    onPress={() => handleDownload(cert.id)}
+                    onPress={() => handleDownloadCertificate(cert.id)}
                   >
                     <Download size={16} color="#FFFFFF" />
                     <Text style={styles.certButtonText}>Download</Text>
@@ -163,11 +220,68 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
                   </TouchableOpacity>
                 </View>
               </View>
+              </View>
+              <View id={`cert-${cert.id}`}>
+                  <ViewShot
+        ref={viewShotRefs.current[cert.id]}
+        options={{ format: "png", quality: 1 }}
+      >
+                  <View style={[styles.mockCert, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }]}>
+          <View style={styles.certHeader}>
+            <Text style={[styles.certCompany, { color: theme.colors.primary }]}>
+              APARNA ETHICSSHIELD
+            </Text>
+            <Text style={[styles.certOfCompletion, { color: theme.colors.foreground }]}>
+              Certificate of Completion
+            </Text>
+          </View>
+
+          <View style={styles.certBody}>
+            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
+              This is to certify that
+            </Text>
+            <Text style={[styles.certName, { color: theme.colors.foreground }]}>
+              {user ? JSON.parse(user).name : 'John Doe'}
+            </Text>
+            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
+              has successfully completed the
+            </Text>
+            <Text style={[styles.certCourse, { color: theme.colors.foreground }]}>
+              {cert.title}
+            </Text>
+            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
+              and demonstrated proficiency in workplace practices and scoring {cert.score}%
+            </Text>
+          </View>
+
+          <View style={styles.certFooter}>
+            <View style={styles.signature}>
+              <View style={[styles.signatureLine, { borderTopColor: theme.colors.border }]} />
+              <Text style={[styles.signatureName, { color: theme.colors.foreground }]}>
+                Venkat
+              </Text>
+              <Text style={[styles.signatureTitle, { color: theme.colors.mutedForeground }]}>
+                CHRO, Aparna Enterprises
+              </Text>
             </View>
-          ))}
+            <View style={styles.dateBlock}>
+              <Text style={[styles.dateLabel, { color: theme.colors.mutedForeground }]}>
+                Date:
+              </Text>
+              <Text style={[styles.dateValue, { color: theme.colors.foreground }]}>
+                {new Date(cert.issuedDate).toLocaleDateString()}
+              </Text>
+            </View>
+          </View>
+        </View>
+        </ViewShot>
+                </View>
+            </View>
+  );
+          })}
         </View>
       )}
-
+      {certificates.length === 0 && (
       <View style={[styles.certPreview, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <Text style={[styles.previewTitle, { color: theme.colors.foreground }]}>
           Certificate Preview
@@ -226,6 +340,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
           Complete the quiz to receive your personalized certificate
         </Text>
       </View>
+      )}
     </ScrollView>
   );
 }

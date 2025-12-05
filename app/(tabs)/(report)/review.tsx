@@ -239,7 +239,7 @@ export default function ReviewSubmitScreen() {
             ]}
           >
             <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
-              {formData.reportType === 'safety' ? 'Safety Categories' : 'Complaint Type'}
+              {formData.reportType === 'safety' ? t.report.safetyReport  : t.report.complaintType}
             </Text>
             {formData.reportType === 'safety' ? (
               <View style={styles.categoriesList}>
@@ -419,7 +419,7 @@ export default function ReviewSubmitScreen() {
         >
           <CheckCircle size={20} color="#10b981" />
           <Text style={[styles.disclaimerText, { color: '#10b981' }]}>
-            Your report will be handled confidentially and investigated promptly.
+            {t.report.reviewDisclaimer}
           </Text>
         </View>
       </ScrollView>

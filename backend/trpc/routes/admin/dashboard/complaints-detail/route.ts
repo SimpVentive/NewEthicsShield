@@ -48,7 +48,7 @@ export const complaintsDetailProcedure = protectedProcedure
         `status NOT IN ('closed', 'resolved', 'dismissed', 'withdrawn')`
       );
     } else if (filter === 'resolved') {
-      whereClauses.push(`status = 'resolved'`);
+      whereClauses.push(`status IN ('closed', 'resolved', 'dismissed', 'withdrawn')`);
     } else if (filter === 'overdue') {
       whereClauses.push(
         `severity = 'high' AND DATEDIFF(CURRENT_DATE, filing_date) > 30`
@@ -62,7 +62,7 @@ export const complaintsDetailProcedure = protectedProcedure
         ? 'ORDER BY DATEDIFF(closed_at, filing_date) ASC'
         : `ORDER BY ${sortBy}`
       : '';
-
+    console.log(`WHERE clauses: ${whereClauses.join(' AND ')}`);
     const cases = await db.query(
       `
       SELECT *

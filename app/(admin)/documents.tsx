@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import * as FileSystem from 'expo-file-system';
 import {
   View,
   Text,
@@ -7,6 +8,7 @@ import {
   ScrollView,
   TextInput,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -38,6 +40,56 @@ export default function Documents() {
     if (bytes < 1024) return bytes + ' B';
     if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
     return (bytes / 1048576).toFixed(1) + ' MB';
+  };
+
+  const downloadFile = async (url: string, fileName: string) => {
+    try {
+      if (Platform.OS === 'web') {
+        // ---------------------------------------
+        // WEB DOWNLOAD METHOD
+        // ---------------------------------------
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(blobUrl);
+
+        return { success: true, path: blobUrl };
+      }
+
+      // ---------------------------------------
+      // MOBILE (iOS + Android)
+      // ---------------------------------------
+      const fileUri = FileSystem.documentDirectory + fileName;
+
+      const downloadResumable = FileSystem.createDownloadResumable(
+        url,
+        fileUri
+      );
+
+      const { uri } = await downloadResumable.downloadAsync();
+
+      return { success: true, path: uri };
+    } catch (error: any) {
+      console.log('File download error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+  const handleDownload = async (url: string, fileName: string) => {
+
+    const result = await downloadFile(url, fileName);
+
+    if (result.success) {
+      alert("Downloaded: " + result.path);
+    } else {
+      alert("Failed: " + result.error);
+    }
   };
 
   return (
@@ -128,7 +180,7 @@ export default function Documents() {
                   <View style={styles.docFooter}>
                     <Text style={styles.fileSize}>{formatFileSize(doc.fileSize)}</Text>
                     <Text style={styles.caseId}>{doc.caseId}</Text>
-                    <TouchableOpacity style={styles.downloadButton} activeOpacity={0.7}>
+                    <TouchableOpacity style={styles.downloadButton} activeOpacity={0.7} onPress={() => handleDownload(doc.filePath, doc.fileName)}>
                       <Download size={16} color="#1e3a8a" />
                     </TouchableOpacity>
                   </View>

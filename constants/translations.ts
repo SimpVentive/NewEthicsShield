@@ -46,14 +46,23 @@ export interface Translations {
     reporttypetitle: string;
     reporttypedesc: string;
     title: string;
+    titlePlaceholder: string;
     description: string;
+    descriptionPlaceholder: string;
     location: string;
+    locationPlaceholder: string;
     date: string;
     postedAnonymously: string;
     employeeId: string;
+    employeeIdPlaceholder: string;
     email: string;
+    emailPlaceholder: string;
     employeeName: string;
+    employeeNamePlaceholder: string;
+    postingWithEmployeeId: string;
+    pleaseenterdetails: string;
     yourName: string;
+    yourNamePlaceholder: string;
     time: string;
     severity: string;
     low: string;
@@ -64,8 +73,11 @@ export interface Translations {
     addAnotherPerson: string;
     person: string;
     name: string;
+    namePlaceholder: string;
     designation: string;
+    designationPlaceholder: string;
     department: string;
+    departmentPlaceholder: string;
     evidence: string;
     uploadEvidence: string;
     uploadEvidenceDesc: string;
@@ -88,6 +100,7 @@ export interface Translations {
     selectSubCategory: string;
     selectType: string;
     report: string;
+    reviewDisclaimer: string;
     step1: string;
     step2: string;
     step3: string;
@@ -212,14 +225,23 @@ export const translations: Record<Language, Translations> = {
       reporttypetitle: 'Complaint Report',
       reporttypedesc: 'Report harassment, misconduct, or ethical violations',
       title: 'File a Report',
+      titlePlaceholder: 'Brief summary of the incident',
       description: 'Description',
+      descriptionPlaceholder: 'Provide detailed information about what happened...',
       location: 'Location',
+      locationPlaceholder: 'Where did this occur?',
       date: 'Date',
       postedAnonymously: 'Posted Anonymously',
       employeeId: 'Employee ID',
+      employeeIdPlaceholder: 'Enter your Employee ID',
       email: 'Email',
+      emailPlaceholder: 'Enter your email address',
       employeeName: 'Employee Name',
+      employeeNamePlaceholder: 'Enter your full name',
+      postingWithEmployeeId: 'You are posting with your Employee ID',
+      pleaseenterdetails: 'Please enter your details',
       yourName: 'Your Name',
+      yourNamePlaceholder: 'Enter your full name',
       time: 'Time',
       severity: 'Severity',
       low: 'Low',
@@ -230,8 +252,11 @@ export const translations: Record<Language, Translations> = {
       addAnotherPerson: 'Add Another Person',
       person: 'Person',
       name: 'Name',
+      namePlaceholder: 'Enter full name',
       designation: 'Designation',
+      designationPlaceholder: 'Enter designation',
       department: 'Department',
+      departmentPlaceholder: 'Enter department',
       evidence: 'Evidence',
       uploadEvidence: 'Upload Evidence',
       uploadEvidenceDesc: 'Attach any relevant files to support your report',
@@ -254,6 +279,7 @@ export const translations: Record<Language, Translations> = {
       selectSubCategory: 'Select Sub-Category',
       selectType: 'Select Type',
       report: 'Report',
+      reviewDisclaimer: 'Your report will be handled confidentially and investigated promptly.',
       step1: 'Type',
       step2: 'Details',
       step3: 'People',
@@ -376,14 +402,23 @@ export const translations: Record<Language, Translations> = {
       reporttypetitle: 'शिकायत रिपोर्ट',
       reporttypedesc: 'हैरासमेंट, कदाचार, या नैतिक उल्लंघनों की रिपोर्ट करें',
       title: 'रिपोर्ट दर्ज करें',
+      titlePlaceholder: 'घटना का संक्षिप्त सारांश',
       description: 'विवरण',
+      descriptionPlaceholder: 'जो हुआ उसके बारे में विस्तृत जानकारी प्रदान करें...',
       location: 'स्थान',
+      locationPlaceholder: 'यह कहाँ हुआ?',
       date: 'तारीख',
       postedAnonymously: 'गुमनाम रूप से पोस्ट किया गया',
       employeeId: 'कर्मचारी आईडी',
+      employeeIdPlaceholder: 'अपना कर्मचारी आईडी दर्ज करें',
       email: 'ईमेल',
+      emailPlaceholder: 'अपना ईमेल पता दर्ज करें',
       employeeName: 'कर्मचारी का नाम',
+      employeeNamePlaceholder: 'अपना पूरा नाम दर्ज करें',
+      postingWithEmployeeId: 'आप अपने कर्मचारी आईडी के साथ पोस्ट कर रहे हैं',
+      pleaseenterdetails: 'कृपया अपने विवरण दर्ज करें',
       yourName: 'आपका नाम',
+      yourNamePlaceholder: 'अपना पूरा नाम दर्ज करें',
       time: 'समय',
       severity: 'गंभीरता',
       low: 'कम',
@@ -394,8 +429,11 @@ export const translations: Record<Language, Translations> = {
       addAnotherPerson: 'एक और व्यक्ति जोड़ें',
       person: 'व्यक्ति',
       name: 'नाम',
+      namePlaceholder: 'पूरा नाम दर्ज करें',
       designation: 'पदनाम',
+      designationPlaceholder: 'पदनाम दर्ज करें',
       department: 'विभाग',
+      departmentPlaceholder: 'विभाग दर्ज करें',
       evidence: 'साक्ष्य',
       uploadEvidence: 'साक्ष्य अपलोड करें',
       uploadEvidenceDesc: 'अपनी रिपोर्ट का समर्थन करने के लिए कोई भी प्रासंगिक फ़ाइलें संलग्न करें',
@@ -418,6 +456,7 @@ export const translations: Record<Language, Translations> = {
       selectSubCategory: 'उप-श्रेणी चुनें',
       selectType: 'प्रकार चुनें',
       report: 'रिपोर्ट',
+      reviewDisclaimer: 'आपकी रिपोर्ट को गोपनीय रूप से संभाला जाएगा और तुरंत जांच की जाएगी।',
       step1: 'प्रकार',
       step2: 'विवरण',
       step3: 'लोग',
@@ -540,14 +579,23 @@ export const translations: Record<Language, Translations> = {
       reporttypetitle: 'ఫిర్యాదు నివేదిక',
       reporttypedesc: 'హెరాస్‌మెంట్, దుర్వినియోగం లేదా నైతిక ఉల్లంఘనలను నివేదించండి',
       title: 'నివేదిక దాఖలు చేయండి',
+      titlePlaceholder: 'సంఘటన యొక్క సంక్షిప్త సారాంశం',
       description: 'వివరణ',
+      descriptionPlaceholder: 'ఏం జరిగింది అనే విషయంపై వివరమైన సమాచారం అందించండి...',
       location: 'స్థానం',
+      locationPlaceholder: 'ఇది ఎక్కడ జరిగింది?',
       date: 'తేదీ',
       postedAnonymously: 'అనామకంగా పోస్ట్ చేయబడింది',
       employeeId: 'ఉద్యోగి ID',
+      employeeIdPlaceholder: 'మీ ఉద్యోగి IDని నమోదు చేయండి',
       email: 'ఇమెయిల్',
+      emailPlaceholder: 'మీ ఇమెయిల్ చిరునామాను నమోదు చేయండి',
       employeeName: 'ఉద్యోగి పేరు',
+      employeeNamePlaceholder: 'మీ పూర్తి పేరును నమోదు చేయండి',
+      postingWithEmployeeId: 'మీరు మీ ఉద్యోగి IDతో పోస్ట్ చేస్తున్నారు',
+      pleaseenterdetails: 'దయచేసి మీ వివరాలను నమోదు చేయండి',
       yourName: 'మీ పేరు',
+      yourNamePlaceholder: 'మీ పూర్తి పేరును నమోదు చేయండి',
       time: 'సమయం',
       severity: 'తీవ్రత',
       low: 'తక్కువ',
@@ -558,8 +606,11 @@ export const translations: Record<Language, Translations> = {
       addAnotherPerson: 'మరొక వ్యక్తిని జోడించండి',
       person: 'వ్యక్తి',
       name: 'పేరు',
+      namePlaceholder: 'పూర్తి పేరు నమోదు చేయండి',
       designation: 'హోదా',
+      designationPlaceholder: 'హోదా నమోదు చేయండి',
       department: 'విభాగం',
+      departmentPlaceholder: 'విభాగం నమోదు చేయండి',
       evidence: 'సాక్ష్యం',
       review: 'సమీక్ష',
       uploadEvidence: 'సాక్ష్యాన్ని అప్‌లోడ్ చేయండి',
@@ -582,6 +633,7 @@ export const translations: Record<Language, Translations> = {
       selectSubCategory: 'ఉప-వర్గాన్ని ఎంచుకోండి',
       selectType: 'రకం ఎంచుకోండి',
       report: 'నివేదిక',
+      reviewDisclaimer: 'మీ నివేదికను గోప్యంగా నిర్వహించి వెంటనే విచారించబడుతుంది.',
       step1: 'రకం',
       step2: 'వివరాలు',
       step3: 'వ్యక్తులు',
@@ -589,7 +641,6 @@ export const translations: Record<Language, Translations> = {
       step5: 'సమీక్ష',
     },
     complaint: {
-
       date: 'తేదీ',
       type: 'రకం',
       evidence: 'సాక్ష్యం',

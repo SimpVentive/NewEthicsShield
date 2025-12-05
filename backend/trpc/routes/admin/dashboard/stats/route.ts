@@ -29,10 +29,10 @@ export const dashboardStatsProcedure = protectedProcedure
     }>(
       `SELECT 
         COUNT(*) as total,
-        SUM(CASE WHEN status IN ('pending', 'acknowledged', 'under_inquiry', 'under_investigation', 'evidence_collection', 'committee_review', 'hearing_scheduled') THEN 1 ELSE 0 END) as active,
-        SUM(CASE WHEN status IN ('action_taken', 'closed') THEN 1 ELSE 0 END) as resolved,
+        SUM(CASE WHEN status IN ('pending', 'acknowledged', 'conciliation_requested', 'under_investigation', 'investigation_completed', 'action_recommended', 'evidence_collection', 'committee_review', 'hearing_scheduled') THEN 1 ELSE 0 END) as active,
+        SUM(CASE WHEN status IN ('action_taken', 'closed','dismissed','withdrawn','resolved') THEN 1 ELSE 0 END) as resolved,
         SUM(CASE 
-          WHEN status NOT IN ('action_taken', 'closed') 
+          WHEN status NOT IN ('action_taken', 'closed','dismissed','withdrawn','resolved') 
           AND DATEDIFF(NOW(), filing_date) > 
             CASE 
               WHEN severity = 'high' THEN 30
@@ -102,22 +102,52 @@ export const dashboardStatsProcedure = protectedProcedure
     const trainingsCompletedCount = trainingCompleted?.completed || 0;
 
     const categoryData = await mysql.query<{
-      category: string;
+      id: string;
+      name: string;
       count: number;
     }>(
       `SELECT 
-        COALESCE(categories, 'Other') as category,
-        COUNT(*) as count
+        cat.categoryId AS id, 
+        cat.categoryName AS name,
+        COUNT(*) AS count
       FROM (
-        SELECT categories FROM complaints WHERE categories IS NOT NULL
-        ${days !== 9999 ? `AND DATE(filing_date) >= DATE_SUB(NOW(), INTERVAL ${days} DAY)` : ''}
+        -- complaints
+        SELECT 
+          jt.id AS categoryId,
+          jt.name AS categoryName
+        FROM complaints c
+        JOIN JSON_TABLE(
+            c.categories,
+            '$[*]' COLUMNS (
+              id VARCHAR(255) PATH '$.id',
+              name VARCHAR(255) PATH '$.name'
+            )
+        ) AS jt
+        WHERE c.categories IS NOT NULL
+        ${days !== 9999 ? `AND DATE(c.filing_date) >= DATE_SUB(NOW(), INTERVAL ${days} DAY)` : ''}
+
         UNION ALL
-        SELECT categories FROM safety_reports WHERE categories IS NOT NULL
-        ${days !== 9999 ? `AND DATE(submitted_at) >= DATE_SUB(NOW(), INTERVAL ${days} DAY)` : ''}
-      ) as all_cases
-      GROUP BY category
+
+        -- safety reports
+        SELECT 
+          jt.id AS categoryId,
+          jt.name AS categoryName
+        FROM safety_reports s
+        JOIN JSON_TABLE(
+            s.categories,
+            '$[*]' COLUMNS (
+              id VARCHAR(255) PATH '$.id',
+              name VARCHAR(255) PATH '$.name'
+            )
+        ) AS jt
+        WHERE s.categories IS NOT NULL
+        ${days !== 9999 ? `AND DATE(s.submitted_at) >= DATE_SUB(NOW(), INTERVAL ${days} DAY)` : ''}
+      ) AS cat
+      GROUP BY 
+        cat.categoryId
       ORDER BY count DESC
-      LIMIT 6`
+      LIMIT 6;
+      `
     );
 
     const monthlyTrends = await mysql.query<{
@@ -154,9 +184,10 @@ export const dashboardStatsProcedure = protectedProcedure
     );
 
     const enrichedCategories = categoryData.map((cat) => ({
-      name: cat.category,
+      id: cat.id,
+      name: cat.name,
       count: cat.count || 0,
-      color: getCategoryColor(cat.category),
+      color: getCategoryColor(cat.id),
       trend: 0,
       icon: 'AlertCircle',
     }));
@@ -173,7 +204,7 @@ export const dashboardStatsProcedure = protectedProcedure
         trainingsCompleted: trainingsCompletedCount,
       },
       categoryData: enrichedCategories.length > 0 ? enrichedCategories : [
-        { name: 'No Data', count: 0, color: '#9ca3af', trend: 0, icon: 'AlertCircle' }
+        { name: 'No Data', id: 'no_data', count: 0, color: '#9ca3af', trend: 0, icon: 'AlertCircle' }
       ],
       trendData: monthlyTrends.length > 0 ? monthlyTrends : [
         { month: 'Jan', filed: 0, resolved: 0, pending: 0 },
@@ -186,14 +217,14 @@ export const dashboardStatsProcedure = protectedProcedure
 
 function getCategoryColor(category: string): string {
   const colorMap: Record<string, string> = {
-    'POSH': '#3b82f6',
-    'Financial Fraud': '#8b5cf6',
-    'Discrimination': '#f59e0b',
-    'Harassment': '#ef4444',
-    'Retaliation': '#10b981',
-    'Policy Violation': '#06b6d4',
-    'Safety': '#f97316',
-    'Other': '#6b7280',
+    'posh': '#3b82f6',
+    'financial': '#8b5cf6',
+    'data-privacy': '#f59e0b',
+    'harassment': '#ef4444',
+    'corruption': '#10b981',
+    'policy-violation': '#06b6d4',
+    'safety': '#f97316',
+    'other': '#6b7280',
   };
   return colorMap[category] || '#9ca3af';
 }
