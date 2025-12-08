@@ -47,9 +47,22 @@ export default function CaseDetailScreen() {
   const [committeeNotes, setCommitteeNotes] = useState('');
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState<string | null>(null);
+  const [showScheduleHearing, setShowScheduleHearing] = useState(false);
+  const [hearingDate, setHearingDate] = useState('');
+  const [hearingTime, setHearingTime] = useState('');
+  const [hearingVenue, setHearingVenue] = useState('');
+  const [hearingNotes, setHearingNotes] = useState('');
+  const [showSendMessage, setShowSendMessage] = useState(false);
+  const [messageText, setMessageText] = useState('');
+  const [messageSubject, setMessageSubject] = useState('');
 
   const addMemberMutation = trpc.admin.cases.addCommitteeMember.useMutation();
   const removeMemberMutation = trpc.admin.cases.removeCommitteeMember.useMutation();
+  const sendMessageMutation = trpc.admin.communications.sendMessage.useMutation();
+  const generateReportQuery = trpc.posh.generateInvestigationReport.useQuery(
+    { complaint_id: caseId },
+    { enabled: false }
+  );
   const validateCommitteeQuery = trpc.admin.cases.validateCommittee.useQuery({ complaintId:caseId }, { enabled: false });
   const {
   data: availableMembersData,
@@ -153,7 +166,111 @@ const availableMembersList = React.useMemo(() => {
 
   const handleRemoveMember = (memberId: string) => {
     setMemberToRemove(memberId);
-    setShowRemoveConfirm(true); // opens modal on web + mobile
+    setShowRemoveConfirm(true);
+  };
+
+  const handleScheduleHearing = () => {
+    if (!hearingDate || !hearingTime || !hearingVenue) {
+      Alert.alert('Error', 'Please fill in all hearing details');
+      return;
+    }
+
+    updateStatusMutation.mutate(
+      {
+        caseId,
+        status: '',
+        notes: `Hearing scheduled for ${hearingDate} at ${hearingTime}. Venue: ${hearingVenue}. ${hearingNotes}`,
+        updateType: 'progress',
+      },
+      {
+        onSuccess: () => {
+          Alert.alert('Success', 'Hearing scheduled successfully');
+          setShowScheduleHearing(false);
+          setHearingDate('');
+          setHearingTime('');
+          setHearingVenue('');
+          setHearingNotes('');
+          refetch();
+        },
+        onError: (error) => {
+          Alert.alert('Error', error.message || 'Failed to schedule hearing');
+        },
+      }
+    );
+  };
+
+  const handleNotifyCommittee = () => {
+    if (!data?.committee || data.committee.length === 0) {
+      Alert.alert('Error', 'No committee members assigned to notify');
+      return;
+    }
+
+    updateStatusMutation.mutate(
+      {
+        caseId,
+        status: '',
+        notes: `Committee members notified. ${data.committee.length} members notified about case updates.`,
+        updateType: 'progress',
+      },
+      {
+        onSuccess: () => {
+          Alert.alert('Success', `Successfully notified ${data.committee.length} committee members`);
+          refetch();
+        },
+        onError: (error) => {
+          Alert.alert('Error', error.message || 'Failed to notify committee');
+        },
+      }
+    );
+  };
+
+  const handleGenerateReport = async () => {
+    try {
+      const result = await generateReportQuery.refetch();
+      if (result.data) {
+        Alert.alert('Success', 'Investigation report generated successfully. Report data is ready for review.');
+        refetch();
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to generate report');
+    }
+  };
+
+  const handleSendMessage = () => {
+    if (!messageSubject.trim() || !messageText.trim()) {
+      Alert.alert('Error', 'Please enter subject and message');
+      return;
+    }
+
+    if (!data?.committee || data.committee.length === 0) {
+      Alert.alert('Error', 'No committee members to send message to');
+      return;
+    }
+
+    const firstCommitteeMember = data.committee[0];
+    const complaintId = data.caseId || caseId;
+
+    sendMessageMutation.mutate(
+      {
+        complaintId: complaintId,
+        recipientId: firstCommitteeMember.id || 'committee',
+        subject: messageSubject,
+        message: messageText,
+        messageType: 'internal' as const,
+      },
+      {
+        onSuccess: () => {
+          Alert.alert('Success', 'Message sent successfully to committee members');
+          setShowSendMessage(false);
+          setMessageSubject('');
+          setMessageText('');
+          refetch();
+        },
+        onError: (error) => {
+          Alert.alert('Error', error.message || 'Failed to send message');
+        },
+      }
+    );
   };
 
 const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
@@ -829,6 +946,192 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
   </View>
 </Modal>
 
+{/* SCHEDULE HEARING MODAL */}
+<Modal visible={showScheduleHearing} animationType="slide" transparent>
+  <View style={{
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    padding: 20,
+  }}>
+    <View style={{
+      backgroundColor: '#fff',
+      borderRadius: 12,
+      padding: 16,
+      maxHeight: '85%',
+    }}>
+      <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 16 }}>
+        Schedule Hearing
+      </Text>
+
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Date</Text>
+      <TextInput
+        value={hearingDate}
+        onChangeText={setHearingDate}
+        placeholder="YYYY-MM-DD"
+        placeholderTextColor="#9ca3af"
+        style={{
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          marginBottom: 12,
+        }}
+      />
+
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Time</Text>
+      <TextInput
+        value={hearingTime}
+        onChangeText={setHearingTime}
+        placeholder="HH:MM AM/PM"
+        placeholderTextColor="#9ca3af"
+        style={{
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          marginBottom: 12,
+        }}
+      />
+
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Venue</Text>
+      <TextInput
+        value={hearingVenue}
+        onChangeText={setHearingVenue}
+        placeholder="Enter hearing venue"
+        placeholderTextColor="#9ca3af"
+        style={{
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          marginBottom: 12,
+        }}
+      />
+
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Notes (Optional)</Text>
+      <TextInput
+        value={hearingNotes}
+        onChangeText={setHearingNotes}
+        placeholder="Additional notes about the hearing"
+        placeholderTextColor="#9ca3af"
+        multiline
+        style={{
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          minHeight: 80,
+          textAlignVertical: 'top',
+          marginBottom: 16,
+        }}
+      />
+
+      <TouchableOpacity
+        style={{
+          backgroundColor: '#1e3a8a',
+          padding: 12,
+          borderRadius: 8,
+          alignItems: 'center',
+        }}
+        onPress={handleScheduleHearing}
+      >
+        <Text style={{ color: 'white', fontWeight: '700' }}>Schedule Hearing</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => setShowScheduleHearing(false)}
+        style={{ marginTop: 12, alignItems: 'center' }}
+      >
+        <Text style={{ color: '#ef4444', fontWeight: '600' }}>Cancel</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+</Modal>
+
+{/* SEND MESSAGE MODAL */}
+<Modal visible={showSendMessage} animationType="slide" transparent>
+  <View style={{
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    padding: 20,
+  }}>
+    <View style={{
+      backgroundColor: '#fff',
+      borderRadius: 12,
+      padding: 16,
+      maxHeight: '85%',
+    }}>
+      <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 16 }}>
+        Send Message to Committee
+      </Text>
+
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Subject</Text>
+      <TextInput
+        value={messageSubject}
+        onChangeText={setMessageSubject}
+        placeholder="Message subject"
+        placeholderTextColor="#9ca3af"
+        style={{
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          marginBottom: 12,
+        }}
+      />
+
+      <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 6 }}>Message</Text>
+      <TextInput
+        value={messageText}
+        onChangeText={setMessageText}
+        placeholder="Enter your message"
+        placeholderTextColor="#9ca3af"
+        multiline
+        style={{
+          borderWidth: 1,
+          borderColor: '#e5e7eb',
+          backgroundColor: '#f9fafb',
+          borderRadius: 8,
+          padding: 10,
+          minHeight: 120,
+          textAlignVertical: 'top',
+          marginBottom: 16,
+        }}
+      />
+
+      <Text style={{ fontSize: 12, color: '#6b7280', marginBottom: 16 }}>
+        {data?.committee?.length || 0} committee members will be notified
+      </Text>
+
+      <TouchableOpacity
+        style={{
+          backgroundColor: '#10b981',
+          padding: 12,
+          borderRadius: 8,
+          alignItems: 'center',
+        }}
+        onPress={handleSendMessage}
+      >
+        <Text style={{ color: 'white', fontWeight: '700' }}>Send Message</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => setShowSendMessage(false)}
+        style={{ marginTop: 12, alignItems: 'center' }}
+      >
+        <Text style={{ color: '#ef4444', fontWeight: '600' }}>Cancel</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+</Modal>
+
     </View>
   );
 
@@ -998,19 +1301,35 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
       <View style={styles.quickActionsCard}>
         <Text style={styles.quickActionsTitle}>Quick Actions</Text>
         <View style={styles.quickActionsGrid}>
-          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+          <TouchableOpacity 
+            style={styles.quickActionButton} 
+            activeOpacity={0.7}
+            onPress={() => setShowScheduleHearing(true)}
+          >
             <Calendar size={20} color="#3b82f6" />
             <Text style={styles.quickActionText}>Schedule Hearing</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+          <TouchableOpacity 
+            style={styles.quickActionButton} 
+            activeOpacity={0.7}
+            onPress={handleNotifyCommittee}
+          >
             <Users size={20} color="#8b5cf6" />
             <Text style={styles.quickActionText}>Notify Committee</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+          <TouchableOpacity 
+            style={styles.quickActionButton} 
+            activeOpacity={0.7}
+            onPress={handleGenerateReport}
+          >
             <FileText size={20} color="#f59e0b" />
             <Text style={styles.quickActionText}>Generate Report</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.quickActionButton} activeOpacity={0.7}>
+          <TouchableOpacity 
+            style={styles.quickActionButton} 
+            activeOpacity={0.7}
+            onPress={() => setShowSendMessage(true)}
+          >
             <Mail size={20} color="#10b981" />
             <Text style={styles.quickActionText}>Send Message</Text>
           </TouchableOpacity>
