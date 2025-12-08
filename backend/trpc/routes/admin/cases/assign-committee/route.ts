@@ -57,7 +57,7 @@ export const assignCommitteeProcedure = protectedProcedure
 
     await mysql.execute(
       'UPDATE complaints SET status = ?, inquiry_start_date = ? WHERE id = ?',
-      ['under_inquiry', inquiryStartDate, complaint.id]
+      ['under_investigation', inquiryStartDate, complaint.id]
     );
 
     await mysql.execute(

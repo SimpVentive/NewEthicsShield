@@ -17,7 +17,7 @@
 
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "in.ethicsshield.app",
+      "bundleIdentifier": "app.rork.ethicsshield_design_system",
       "usesIcloudStorage": true,
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
@@ -42,7 +42,8 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
         "READ_MEDIA_IMAGES"
-      ]
+      ],
+      "versionCode": 15
     },
 
     "web": {
