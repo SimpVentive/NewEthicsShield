@@ -10,7 +10,7 @@ type TimeFilter = '7d' | '30d' | '90d' | 'all';
 
 export default function CEODashboardScreen() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
-  const { data, isLoading } = trpc.admin.dashboard.ceo.useQuery();
+  const { data, isLoading } = trpc.admin.dashboard.ceo.useQuery({ timeFilter });
 
   if (isLoading) {
     return (

@@ -99,7 +99,6 @@ export default function AdminDashboard() {
   };
 
   const categoryData: CategoryData[] = (statsData?.categoryData || []).map((cat: any) => ({
-    id: cat.id,
     name: cat.name,
     count: cat.count,
     color: cat.color,
@@ -423,7 +422,7 @@ export default function AdminDashboard() {
               <TouchableOpacity
                 key={index}
                 style={styles.categoryRow}
-                onPress={() => handleCategoryDrillDown(category.id)}
+                onPress={() => handleCategoryDrillDown(category.name)}
                 activeOpacity={0.7}
               >
                 <View style={styles.categoryLeft}>

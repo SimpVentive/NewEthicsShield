@@ -66,6 +66,9 @@ export default function Documents() {
       // ---------------------------------------
       // MOBILE (iOS + Android)
       // ---------------------------------------
+      if (!FileSystem.documentDirectory) {
+        throw new Error('Document directory not available');
+      }
       const fileUri = FileSystem.documentDirectory + fileName;
 
       const downloadResumable = FileSystem.createDownloadResumable(
@@ -73,7 +76,11 @@ export default function Documents() {
         fileUri
       );
 
-      const { uri } = await downloadResumable.downloadAsync();
+      const result = await downloadResumable.downloadAsync();
+      if (!result) {
+        throw new Error('Download failed');
+      }
+      const { uri } = result;
 
       return { success: true, path: uri };
     } catch (error: any) {

@@ -99,6 +99,10 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
         return;
       }
 
+      if (!FileSystem.documentDirectory) {
+        alert('Document directory not available');
+        return;
+      }
       const fileUri = FileSystem.documentDirectory + `certificate-${certId}.png`;
       await FileSystem.copyAsync({ from: uri, to: fileUri });
       await MediaLibrary.saveToLibraryAsync(fileUri);
