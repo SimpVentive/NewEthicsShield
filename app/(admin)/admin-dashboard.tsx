@@ -12,6 +12,7 @@ const isTablet = windowWidth >= 768;
 type TimeFilter = '7d' | '30d' | '90d' | '1y' | 'all';
 
 interface CategoryData {
+  id: string;
   name: string;
   count: number;
   color: string;
@@ -99,6 +100,7 @@ export default function AdminDashboard() {
   };
 
   const categoryData: CategoryData[] = (statsData?.categoryData || []).map((cat: any) => ({
+    id: cat.id,
     name: cat.name,
     count: cat.count,
     color: cat.color,
@@ -422,7 +424,7 @@ export default function AdminDashboard() {
               <TouchableOpacity
                 key={index}
                 style={styles.categoryRow}
-                onPress={() => handleCategoryDrillDown(category.name)}
+                onPress={() => handleCategoryDrillDown(category.id)}
                 activeOpacity={0.7}
               >
                 <View style={styles.categoryLeft}>

@@ -97,11 +97,13 @@ export const sendMessageProcedure = protectedProcedure
     })
   )
   .mutation(async ({ input, ctx }) => {
+    const mysql = getMySQL();
     console.log('[Admin] Sending message:', input);
-
+    const complaintsQuery = `SELECT * FROM complaints WHERE complaint_id = ?`;
+    let caseData = await mysql.queryOne<any>(complaintsQuery, [input.complaintId]);
     try {
       const messageId = await db.createMessage({
-        complaintId: input.complaintId,
+        complaintId: caseData.id,
         senderId: ctx.user?.id || 'ANONYMOUS',
         recipientId: input.recipientId,
         subject: input.subject,
