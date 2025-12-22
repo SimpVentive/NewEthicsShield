@@ -6,9 +6,7 @@ import { Award, Download, Share2, Calendar, CheckCircle } from 'lucide-react-nat
 import { trpc } from '@/lib/trpc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ViewShot from 'react-native-view-shot';
-import * as FileSystem from 'expo-file-system';
-import * as MediaLibrary from 'expo-media-library';
-import html2canvas from "html2canvas";
+import * as Sharing from 'expo-sharing';
 
 interface Certificate {
   id: string;
@@ -43,15 +41,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
 
   
 
-  const handleDownload = async (certId: string) => {
-    try {
-      console.log('Downloading certificate:', certId);
-      Alert.alert('Success', 'Certificate downloaded successfully');
-    } catch (error) {
-      console.error('Download error:', error);
-      Alert.alert('Error', 'Failed to download certificate');
-    }
-  };
+
 
   const handleShare = async (cert: Certificate) => {
     try {
@@ -66,12 +56,12 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
   const handleDownloadCertificate = async (certId: string) => {
     try {
       if (Platform.OS === "web") {
-        // 👨‍💻 Web: dynamically import html2canvas
         const html2canvas = (await import("html2canvas")).default;
 
         const element = document.getElementById(`cert-${certId}`);
         if (!element) {
           console.error("DOM element not found for", certId);
+          Alert.alert('Error', 'Certificate element not found');
           return;
         }
 
@@ -86,30 +76,34 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
         a.href = dataUrl;
         a.download = `certificate-${certId}.png`;
         a.click();
+        Alert.alert('Success', 'Certificate downloaded successfully');
         return;
       }
 
-      // 📱 Mobile: use ViewShot
       const ref = viewShotRefs.current[certId];
+      if (!ref?.current) {
+        Alert.alert('Error', 'Certificate reference not found');
+        return;
+      }
+
       const uri = await ref.current.capture();
 
-      const perm = await MediaLibrary.requestPermissionsAsync();
-      if (!perm.granted) {
-        alert("Permission needed to save image.");
+      const canShare = await Sharing.isAvailableAsync();
+      if (!canShare) {
+        Alert.alert('Error', 'Sharing is not available on this device');
         return;
       }
 
-      if (!FileSystem.documentDirectory) {
-        alert('Document directory not available');
-        return;
-      }
-      const fileUri = FileSystem.documentDirectory + `certificate-${certId}.png`;
-      await FileSystem.copyAsync({ from: uri, to: fileUri });
-      await MediaLibrary.saveToLibraryAsync(fileUri);
+      await Sharing.shareAsync(uri, {
+        mimeType: 'image/png',
+        dialogTitle: 'Save or Share Your Certificate',
+        UTI: 'public.png'
+      });
 
-      alert("Saved to gallery!");
+      Alert.alert('Success', 'Certificate ready to save or share!');
     } catch (err) {
-      console.log("ERROR:", err);
+      console.error("Certificate download error:", err);
+      Alert.alert('Error', 'Failed to process certificate. Please try again.');
     }
   };
 
