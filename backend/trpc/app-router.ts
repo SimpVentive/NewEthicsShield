@@ -67,6 +67,10 @@ import { getNewComplaintsProcedure } from "./routes/admin/dashboard/new-complain
 import { listMessagesProcedure, sendMessageProcedure as adminSendMessage } from "./routes/admin/communications/list-messages/route";
 import { listDocumentsProcedure } from "./routes/admin/documents/list-documents/route";
 import { dashboardStatsProcedure } from "./routes/admin/dashboard/stats/route";
+import { listTrainersProcedure, searchTrainersForCommitteeProcedure } from "./routes/admin/trainers/list/route";
+import { createTrainerProcedure, bulkUploadTrainersProcedure } from "./routes/admin/trainers/create/route";
+import { updateTrainerProcedure, deleteTrainerProcedure, getTrainerProcedure } from "./routes/admin/trainers/update/route";
+import { assignTrainerToCommitteeProcedure, removeTrainerFromCommitteeProcedure, getTrainerAssignmentsProcedure } from "./routes/admin/trainers/assign/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -161,6 +165,18 @@ export const appRouter = createTRPCRouter({
     }),
     documents: createTRPCRouter({
       listDocuments: listDocumentsProcedure,
+    }),
+    trainers: createTRPCRouter({
+      list: listTrainersProcedure,
+      search: searchTrainersForCommitteeProcedure,
+      create: createTrainerProcedure,
+      bulkUpload: bulkUploadTrainersProcedure,
+      update: updateTrainerProcedure,
+      delete: deleteTrainerProcedure,
+      get: getTrainerProcedure,
+      assign: assignTrainerToCommitteeProcedure,
+      removeAssignment: removeTrainerFromCommitteeProcedure,
+      getAssignments: getTrainerAssignmentsProcedure,
     }),
   }),
 });

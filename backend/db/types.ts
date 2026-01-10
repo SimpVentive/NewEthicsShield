@@ -427,3 +427,91 @@ export interface ICCCompliance {
   term_end_date: Date;
   term_expired: boolean;
 }
+
+export type TrainerGender = 'female' | 'male' | 'other';
+
+export type TrainerAvailabilityStatus = 'available' | 'busy' | 'on_leave' | 'inactive';
+
+export type TrainerStatus = 'active' | 'inactive' | 'suspended' | 'pending_verification';
+
+export type TrainerAssignmentRole = 'external_member' | 'trainer' | 'consultant' | 'advisor';
+
+export type TrainerAssignmentStatus = 'active' | 'completed' | 'terminated';
+
+export interface POSHTrainer {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  alternate_phone?: string;
+  gender: TrainerGender;
+  date_of_birth?: Date;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  country: string;
+  organization_name?: string;
+  designation?: string;
+  qualification?: string;
+  certifications?: string[];
+  experience_years: number;
+  total_trainings_conducted: number;
+  total_cases_handled: number;
+  specializations?: string[];
+  industries_served?: string[];
+  languages_known?: string[];
+  is_available: boolean;
+  availability_status: TrainerAvailabilityStatus;
+  preferred_regions?: string[];
+  average_rating: number;
+  total_reviews: number;
+  background_verified: boolean;
+  verification_date?: Date;
+  verified_by?: string;
+  profile_photo_url?: string;
+  bio?: string;
+  linkedin_url?: string;
+  status: TrainerStatus;
+  created_at: Date;
+  updated_at: Date;
+  created_by?: string;
+}
+
+export interface TrainerCommitteeAssignment {
+  id: string;
+  trainer_id: string;
+  icc_id: string;
+  organization_id: string;
+  role: TrainerAssignmentRole;
+  assignment_date: Date;
+  end_date?: Date;
+  status: TrainerAssignmentStatus;
+  notes?: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface TrainerReview {
+  id: string;
+  trainer_id: string;
+  organization_id: string;
+  reviewer_id?: string;
+  rating: number;
+  review_text?: string;
+  created_at: Date;
+}
+
+export interface TrainerSearchFilters {
+  gender?: TrainerGender;
+  state?: string;
+  city?: string;
+  minExperience?: number;
+  maxExperience?: number;
+  minRating?: number;
+  isAvailable?: boolean;
+  specializations?: string[];
+  languages?: string[];
+  status?: TrainerStatus;
+  search?: string;
+}

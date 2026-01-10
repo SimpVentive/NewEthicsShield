@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings, LogOutIcon } from 'lucide-react-native';
+import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings, LogOutIcon, GraduationCap } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/auth-store';
@@ -144,6 +144,7 @@ export default function AdminDashboard() {
   const menuItems = [
     { icon: Users, label: 'User Management', description: 'Manage users, roles & permissions', route: '/(admin)/users', color: '#3b82f6' },
     { icon: FolderOpen, label: 'Case Management', description: 'View & manage all cases', route: '/(admin)/cases', color: '#10b981' },
+    { icon: GraduationCap, label: 'POSH Trainers', description: 'Manage external trainers & consultants', route: '/(admin)/trainers', color: '#ec4899' },
     { icon: MessageSquare, label: 'Communications', description: 'Messages, notifications & scheduling', route: '/(admin)/communications', color: '#8b5cf6' },
     { icon: FileText, label: 'Documents', description: 'Secure document management', route: '/(admin)/documents', color: '#f59e0b' },
     { icon: BarChart3, label: 'Reports & Analytics', description: 'Generate reports & insights', route: '/(admin)/reports', color: '#06b6d4' },
