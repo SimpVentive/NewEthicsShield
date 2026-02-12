@@ -17,8 +17,8 @@ export const caseDetailProcedure = protectedProcedure
               u.department as complainant_department, u.designation as complainant_designation
        FROM complaints c
        LEFT JOIN users u ON c.user_id = u.id
-       WHERE c.complaint_id = ?`,
-      [caseId]
+       WHERE c.complaint_id = ? OR c.id = ?`,
+      [caseId, caseId]
     );
 
     if (!complaint) {

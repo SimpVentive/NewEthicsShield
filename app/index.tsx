@@ -141,7 +141,7 @@ export default function LandingScreen() {
               resizeMode="contain"
             />
             </View>
-            <Text style={styles.title}>APARNA EthicsShield</Text>
+            <Text style={styles.title}>EthicsShield</Text>
             <Text style={styles.subtitle}>
               Confidential Ethics Reporting Platform
             </Text>

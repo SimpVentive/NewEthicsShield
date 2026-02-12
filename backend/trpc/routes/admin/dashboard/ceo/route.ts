@@ -14,6 +14,7 @@ export const ceoDashboardProcedure = protectedProcedure
     const mysql = getMySQL();
 
     let whereClauses = [`1 = 1`];
+    let whereClauses2 = [`1 = 1`];
     let params: any[] = [];
 
     if(timeFilter){
@@ -26,6 +27,7 @@ export const ceoDashboardProcedure = protectedProcedure
       };
       const days = daysMap[timeFilter];
       whereClauses.push(`DATE(filing_date) >= DATE_SUB(NOW(), INTERVAL ? DAY)`);
+      whereClauses2.push(`DATE(submitted_at) >= DATE_SUB(NOW(), INTERVAL ? DAY)`);
       params.push(days);
     }
 
@@ -44,7 +46,7 @@ export const ceoDashboardProcedure = protectedProcedure
         SUM(CASE WHEN status IN ('pending', 'acknowledged', 'under_investigation') THEN 1 ELSE 0 END) as pending,
         SUM(CASE WHEN status IN ('resolved', 'closed') THEN 1 ELSE 0 END) as resolved,
         SUM(CASE WHEN DATE(submitted_at) >= DATE_SUB(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) as thisWeek
-      FROM safety_reports `
+      FROM safety_reports WHERE ${whereClauses2.join(' AND ')}`,params
     );
 
     const pendingCount = Number(complaintsCount?.pending ?? 0) + Number(safetyCount?.pending ?? 0);
@@ -58,9 +60,9 @@ export const ceoDashboardProcedure = protectedProcedure
         COALESCE(NULLIF(TRIM(categories), ''), 'Other') as department,
         COUNT(*) as count
       FROM (
-        SELECT categories FROM complaints WHERE categories IS NOT NULL
+        SELECT categories FROM complaints WHERE categories IS NOT NULL AND ${whereClauses.join(' AND ')}
         UNION ALL
-        SELECT categories FROM safety_reports WHERE categories IS NOT NULL AND ${whereClauses.join(' AND ')}
+        SELECT categories FROM safety_reports WHERE categories IS NOT NULL AND ${whereClauses2.join(' AND ')}
       ) as all_cases
       GROUP BY department
       ORDER BY count DESC

@@ -9,6 +9,7 @@ import {
   Image,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -17,47 +18,61 @@ export interface SecureFile {
   uri: string;
   type?: string;
   size?: number;
-  file?: File; // for web drag-and-drop
+  file?: File;
 }
 
 interface SecureFileUploadProps {
   files: SecureFile[];
   onFilesChange: (files: SecureFile[]) => void;
-  complaintId?: string;
   testID?: string;
 }
 
 export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   files,
   onFilesChange,
-  complaintId,
   testID,
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const { t } = useLanguage();
 
-  // 📱 Pick file (Native)
+  // 🖼️ Pick Images / Videos (Android Photo Picker compliant)
+  const pickMedia = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      allowsMultipleSelection: true,
+      quality: 1,
+    });
+
+    if (result.canceled) return;
+
+    const newFiles = result.assets.map((asset) => ({
+      name: asset.fileName ?? 'media',
+      uri: asset.uri,
+      type: asset.mimeType,
+      size: asset.fileSize,
+    }));
+
+    onFilesChange([...files, ...newFiles]);
+  };
+
+  // 📄 Pick Documents (PDF, DOC, etc.)
   const pickDocument = async () => {
-    try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: '*/*',
-        multiple: true,
-        copyToCacheDirectory: true,
-      });
+    const result = await DocumentPicker.getDocumentAsync({
+      type: ['application/pdf', 'application/msword'],
+      multiple: true,
+      copyToCacheDirectory: true,
+    });
 
-      if (result.canceled) return;
+    if (result.canceled) return;
 
-      const newFiles = result.assets.map((file) => ({
-        name: file.name,
-        uri: file.uri,
-        type: file.mimeType,
-        size: file.size,
-      }));
+    const newFiles = result.assets.map((file) => ({
+      name: file.name,
+      uri: file.uri,
+      type: file.mimeType,
+      size: file.size,
+    }));
 
-      onFilesChange([...files, ...newFiles]);
-    } catch (error) {
-      console.error('File picker error:', error);
-    }
+    onFilesChange([...files, ...newFiles]);
   };
 
   // 💻 Web file handler
@@ -70,21 +85,15 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
       uri: URL.createObjectURL(file),
       type: file.type,
       size: file.size,
-      file
+      file,
     }));
 
     onFilesChange([...files, ...newFiles]);
-    event.target.value = ''; // reset for re-uploading same file
+    event.target.value = '';
   };
 
-  // 🗑️ Remove a file
   const handleRemove = (index: number) => {
-    const updatedFiles = files.filter((_, i) => i !== index);
-    onFilesChange(updatedFiles);
-  };
-
-  const handleBrowseClick = () => {
-    inputRef.current?.click();
+    onFilesChange(files.filter((_, i) => i !== index));
   };
 
   return (
@@ -94,17 +103,9 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
       {Platform.OS === 'web' ? (
         <View style={styles.webDropZone}>
           <Ionicons name="cloud-upload-outline" size={40} color="#007bff" />
-          <Text style={{ textAlign: 'center', marginTop: 4 }}>
-            {t.report.clickToUpload} or{' '}
-            <Text
-              onPress={handleBrowseClick}
-              style={{ color: '#007bff', fontWeight: 'bold', textDecorationLine: 'underline' }}
-            >
-              {t.report.browse}
-            </Text>
+          <Text onPress={() => inputRef.current?.click()}>
+            {t.report.browse}
           </Text>
-
-          {/* Hidden input for Web */}
           <input
             ref={inputRef}
             type="file"
@@ -114,10 +115,17 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
           />
         </View>
       ) : (
-        <TouchableOpacity style={styles.uploadButton} onPress={pickDocument}>
-          <Ionicons name="cloud-upload-outline" size={20} color="#fff" />
-          <Text style={styles.uploadButtonText}>Select Files</Text>
-        </TouchableOpacity>
+        <>
+          <TouchableOpacity style={styles.uploadButton} onPress={pickMedia}>
+            <Ionicons name="images-outline" size={20} color="#fff" />
+            <Text style={styles.uploadButtonText}>Select Photos / Videos</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.uploadButton} onPress={pickDocument}>
+            <Ionicons name="document-outline" size={20} color="#fff" />
+            <Text style={styles.uploadButtonText}>Select Documents</Text>
+          </TouchableOpacity>
+        </>
       )}
 
       {files.length > 0 && (
@@ -130,11 +138,9 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
                 {item.type?.startsWith('image/') ? (
                   <Image source={{ uri: item.uri }} style={styles.thumbnail} />
                 ) : (
-                  <Ionicons name="document-outline" size={24} color="#555" />
+                  <Ionicons name="document-outline" size={24} />
                 )}
-                <Text style={styles.fileName} numberOfLines={1}>
-                  {item.name}
-                </Text>
+                <Text numberOfLines={1}>{item.name}</Text>
               </View>
               <TouchableOpacity onPress={() => handleRemove(index)}>
                 <Ionicons name="trash-outline" size={20} color="red" />

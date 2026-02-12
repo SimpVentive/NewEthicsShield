@@ -31,19 +31,9 @@
       },
       "package": "in.ethicsshield.app",
       "permissions": [
+        "android.permission.INTERNET",
         "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.RECORD_AUDIO",
-        "CAMERA",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
-        "READ_MEDIA_IMAGES",
-        "INTERNET",
-        "READ_MEDIA_VIDEO",
-        "READ_MEDIA_AUDIO",
-        "READ_MEDIA_VISUAL_USER_SELECTED",
-        "ACCESS_MEDIA_LOCATION"
+        "android.permission.RECORD_AUDIO"
       ],
       "versionCode": 15
     },
@@ -58,25 +48,10 @@
         }
       ],
       [
-        "expo-document-picker",
-        {
-          "iCloudContainerEnvironment": "Production"
-        }
-      ],
-      [
         "expo-image-picker",
         {
-          "photosPermission": "The app accesses your photos to let you share them with your friends."
-        }
-      ],
-      [
-        "expo-media-library",
-        {
-          "photosPermission": "Allow $(PRODUCT_NAME) to save certificate images to your gallery.",
-          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save photos.",
-          "isAccessMediaLocationEnabled": true,
-          "audioPermission": false,
-          "videosPermission": false
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos and videos to upload evidence.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to take photos and videos for evidence."
         }
       ]
     ],

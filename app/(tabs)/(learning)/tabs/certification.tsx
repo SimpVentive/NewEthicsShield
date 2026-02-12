@@ -46,7 +46,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
   const handleShare = async (cert: Certificate) => {
     try {
       await Share.share({
-        message: `I've earned the ${cert.title} certification from Aparna EthicsShield! 🎓`,
+        message: `I've earned the ${cert.title} certification from EthicsShield! 🎓`,
         title: 'My Certification',
       });
     } catch (error) {
@@ -227,7 +227,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
                   <View style={[styles.mockCert, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }]}>
           <View style={styles.certHeader}>
             <Text style={[styles.certCompany, { color: theme.colors.primary }]}>
-              APARNA ETHICSSHIELD
+              ETHICSSHIELD
             </Text>
             <Text style={[styles.certOfCompletion, { color: theme.colors.foreground }]}>
               Certificate of Completion
@@ -259,7 +259,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
                 Venkat
               </Text>
               <Text style={[styles.signatureTitle, { color: theme.colors.mutedForeground }]}>
-                CHRO, Aparna Enterprises
+                CHRO, ACME Enterprises
               </Text>
             </View>
             <View style={styles.dateBlock}>
@@ -287,7 +287,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
         <View style={[styles.mockCert, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }]}>
           <View style={styles.certHeader}>
             <Text style={[styles.certCompany, { color: theme.colors.primary }]}>
-              APARNA ETHICSSHIELD
+              ETHICSSHIELD
             </Text>
             <Text style={[styles.certOfCompletion, { color: theme.colors.foreground }]}>
               Certificate of Completion
@@ -305,7 +305,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
               has successfully completed the
             </Text>
             <Text style={[styles.certCourse, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Aparna Ethics Course' : 'Workplace Safety Training'}
+              {trainingType === 'posh' ? 'Ethics Course' : 'Workplace Safety Training'}
             </Text>
             <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
               {trainingType === 'posh' 
@@ -321,7 +321,7 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
                 Venkat
               </Text>
               <Text style={[styles.signatureTitle, { color: theme.colors.mutedForeground }]}>
-                CHRO, Aparna Enterprises
+                CHRO, Acme Enterprises
               </Text>
             </View>
             <View style={styles.dateBlock}>
