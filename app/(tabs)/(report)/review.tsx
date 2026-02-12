@@ -70,7 +70,7 @@ export default function ReviewSubmitScreen() {
         body: blob,
       });
     } else {
-      // ✅ Native (DocumentPicker): fetch uri → blob
+      // ✅ Native (ImagePicker): fetch uri → blob
       const response = await fetch(file.uri);
       const blob = await response.blob();
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert, Modal } from 'react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { 
@@ -21,7 +21,12 @@ import {
   XCircle,
   UserPlus,
   UserMinus,
-  Info
+  Info,
+  Search,
+  Star,
+  MapPin,
+  Award,
+  Filter
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
@@ -55,9 +60,41 @@ export default function CaseDetailScreen() {
   const [showSendMessage, setShowSendMessage] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [messageSubject, setMessageSubject] = useState('');
+  
+  // POSH Trainer Search States
+  const [memberSourceTab, setMemberSourceTab] = useState<'internal' | 'external'>('internal');
+  const [trainerSearch, setTrainerSearch] = useState('');
+  const [trainerFilters, setTrainerFilters] = useState<{
+    gender?: 'female' | 'male' | 'other';
+    state?: string;
+    minExperience?: number;
+    minRating?: number;
+  }>({});
+  const [selectedTrainerId, setSelectedTrainerId] = useState('');
+  const [showTrainerFilters, setShowTrainerFilters] = useState(false);
 
   const addMemberMutation = trpc.admin.cases.addCommitteeMember.useMutation();
   const removeMemberMutation = trpc.admin.cases.removeCommitteeMember.useMutation();
+  
+  // POSH Trainer Search Query
+  const trainersSearchQuery = trpc.admin.trainers.search.useQuery({
+    search: trainerSearch || undefined,
+    gender: trainerFilters.gender,
+    state: trainerFilters.state || undefined,
+    minExperience: trainerFilters.minExperience,
+    minRating: trainerFilters.minRating,
+    limit: 20,
+  }, {
+    enabled: memberSourceTab === 'external' && showAddMemberModal,
+  });
+  
+  const searchedTrainers = useMemo(() => {
+    return trainersSearchQuery.data?.trainers || [];
+  }, [trainersSearchQuery.data]);
+  
+  const activeTrainerFiltersCount = useMemo(() => {
+    return Object.values(trainerFilters).filter(v => v !== undefined && v !== '').length;
+  }, [trainerFilters]);
   const sendMessageMutation = trpc.admin.communications.sendMessage.useMutation();
   const generateReportQuery = trpc.posh.generateInvestigationReport.useQuery(
     { complaint_id: caseId },
@@ -583,118 +620,397 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
       backgroundColor: '#fff',
       borderRadius: 12,
       padding: 16,
-      maxHeight: '85%',
+      maxHeight: '90%',
     }}>
-      <Text style={{ fontSize: 16, fontWeight: '700', marginBottom: 12 }}>
+      <Text style={{ fontSize: 18, fontWeight: '700', marginBottom: 12, color: '#1e3a8a' }}>
         Add Committee Member
       </Text>
 
+      {/* Source Tab Selection */}
+      <View style={{ flexDirection: 'row', marginBottom: 12, backgroundColor: '#f3f4f6', borderRadius: 8, padding: 4 }}>
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            padding: 10,
+            borderRadius: 6,
+            backgroundColor: memberSourceTab === 'internal' ? '#1e3a8a' : 'transparent',
+            alignItems: 'center',
+          }}
+          onPress={() => {
+            setMemberSourceTab('internal');
+            setSelectedTrainerId('');
+          }}
+        >
+          <Text style={{ fontWeight: '600', color: memberSourceTab === 'internal' ? '#fff' : '#6b7280' }}>
+            Internal Members
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            padding: 10,
+            borderRadius: 6,
+            backgroundColor: memberSourceTab === 'external' ? '#059669' : 'transparent',
+            alignItems: 'center',
+          }}
+          onPress={() => {
+            setMemberSourceTab('external');
+            setSelectedMemberId('');
+          }}
+        >
+          <Text style={{ fontWeight: '600', color: memberSourceTab === 'external' ? '#fff' : '#6b7280' }}>
+            POSH Trainers
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       {/* Role selection */}
       <Text style={{ fontSize: 13, fontWeight: '600', marginBottom: 6 }}>Select Role</Text>
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
         {(['presiding_officer','employee_member','external_member'] as const).map((t) => (
           <TouchableOpacity
             key={t}
             style={{
-              padding: 10,
+              paddingVertical: 8,
+              paddingHorizontal: 12,
               borderRadius: 8,
               backgroundColor: selectedMemberType === t ? '#e0e7ff' : '#f3f4f6',
+              borderWidth: selectedMemberType === t ? 1 : 0,
+              borderColor: '#1e3a8a',
             }}
             onPress={() => setSelectedMemberType(t)}
           >
-            <Text style={{ fontWeight: '600', color: '#1e3a8a', textTransform: 'capitalize' }}>
-              {t.replace('_', ' ')}
+            <Text style={{ fontWeight: '600', fontSize: 12, color: selectedMemberType === t ? '#1e3a8a' : '#6b7280', textTransform: 'capitalize' }}>
+              {t.replace(/_/g, ' ')}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      <Text style={{ fontSize: 13, fontWeight: '600', marginVertical: 6 }}>Available Members</Text>
-
-      {/* Loading / Error / Empty handling */}
-      {isLoadingMembers ? (
-        <View style={{ padding: 16, alignItems: 'center' }}>
-          <ActivityIndicator />
-          <Text style={{ marginTop: 8, color: '#6b7280' }}>Loading members...</Text>
-        </View>
-      ) : isErrorMembers ? (
-        <View style={{ padding: 12 }}>
-          <Text style={{ color: '#ef4444', fontWeight: '600' }}>
-            Failed to load members: {availableMembersError?.message ?? 'Unknown error'}
-          </Text>
-        </View>
-      ) : availableMembersData?.committeeMembers.length === 0 ? (
-        <View style={{ padding: 12 }}>
-          <Text style={{ color: '#6b7280' }}>No available members found.</Text>
-        </View>
+      {memberSourceTab === 'internal' ? (
+        <>
+          <Text style={{ fontSize: 13, fontWeight: '600', marginVertical: 6 }}>Available Internal Members</Text>
+          {isLoadingMembers ? (
+            <View style={{ padding: 16, alignItems: 'center' }}>
+              <ActivityIndicator />
+              <Text style={{ marginTop: 8, color: '#6b7280' }}>Loading members...</Text>
+            </View>
+          ) : isErrorMembers ? (
+            <View style={{ padding: 12 }}>
+              <Text style={{ color: '#ef4444', fontWeight: '600' }}>
+                Failed to load members: {availableMembersError?.message ?? 'Unknown error'}
+              </Text>
+            </View>
+          ) : availableMembersData?.committeeMembers.length === 0 ? (
+            <View style={{ padding: 12 }}>
+              <Text style={{ color: '#6b7280' }}>No available members found.</Text>
+            </View>
+          ) : (
+            <View style={{ maxHeight: 220 }}>
+              <ScrollView>
+                {availableMembersData?.committeeMembers.map((m: any) => (
+                  <TouchableOpacity
+                    key={m.id}
+                    onPress={() => setSelectedMemberId(m.id)}
+                    style={{
+                      padding: 12,
+                      borderRadius: 8,
+                      borderWidth: selectedMemberId === m.id ? 2 : 1,
+                      borderColor: selectedMemberId === m.id ? '#3b82f6' : '#e5e7eb',
+                      backgroundColor: selectedMemberId === m.id ? '#eff6ff' : '#f9fafb',
+                      marginBottom: 8,
+                    }}
+                  >
+                    <Text style={{ fontWeight: '700', fontSize: 14, color: '#1f2937' }}>{m.name}</Text>
+                    <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                      {m.gender ?? 'N/A'} • {m.member_type ?? m.role ?? 'N/A'}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+        </>
       ) : (
-        <View style={{ maxHeight: 250 }}>
-          <ScrollView>
-            {availableMembersData?.committeeMembers.map((m: any) => (
+        <>
+          {/* POSH Trainer Search Section */}
+          <View style={{ marginBottom: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#f3f4f6', borderRadius: 8, paddingHorizontal: 10 }}>
+                <Search size={18} color="#6b7280" />
+                <TextInput
+                  style={{ flex: 1, height: 40, marginLeft: 8, fontSize: 14, color: '#1f2937' }}
+                  placeholder="Search trainers by name, email..."
+                  placeholderTextColor="#9ca3af"
+                  value={trainerSearch}
+                  onChangeText={setTrainerSearch}
+                />
+              </View>
               <TouchableOpacity
-                key={m.id}
-                onPress={() => setSelectedMemberId(m.id)}
                 style={{
-                  padding: 12,
+                  padding: 10,
                   borderRadius: 8,
-                  borderWidth: selectedMemberId === m.id ? 2 : 1,
-                  borderColor: selectedMemberId === m.id ? '#3b82f6' : '#e5e7eb',
-                  backgroundColor: '#f9fafb',
-                  marginBottom: 8,
+                  backgroundColor: activeTrainerFiltersCount > 0 ? '#059669' : '#f3f4f6',
                 }}
+                onPress={() => setShowTrainerFilters(!showTrainerFilters)}
               >
-                <Text style={{ fontWeight: '700', fontSize: 14 }}>{m.name}</Text>
-                <Text style={{ fontSize: 12, color: '#6b7280' }}>
-                  {m.gender ?? 'N/A'} • {m.member_type ?? m.role ?? 'N/A'}
-                </Text>
+                <Filter size={18} color={activeTrainerFiltersCount > 0 ? '#fff' : '#6b7280'} />
               </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+            </View>
+            
+            {/* Trainer Filters */}
+            {showTrainerFilters && (
+              <View style={{ backgroundColor: '#f0fdf4', borderRadius: 8, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: '#bbf7d0' }}>
+                <Text style={{ fontSize: 13, fontWeight: '600', color: '#059669', marginBottom: 8 }}>Search Filters</Text>
+                
+                <Text style={{ fontSize: 12, color: '#374151', marginBottom: 4 }}>Gender</Text>
+                <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
+                  {[undefined, 'female', 'male', 'other'].map((g) => (
+                    <TouchableOpacity
+                      key={g || 'all'}
+                      style={{
+                        paddingVertical: 6,
+                        paddingHorizontal: 12,
+                        borderRadius: 6,
+                        backgroundColor: trainerFilters.gender === g ? '#059669' : '#e5e7eb',
+                      }}
+                      onPress={() => setTrainerFilters({ ...trainerFilters, gender: g as any })}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '500', color: trainerFilters.gender === g ? '#fff' : '#374151' }}>
+                        {g ? g.charAt(0).toUpperCase() + g.slice(1) : 'All'}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                
+                <Text style={{ fontSize: 12, color: '#374151', marginBottom: 4 }}>State/Location</Text>
+                <TextInput
+                  style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 6, padding: 8, marginBottom: 10, fontSize: 13 }}
+                  placeholder="Enter state (e.g., Maharashtra)"
+                  placeholderTextColor="#9ca3af"
+                  value={trainerFilters.state || ''}
+                  onChangeText={(text) => setTrainerFilters({ ...trainerFilters, state: text || undefined })}
+                />
+                
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 12, color: '#374151', marginBottom: 4 }}>Min Experience (yrs)</Text>
+                    <TextInput
+                      style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 6, padding: 8, fontSize: 13 }}
+                      placeholder="e.g., 5"
+                      placeholderTextColor="#9ca3af"
+                      keyboardType="numeric"
+                      value={trainerFilters.minExperience?.toString() || ''}
+                      onChangeText={(text) => setTrainerFilters({ ...trainerFilters, minExperience: parseInt(text) || undefined })}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 12, color: '#374151', marginBottom: 4 }}>Min Rating</Text>
+                    <TextInput
+                      style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 6, padding: 8, fontSize: 13 }}
+                      placeholder="e.g., 4"
+                      placeholderTextColor="#9ca3af"
+                      keyboardType="numeric"
+                      value={trainerFilters.minRating?.toString() || ''}
+                      onChangeText={(text) => setTrainerFilters({ ...trainerFilters, minRating: parseInt(text) || undefined })}
+                    />
+                  </View>
+                </View>
+                
+                <TouchableOpacity
+                  style={{ marginTop: 10, alignItems: 'center' }}
+                  onPress={() => setTrainerFilters({})}
+                >
+                  <Text style={{ fontSize: 12, color: '#ef4444', fontWeight: '600' }}>Clear Filters</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+          
+          <Text style={{ fontSize: 13, fontWeight: '600', marginBottom: 6, color: '#059669' }}>
+            Available POSH Trainers {searchedTrainers.length > 0 && `(${searchedTrainers.length})`}
+          </Text>
+          
+          {trainersSearchQuery.isLoading ? (
+            <View style={{ padding: 16, alignItems: 'center' }}>
+              <ActivityIndicator color="#059669" />
+              <Text style={{ marginTop: 8, color: '#6b7280' }}>Searching trainers...</Text>
+            </View>
+          ) : trainersSearchQuery.error ? (
+            <View style={{ padding: 12 }}>
+              <Text style={{ color: '#ef4444', fontWeight: '600' }}>Failed to search trainers</Text>
+            </View>
+          ) : searchedTrainers.length === 0 ? (
+            <View style={{ padding: 12, alignItems: 'center' }}>
+              <Users size={32} color="#9ca3af" />
+              <Text style={{ color: '#6b7280', marginTop: 8 }}>No trainers found matching your criteria</Text>
+              <Text style={{ color: '#9ca3af', fontSize: 12 }}>Try adjusting your search or filters</Text>
+            </View>
+          ) : (
+            <View style={{ maxHeight: 200 }}>
+              <ScrollView>
+                {searchedTrainers.map((trainer: any) => (
+                  <TouchableOpacity
+                    key={trainer.id}
+                    onPress={() => setSelectedTrainerId(trainer.id)}
+                    style={{
+                      padding: 12,
+                      borderRadius: 10,
+                      borderWidth: selectedTrainerId === trainer.id ? 2 : 1,
+                      borderColor: selectedTrainerId === trainer.id ? '#059669' : '#e5e7eb',
+                      backgroundColor: selectedTrainerId === trainer.id ? '#f0fdf4' : '#f9fafb',
+                      marginBottom: 8,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontWeight: '700', fontSize: 14, color: '#1f2937' }}>{trainer.name}</Text>
+                        <Text style={{ fontSize: 12, color: '#6b7280' }}>
+                          {trainer.organization_name || 'Independent Trainer'}
+                        </Text>
+                      </View>
+                      {trainer.background_verified && (
+                        <View style={{ backgroundColor: '#d1fae5', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                          <Text style={{ fontSize: 10, color: '#059669', fontWeight: '600' }}>Verified</Text>
+                        </View>
+                      )}
+                    </View>
+                    
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Briefcase size={12} color="#6b7280" />
+                        <Text style={{ fontSize: 11, color: '#6b7280' }}>{trainer.experience_years} yrs exp</Text>
+                      </View>
+                      {(trainer.city || trainer.state) && (
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <MapPin size={12} color="#6b7280" />
+                          <Text style={{ fontSize: 11, color: '#6b7280' }}>
+                            {[trainer.city, trainer.state].filter(Boolean).join(', ')}
+                          </Text>
+                        </View>
+                      )}
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Star size={12} color="#f59e0b" fill="#f59e0b" />
+                        <Text style={{ fontSize: 11, color: '#6b7280' }}>
+                          {trainer.average_rating?.toFixed(1) || '0.0'} ({trainer.total_reviews || 0})
+                        </Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Award size={12} color="#6b7280" />
+                        <Text style={{ fontSize: 11, color: '#6b7280' }}>{trainer.total_trainings_conducted || 0} trainings</Text>
+                      </View>
+                    </View>
+                    
+                    {trainer.specializations && trainer.specializations.length > 0 && (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+                        {trainer.specializations.slice(0, 3).map((spec: string, idx: number) => (
+                          <View key={idx} style={{ backgroundColor: '#e0e7ff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                            <Text style={{ fontSize: 10, color: '#3730a3' }}>{spec}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+        </>
       )}
 
       {/* Add / Cancel */}
       <TouchableOpacity
         style={{
           marginTop: 16,
-          backgroundColor: '#1e3a8a',
+          backgroundColor: memberSourceTab === 'internal' ? '#1e3a8a' : '#059669',
           padding: 12,
           borderRadius: 8,
           alignItems: 'center',
+          opacity: (memberSourceTab === 'internal' && !selectedMemberId) || (memberSourceTab === 'external' && !selectedTrainerId) ? 0.6 : 1,
         }}
+        disabled={(memberSourceTab === 'internal' && !selectedMemberId) || (memberSourceTab === 'external' && !selectedTrainerId)}
         onPress={() => {
-          if (!selectedMemberId) {
-            return Alert.alert('Error', 'Select a member');
-          }
-          // call add mutation (kept as before)
-          addMemberMutation.mutate(
-            {
-              complaintId:caseId,
-              userId: selectedMemberId,
-              memberType: selectedMemberType,
-              overrideCompliance: false,
-            },
-            {
-              onSuccess: (res: any) => {
-                if (res?.requiresOverride || res?.validation?.violations?.length) {
-                  setComplianceData(res);
-                  setShowComplianceWarning(true);
-                } else {
-                  Alert.alert('Success', 'Member added');
-                  setShowAddMemberModal(false);
-                  refetch();
-                }
-              },
-              onError: (err) => Alert.alert('Error', err.message || 'Failed to add member'),
+          if (memberSourceTab === 'internal') {
+            if (!selectedMemberId) {
+              return Alert.alert('Error', 'Select a member');
             }
-          );
+            addMemberMutation.mutate(
+              {
+                complaintId: caseId,
+                userId: selectedMemberId,
+                memberType: selectedMemberType,
+                overrideCompliance: false,
+              },
+              {
+                onSuccess: (res: any) => {
+                  if (res?.requiresOverride || res?.validation?.violations?.length) {
+                    setComplianceData(res);
+                    setShowComplianceWarning(true);
+                  } else {
+                    Alert.alert('Success', 'Member added');
+                    setShowAddMemberModal(false);
+                    setSelectedMemberId('');
+                    refetch();
+                  }
+                },
+                onError: (err) => Alert.alert('Error', err.message || 'Failed to add member'),
+              }
+            );
+          } else {
+            if (!selectedTrainerId) {
+              return Alert.alert('Error', 'Select a POSH trainer');
+            }
+            const selectedTrainer = searchedTrainers.find((t: any) => t.id === selectedTrainerId) as any;
+            if (!selectedTrainer) {
+              return Alert.alert('Error', 'Trainer not found');
+            }
+            const trainerName = selectedTrainer.name || 'Unknown';
+            const trainerOrg = selectedTrainer.organization_name || 'Independent';
+            const trainerExp = selectedTrainer.experience_years || 0;
+            const trainerEmail = selectedTrainer.email || 'N/A';
+            const trainerPhone = selectedTrainer.phone || 'N/A';
+            // Add trainer as external committee member via status update
+            updateStatusMutation.mutate(
+              {
+                caseId,
+                status: '',
+                notes: `External POSH Trainer assigned to committee:\n• Name: ${trainerName}\n• Organization: ${trainerOrg}\n• Experience: ${trainerExp} years\n• Role: ${selectedMemberType.replace(/_/g, ' ')}\n• Email: ${trainerEmail}\n• Phone: ${trainerPhone}`,
+                updateType: 'progress',
+              },
+              {
+                onSuccess: () => {
+                  Alert.alert('Success', `POSH Trainer "${trainerName}" has been assigned to the committee. Their details have been recorded in the case timeline.`);
+                  setShowAddMemberModal(false);
+                  setSelectedTrainerId('');
+                  setTrainerSearch('');
+                  setTrainerFilters({});
+                  setMemberSourceTab('internal');
+                  refetch();
+                },
+                onError: (err) => Alert.alert('Error', err.message || 'Failed to assign trainer'),
+              }
+            );
+          }
         }}
       >
-        <Text style={{ color: '#fff', fontWeight: '700' }}>Add Member</Text>
+        {(addMemberMutation.isPending || updateStatusMutation.isPending) ? (
+          <ActivityIndicator color="#fff" size="small" />
+        ) : (
+          <Text style={{ color: '#fff', fontWeight: '700' }}>
+            {memberSourceTab === 'internal' ? 'Add Internal Member' : 'Add POSH Trainer'}
+          </Text>
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => setShowAddMemberModal(false)}
+        onPress={() => {
+          setShowAddMemberModal(false);
+          setSelectedMemberId('');
+          setSelectedTrainerId('');
+          setTrainerSearch('');
+          setTrainerFilters({});
+          setMemberSourceTab('internal');
+        }}
         style={{ marginTop: 10, alignItems: 'center' }}
       >
         <Text style={{ color: '#ef4444', fontWeight: '600' }}>Cancel</Text>
