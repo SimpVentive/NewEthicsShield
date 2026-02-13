@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -31,105 +31,50 @@ export default function LearningScreen() {
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <Stack.Screen options={{ title: 'Learning & Training' }} />
       
-      <View style={[styles.typeSelector, { borderBottomColor: theme.colors.border }]}>
-        <TouchableOpacity
-          style={[
-            styles.typeButton,
-            trainingType === 'posh' && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
-          ]}
-          onPress={() => setTrainingType('posh')}
-          activeOpacity={0.7}
+      <View style={[styles.typeSelectorWrapper, { borderBottomColor: theme.colors.border }]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.typeSelectorContent}
         >
-          <ShieldAlert
-            size={20}
-            color={trainingType === 'posh' ? theme.colors.primary : theme.colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.typeButtonText,
-              {
-                color: trainingType === 'posh' ? theme.colors.primary : theme.colors.mutedForeground,
-                fontWeight: trainingType === 'posh' ? (fontWeight.semibold as any) : (fontWeight.normal as any),
-              },
-            ]}
-          >
-            POSH
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.typeButton,
-            trainingType === 'safety' && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
-          ]}
-          onPress={() => setTrainingType('safety')}
-          activeOpacity={0.7}
-        >
-          <HardHat
-            size={20}
-            color={trainingType === 'safety' ? theme.colors.primary : theme.colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.typeButtonText,
-              {
-                color: trainingType === 'safety' ? theme.colors.primary : theme.colors.mutedForeground,
-                fontWeight: trainingType === 'safety' ? (fontWeight.semibold as any) : (fontWeight.normal as any),
-              },
-            ]}
-          >
-            Safety
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.typeButton,
-            trainingType === 'code_of_conduct' && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
-          ]}
-          onPress={() => setTrainingType('code_of_conduct')}
-          activeOpacity={0.7}
-        >
-          <BookOpen
-            size={20}
-            color={trainingType === 'code_of_conduct' ? theme.colors.primary : theme.colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.typeButtonText,
-              {
-                color: trainingType === 'code_of_conduct' ? theme.colors.primary : theme.colors.mutedForeground,
-                fontWeight: trainingType === 'code_of_conduct' ? (fontWeight.semibold as any) : (fontWeight.normal as any),
-              },
-            ]}
-            numberOfLines={1}
-          >
-            Code of Conduct
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.typeButton,
-            trainingType === 'gifts_hospitality' && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
-          ]}
-          onPress={() => setTrainingType('gifts_hospitality')}
-          activeOpacity={0.7}
-        >
-          <Gift
-            size={20}
-            color={trainingType === 'gifts_hospitality' ? theme.colors.primary : theme.colors.mutedForeground}
-          />
-          <Text
-            style={[
-              styles.typeButtonText,
-              {
-                color: trainingType === 'gifts_hospitality' ? theme.colors.primary : theme.colors.mutedForeground,
-                fontWeight: trainingType === 'gifts_hospitality' ? (fontWeight.semibold as any) : (fontWeight.normal as any),
-              },
-            ]}
-            numberOfLines={1}
-          >
-            Gifts Policy
-          </Text>
-        </TouchableOpacity>
+          {[
+            { id: 'posh' as TrainingType, label: 'POSH Policy', icon: ShieldAlert },
+            { id: 'safety' as TrainingType, label: 'Safety Policy', icon: HardHat },
+            { id: 'code_of_conduct' as TrainingType, label: 'Code of Conduct', icon: BookOpen },
+            { id: 'gifts_hospitality' as TrainingType, label: 'Gifts & Hospitality', icon: Gift },
+          ].map((item) => {
+            const TypeIcon = item.icon;
+            const isActive = trainingType === item.id;
+            return (
+              <TouchableOpacity
+                key={item.id}
+                style={[
+                  styles.typeButton,
+                  isActive && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
+                ]}
+                onPress={() => setTrainingType(item.id)}
+                activeOpacity={0.7}
+              >
+                <TypeIcon
+                  size={18}
+                  color={isActive ? theme.colors.primary : theme.colors.mutedForeground}
+                />
+                <Text
+                  style={[
+                    styles.typeButtonText,
+                    {
+                      color: isActive ? theme.colors.primary : theme.colors.mutedForeground,
+                      fontWeight: isActive ? (fontWeight.semibold as any) : (fontWeight.normal as any),
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
       
       <View style={[styles.tabBar, { borderBottomColor: theme.colors.border }]}>
@@ -188,20 +133,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  typeSelector: {
-    flexDirection: 'row',
+  typeSelectorWrapper: {
     borderBottomWidth: 1,
+  },
+  typeSelectorContent: {
     paddingHorizontal: spacing.sm,
+    gap: spacing.xs,
   },
   typeButton: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
+    gap: 6,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
     borderBottomWidth: 3,
     borderBottomColor: 'transparent',
+    borderRadius: 8,
   },
   typeButtonActive: {
     borderBottomWidth: 3,
