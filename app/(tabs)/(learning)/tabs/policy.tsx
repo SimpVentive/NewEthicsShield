@@ -6,14 +6,15 @@ import { FileText, Download, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface PolicyTabProps {
-  trainingType: 'posh' | 'safety' | 'code_of_conduct';
+  trainingType: 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality';
 }
 
 export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
-  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType, version: selectedVersion });
+  const backendPolicyType = (trainingType === 'gifts_hospitality') ? 'posh' : trainingType;
+  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType: backendPolicyType, version: selectedVersion }, { enabled: trainingType !== 'gifts_hospitality' });
 
   const safetyPolicyContent = `# Workplace Safety Policy
 
@@ -269,6 +270,225 @@ This policy is reviewed annually and updated as needed. All employees will be no
 
 For questions or concerns, contact the Ethics Committee at ethics@aparna.com or use the EthicsShield platform.`;
 
+  const giftsHospitalityContent = `# APARNA CONSTRUCTIONS AND ESTATES PVT. LTD.
+
+## GIFTS & BUSINESS HOSPITALITY POLICY
+
+---
+
+**Policy Title:** Gifts & Business Hospitality
+**Policy Code:** HR–G&BH–02
+**Version:** 2.0
+**Effective Date:** 1st Jan 2026
+**Supersedes:** All prior circulars, instructions, or practices relating to gifts or hospitality
+**Approved By:** Board of Directors – ACEPL / AIHPL
+**Policy Owner & Custodian:** Head – Human Resources
+
+---
+
+## 1. POLICY STATEMENT
+
+ACEPL and AIHPL ("the Company") are committed to conducting all business activities with the highest standards of integrity, transparency, and ethical conduct. The Company maintains a zero-tolerance stance toward bribery, corruption, conflicts of interest, or any practice that compromises independent judgment or creates undue influence in business decision-making.
+
+## 2. PURPOSE
+
+The purpose of this Policy is to establish a clear, uniform, and enforceable framework governing the offering, acceptance, and disclosure of gifts, hospitality, entertainment, and business courtesies, so as to prevent conflicts of interest, bribery, corruption, or reputational risk, and to ensure that all business relationships are conducted in a fair, transparent, and ethical manner consistent with the Company's values and governance standards.
+
+## 3. OBJECTIVE
+
+a. Define acceptable and unacceptable practices relating to gifts and hospitality
+b. Safeguard independent judgment in business decisions
+c. Prevent real or perceived undue influence
+d. Protect the Company and its Associates from legal, regulatory, and reputational risk
+e. Ensure transparency through disclosure and documentation
+f. Provide a clear mechanism for reporting and addressing violations
+
+## 4. SCOPE & APPLICABILITY
+
+This Policy applies to:
+- All ACEPL / AIHPL Associates, irrespective of designation, seniority, function, location, or mode of engagement
+- All business interactions with customers, suppliers, contractors, consultants, vendors, government officials, and other external stakeholders
+- Both the giving and receiving of gifts, hospitality, entertainment, travel, or any other benefit
+
+This Policy applies in addition to, and shall be read together with:
+- Whistleblower / Transparency & Ethics Policy (TEP)
+- Code of Conduct
+- All other applicable Company policies
+
+## 5. DEFINITIONS & INTERPRETATION
+
+**5.1 Gift:** Any item or benefit of value, whether tangible or intangible, given without expectation of equivalent return, including cash, valuables, services, discounts, favours, hospitality, entertainment, travel, or privileges.
+
+**5.2 Hospitality:** Meals, refreshments, accommodation, travel, events, or entertainment offered in connection with business activities.
+
+**5.3 Cash Equivalent:** Any form of money or easily convertible asset, including gold, silver, gift cards, vouchers, or valuables.
+
+**5.4 Interpretation:** In case of ambiguity, interpretation shall rest with the Head – HR. In the event of conflict, applicable law shall prevail, followed by this Policy.
+
+## 6. POLICY PROVISIONS
+
+### 6.1 Absolute Prohibitions
+No Associate shall, under any circumstances:
+- Solicit gifts or hospitality from any business associate
+- Accept cash or cash equivalents
+- Accept bribes, kickbacks, or unlawful benefits
+- Accept favours in the form of services, employment, or materials
+- Offer or accept gifts intended to influence business decisions
+
+### 6.2 Accepting Gifts
+Gifts may be accepted only if all the following conditions are met:
+- Of nominal value
+- Given in good faith
+- Not frequent or excessive
+- Do not create an obligation or expectation
+- Align with cultural and customary practices
+
+Any gift valued at INR 5,000 or more must be reported to the Function Head / Project Head and Head – HR.
+
+Where a gift violates this Policy:
+- It shall be returned with a polite explanation, or
+- If return is impractical, reported to Head – HR for disposal decision
+
+Consumable gifts may be shared internally where appropriate.
+
+### 6.3 Offering Gifts
+Associates may offer gifts only if:
+- Not perceived as a bribe
+- Compliant with law and recipient's internal policies
+- Drawn from Company-approved promotional items
+
+Prior approval is mandatory for gifts exceeding INR 5,000.
+All offered gifts must be disclosed to Head – HR.
+
+### 6.4 Meals & Refreshments
+Meals and refreshments may be offered or accepted only when:
+- Directly linked to legitimate business activity
+- Reasonable and proportionate
+- Properly documented with business purpose
+
+### 6.5 Business Hospitality
+Hospitality may be accepted only if:
+- Infrequent
+- Business-related
+- Reasonable and in good taste
+
+Hospitality involving adult entertainment or political affiliations is strictly prohibited.
+
+### 6.6 Travel & Accommodation
+- Travel or accommodation offered by business associates shall not be accepted unless reimbursed
+- Family members shall not accompany business travel unless at personal expense
+- All such arrangements require prior disclosure to Head – HR
+
+### 6.7 Government Officials
+Offering gifts, money, or benefits to government officials is **strictly prohibited**, unless expressly approved in advance by the Managing Director / Director and permitted by law.
+
+## 7. ROLES & RESPONSIBILITIES
+
+**Associates:**
+- Comply fully with this Policy
+- Exercise sound judgment
+- Disclose gifts and hospitality as required
+
+**Head – HR:**
+- Policy custodian
+- Interpretive authority
+- Approval of exceptions
+- Record maintenance
+
+**Directors / MD:**
+- Approval authority for sensitive or government-related matters
+
+## 8. REPORTING & DISCLOSURE MECHANISM
+
+All actual or suspected violations shall be reported through:
+- **Aparna EthicsShield App**, or
+- aparna.ombudsman@aparnaconstructions.com
+
+Reports may be made confidentially and in good faith.
+
+## 9. CONFIDENTIALITY & NON-RETALIATION
+
+The Company shall ensure:
+- Confidential handling of all reports
+- Protection against retaliation
+- Fair and unbiased review
+
+Any retaliation shall itself constitute a serious violation.
+
+## 10. INVESTIGATION & DECISION-MAKING
+
+Reported matters shall be examined in a fair, impartial, and time-bound manner by the designated authority in accordance with the TEP and principles of natural justice.
+
+## 11. DISCIPLINARY ACTION & CONSEQUENCES
+
+Violation of this Policy may result in:
+- Disciplinary action up to termination
+- Termination of contracts or engagements
+- Recovery of losses
+- Legal or criminal proceedings, where applicable
+
+The Company reserves all rights under law.
+
+## 12. EXCEPTIONS & WAIVERS
+
+Any exception to this Policy must be:
+- Rare
+- Documented
+- Approved in writing by Head – HR / Director
+
+No exception shall create precedent.
+
+## 13. RECORDS & RETENTION
+
+All disclosures, approvals, and reports shall be documented and retained by HR for audit and governance purposes.
+
+## 14. MONITORING, REVIEW & AUDIT
+
+The Company shall periodically review this Policy to ensure continued relevance, effectiveness, and compliance with law.
+
+## 15. COMMUNICATION & ACKNOWLEDGEMENT
+
+This Policy shall be:
+- Communicated to all Associates
+- Made accessible on official platforms
+- Acknowledged by Associates as required
+
+## 16. LEGAL & REGULATORY COMPLIANCE
+
+This Policy shall be interpreted in conformity with applicable laws. If any provision is held invalid, the remainder shall continue in full force.
+
+## 17. STANDARD OF PROOF & EVIDENTIARY THRESHOLD
+
+Any determination of violation under this Policy shall be based on a balanced assessment of reasonable evidence, which may include documentary records, electronic data, witness statements, circumstantial evidence, and reasonable inferences drawn therefrom. Absolute or conclusive proof shall not be required, provided that the findings are supported by a preponderance of credible evidence and recorded with reasons.
+
+## 18. NON-WAIVER OF COMPANY RIGHTS
+
+The failure or delay by the Company at any time to enforce any provision of this Policy shall not be construed as a waiver of its right to enforce such provision at a later stage, nor shall any single or partial exercise of any right preclude the exercise of any other right available under this Policy, contract, or applicable law.
+
+## 19. ANONYMOUS REPORTING CLARIFICATION CLAUSE
+
+Reports under this Policy may be made anonymously through the Aparna EthicsShield App or other designated reporting channels. Anonymous disclosures made in good faith and supported by credible information shall be examined with the same seriousness as identified reports, subject to availability of sufficient information for review.
+
+## 20. "WHEN IN DOUBT" DEFAULT RULE
+
+**Guiding Principle in Case of Doubt:** Where an Associate is uncertain about the permissibility or appropriateness of any gift, hospitality, or business courtesy under this Policy, the Associate shall refrain from accepting or offering the same until prior guidance or written approval is obtained from the Head – Human Resources. In all such cases, the presumption shall be in favour of disclosure and restraint.
+
+## 21. SUPERSESSION & AMENDMENT
+
+This Policy supersedes all previous instructions on the subject and may be amended only with appropriate authority approval.
+
+## 22. FINAL AUTHORITY
+
+The interpretation, enforcement, and amendment of this Policy shall rest with the Head – HR / Director, whose decision shall be final and binding, subject to applicable law.
+
+---
+
+**Ref No:** ACEPL/HRM/Policy No: 10/2024/R0
+**Issue Date:** 01-10-2024
+**Rev. No:** 00
+
+For questions or concerns, contact the Ethics Committee via the EthicsShield platform or email aparna.ombudsman@aparnaconstructions.com`;
+
   const codeOfConductContent = `# APARNA CONSTRUCTIONS AND ESTATES PRIVATE LIMITED
 
 ## CODE OF CONDUCT / ప్రవర్తనా నియమావళి
@@ -333,7 +553,7 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
           <View style={styles.titleRow}>
             <FileText size={24} color={theme.colors.primary} />
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : 'Code of Conduct'}
+              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : trainingType === 'gifts_hospitality' ? 'Gifts & Hospitality Policy' : 'Code of Conduct'}
             </Text>
           </View>
           <TouchableOpacity
@@ -348,7 +568,7 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
         <View style={styles.versionInfo}>
           <Clock size={14} color={theme.colors.mutedForeground} />
           <Text style={[styles.versionText, { color: theme.colors.mutedForeground }]}>
-            Version 1.0 • Last updated: Jan 1, 2025
+            {trainingType === 'gifts_hospitality' ? 'Version 2.0 • Effective: Jan 1, 2026' : 'Version 1.0 • Last updated: Jan 1, 2025'}
           </Text>
         </View>
       </View>
@@ -357,6 +577,8 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
         <Text style={[styles.markdown, { color: theme.colors.foreground }]}>
           {trainingType === 'code_of_conduct' 
             ? codeOfConductContent 
+            : trainingType === 'gifts_hospitality'
+            ? giftsHospitalityContent
             : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))}
         </Text>
       </View>

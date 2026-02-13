@@ -60,7 +60,6 @@ export default function EvidenceScreen() {
         <SecureFileUpload
           files={files}
           onFilesChange={handleFilesChange}
-          complaintId="temp-complaint-id"
           testID="evidence-upload"
         />
       </ScrollView>
