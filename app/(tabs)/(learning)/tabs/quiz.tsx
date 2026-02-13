@@ -6,7 +6,6 @@ import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-
 import { trpc } from '@/lib/trpc';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/auth-store';
-import { tr } from 'zod/v4/locales';
 
 interface Question {
   id: string;
