@@ -6,15 +6,15 @@ import { FileText, Download, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface PolicyTabProps {
-  trainingType: 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality' | 'whistle_blower';
+  trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
 }
 
 export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
-  const backendPolicyType = (trainingType === 'gifts_hospitality' || trainingType === 'whistle_blower') ? 'posh' : trainingType;
-  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType: backendPolicyType, version: selectedVersion }, { enabled: trainingType !== 'gifts_hospitality' && trainingType !== 'whistle_blower' });
+  const backendPolicyType = (trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType === 'code-of-conduct' ? 'code_of_conduct' as const : trainingType;
+  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType: backendPolicyType, version: selectedVersion }, { enabled: trainingType === 'posh' || trainingType === 'safety' || trainingType === 'code-of-conduct' });
 
   const safetyPolicyContent = `# Workplace Safety Policy
 
@@ -862,7 +862,7 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
           <View style={styles.titleRow}>
             <FileText size={24} color={theme.colors.primary} />
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : trainingType === 'gifts_hospitality' ? 'Gifts & Hospitality Policy' : trainingType === 'whistle_blower' ? 'Whistle Blower Policy' : 'Code of Conduct'}
+              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : trainingType === 'gifts-hospitality' ? 'Gifts & Hospitality Policy' : trainingType === 'whistle-blower' ? 'Whistle Blower Policy' : 'Code of Conduct'}
             </Text>
           </View>
           <TouchableOpacity
@@ -877,18 +877,18 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
         <View style={styles.versionInfo}>
           <Clock size={14} color={theme.colors.mutedForeground} />
           <Text style={[styles.versionText, { color: theme.colors.mutedForeground }]}>
-            {trainingType === 'gifts_hospitality' ? 'Version 2.0 • Effective: Jan 1, 2026' : trainingType === 'whistle_blower' ? 'Version 2.0 • Whistle Blower / TEP' : 'Version 1.0 • Last updated: Jan 1, 2025'}
+            {trainingType === 'gifts-hospitality' ? 'Version 2.0 • Effective: Jan 1, 2026' : trainingType === 'whistle-blower' ? 'Version 2.0 • Whistle Blower / TEP' : 'Version 1.0 • Last updated: Jan 1, 2025'}
           </Text>
         </View>
       </View>
 
       <View style={[styles.policyContent, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <Text style={[styles.markdown, { color: theme.colors.foreground }]}>
-          {trainingType === 'code_of_conduct' 
+          {trainingType === 'code-of-conduct' 
             ? codeOfConductContent 
-            : trainingType === 'gifts_hospitality'
+            : trainingType === 'gifts-hospitality'
             ? giftsHospitalityContent
-            : trainingType === 'whistle_blower'
+            : trainingType === 'whistle-blower'
             ? whistleBlowerContent
             : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))}
         </Text>

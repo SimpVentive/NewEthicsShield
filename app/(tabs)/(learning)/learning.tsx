@@ -11,7 +11,7 @@ import QuizTab from './tabs/quiz';
 import CertificationTab from './tabs/certification';
 
 type Tab = 'policy' | 'learning' | 'quiz' | 'certification';
-type TrainingType = 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality' | 'whistle_blower';
+type TrainingType = 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
 
 export default function LearningScreen() {
   const { theme } = useTheme();
@@ -40,9 +40,9 @@ export default function LearningScreen() {
           {[
             { id: 'posh' as TrainingType, label: 'POSH Policy', icon: ShieldAlert },
             { id: 'safety' as TrainingType, label: 'Safety Policy', icon: HardHat },
-            { id: 'code_of_conduct' as TrainingType, label: 'Code of Conduct', icon: BookOpen },
-            { id: 'gifts_hospitality' as TrainingType, label: 'Gifts & Hospitality', icon: Gift },
-            { id: 'whistle_blower' as TrainingType, label: 'Whistle Blower', icon: Megaphone },
+            { id: 'code-of-conduct' as TrainingType, label: 'Code of Conduct', icon: BookOpen },
+            { id: 'gifts-hospitality' as TrainingType, label: 'Gifts & Hospitality', icon: Gift },
+            { id: 'whistle-blower' as TrainingType, label: 'Whistle Blower', icon: Megaphone },
           ].map((item) => {
             const TypeIcon = item.icon;
             const isActive = trainingType === item.id;
@@ -51,7 +51,8 @@ export default function LearningScreen() {
                 key={item.id}
                 style={[
                   styles.typeButton,
-                  isActive && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
+                  { borderColor: theme.colors.border },
+                  isActive && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '12', borderColor: theme.colors.primary }],
                 ]}
                 onPress={() => setTrainingType(item.id)}
                 activeOpacity={0.7}
@@ -136,27 +137,31 @@ const styles = StyleSheet.create({
   },
   typeSelectorWrapper: {
     borderBottomWidth: 1,
+    paddingVertical: spacing.sm,
   },
   typeSelectorContent: {
     paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    gap: spacing.sm,
+    alignItems: 'center',
   },
   typeButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 3,
-    borderBottomColor: 'transparent',
-    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   typeButtonActive: {
-    borderBottomWidth: 3,
+    borderWidth: 1,
   },
   typeButtonText: {
-    fontSize: fontSize.sm,
+    fontSize: fontSize.xs,
+    whiteSpace: 'nowrap',
   },
   tabBar: {
     borderBottomWidth: 1,

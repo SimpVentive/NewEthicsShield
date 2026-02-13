@@ -17,14 +17,14 @@ interface Certificate {
 }
 
 interface CertificationTabProps {
-  trainingType: 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality';
+  trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
 }
 
 export default  function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
   const [user, setUser] = React.useState<string | null>(null);
-  const backendType = (trainingType === 'code_of_conduct' || trainingType === 'gifts_hospitality') ? 'posh' : trainingType;
-  const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType: backendType }, { enabled: trainingType !== 'code_of_conduct' && trainingType !== 'gifts_hospitality' });
+  const backendType = (trainingType === 'code-of-conduct' || trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType;
+  const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType: backendType }, { enabled: trainingType === 'posh' || trainingType === 'safety' });
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];
   useEffect(() => {
     const fetchUser = async () => {
