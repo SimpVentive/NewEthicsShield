@@ -18,7 +18,7 @@ interface Question {
 type QuizState = 'start' | 'in-progress' | 'completed' | 'review';
 
 interface QuizTabProps {
-  trainingType: 'posh' | 'safety';
+  trainingType: 'posh' | 'safety' | 'code_of_conduct';
 }
 
 export default function QuizTab({ trainingType }: QuizTabProps) {
@@ -37,7 +37,8 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
       router.replace('/');
     }
   }, [isLoading, isAuthenticated, user]);
-  const questionsQuery = trpc.learning.getQuizQuestions.useQuery({ trainingType });
+  const backendType = trainingType === 'code_of_conduct' ? 'posh' : trainingType;
+  const questionsQuery = trpc.learning.getQuizQuestions.useQuery({ trainingType: backendType }, { enabled: trainingType !== 'code_of_conduct' });
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 
   const passThreshold = 70;
@@ -308,7 +309,7 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     }, {} as Record<string, number>);
 
     submitQuizMutation.mutate({
-      trainingType,
+      trainingType: backendType,
       answers: answersAsRecord,
       score: finalScore,
       timeTaken: 600 - timeRemaining,

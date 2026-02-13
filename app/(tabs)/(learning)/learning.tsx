@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
-import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat } from 'lucide-react-native';
+import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat, BookOpen } from 'lucide-react-native';
 import { Stack } from 'expo-router';
 import PolicyTab from './tabs/policy';
 import LearningTab from './tabs/learning-video';
@@ -11,7 +11,7 @@ import QuizTab from './tabs/quiz';
 import CertificationTab from './tabs/certification';
 
 type Tab = 'policy' | 'learning' | 'quiz' | 'certification';
-type TrainingType = 'posh' | 'safety';
+type TrainingType = 'posh' | 'safety' | 'code_of_conduct';
 
 export default function LearningScreen() {
   const { theme } = useTheme();
@@ -53,7 +53,7 @@ export default function LearningScreen() {
               },
             ]}
           >
-            POSH Training
+            POSH
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -77,7 +77,32 @@ export default function LearningScreen() {
               },
             ]}
           >
-            Safety Training
+            Safety
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.typeButton,
+            trainingType === 'code_of_conduct' && [styles.typeButtonActive, { backgroundColor: theme.colors.primary + '15', borderBottomColor: theme.colors.primary }],
+          ]}
+          onPress={() => setTrainingType('code_of_conduct')}
+          activeOpacity={0.7}
+        >
+          <BookOpen
+            size={20}
+            color={trainingType === 'code_of_conduct' ? theme.colors.primary : theme.colors.mutedForeground}
+          />
+          <Text
+            style={[
+              styles.typeButtonText,
+              {
+                color: trainingType === 'code_of_conduct' ? theme.colors.primary : theme.colors.mutedForeground,
+                fontWeight: trainingType === 'code_of_conduct' ? (fontWeight.semibold as any) : (fontWeight.normal as any),
+              },
+            ]}
+            numberOfLines={1}
+          >
+            Code of Conduct
           </Text>
         </TouchableOpacity>
       </View>

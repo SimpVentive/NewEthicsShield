@@ -6,14 +6,15 @@ import { Video, ExternalLink, CheckCircle, Play } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface LearningVideoTabProps {
-  trainingType: 'posh' | 'safety';
+  trainingType: 'posh' | 'safety' | 'code_of_conduct';
 }
 
 export default function LearningVideoTab({ trainingType }: LearningVideoTabProps) {
   const { theme } = useTheme();
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set());
 
-  const learningQuery = trpc.learning.getLearningContent.useQuery({ trainingType });
+  const backendType = trainingType === 'code_of_conduct' ? 'posh' : trainingType;
+  const learningQuery = trpc.learning.getLearningContent.useQuery({ trainingType: backendType }, { enabled: trainingType !== 'code_of_conduct' });
 
   const defaultVideoUrl = 'https://www.youtube.com/watch?v=rUKPU3XRYbU';
   const videoUrl = learningQuery.data?.videoUrl || defaultVideoUrl;

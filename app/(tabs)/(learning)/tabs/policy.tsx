@@ -6,7 +6,7 @@ import { FileText, Download, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface PolicyTabProps {
-  trainingType: 'posh' | 'safety';
+  trainingType: 'posh' | 'safety' | 'code_of_conduct';
 }
 
 export default function PolicyTab({ trainingType }: PolicyTabProps) {
@@ -269,6 +269,56 @@ This policy is reviewed annually and updated as needed. All employees will be no
 
 For questions or concerns, contact the Ethics Committee at ethics@aparna.com or use the EthicsShield platform.`;
 
+  const codeOfConductContent = `# APARNA CONSTRUCTIONS AND ESTATES PRIVATE LIMITED
+
+## CODE OF CONDUCT / ప్రవర్తనా నియమావళి
+
+---
+
+**As an Aparnite, I declare that I shall:**
+
+అపర్ణ సంస్థలో ఉద్యోగిగా సంస్థ ప్రవర్తనా నియమావళికి కట్టుబడి ఉంటానని తెలియజేస్తున్నాను.
+
+---
+
+• **Always contribute to the achievement of VISION, MISSION & OBJECTIVES of our company.**
+  ఎల్లప్పుడూ నా సంస్థ లక్ష్యాలకు, ఆశయాలకు కట్టుబడి ఉంటాను.
+
+• **Maintain the highest standards of integrity and behaviour demanded by job in respect of financial dealings, purchase of material & services, execution of projects, employment of people and dealing with customers & vendors.**
+  ఆర్థిక లావాదేవీలు, వస్తువుల కొనుగోళ్లు, నిర్మాణముల నిర్వహణ ఉద్యోగ నియమకాలు, కస్టమర్ల వ్యవహారముల నందు సత్ప్రవర్తన, నవ్విలింతతో అత్యున్నతస్థాయిన ప్రమాణాలను పాటిస్తాను.
+
+• **Conduct my self as a responsible employee, committed to the achievement of our company's goals and objectives.**
+  నా సంస్థ లక్ష్యాలు మరియు ఆశయాల సాధనకు నాకు నేనుగా మనస్ఫూర్తిగా బాధ్యత గల ఉద్యోగి అంకిత భావముతు కలిగియుందును.
+
+• **Not allow any self interest to interfere with my official work.**
+  నా కార్యాలయ పనిలో ఎటువంటి స్వార్థపూరిత జోక్యాన్ని రానివ్వను.
+
+• **Endeavour to enhance the image and reputation of our company while dealing with other business representatives, government departments, professional bodies, business forums, associations, customers and vendors.**
+  వ్యాపార ప్రతినిధులతో, ప్రభుత్వ విభాగాలతో, పుత్తి మరియు వ్యాపార సంబంధిత సంస్థలతో, కస్టమర్లతో వ్యవహరించేటప్పుడు నా సంస్థ మంచిపేరు, ప్రతిష్టలను పెంపొందించుటకు విశ్రయత్నము చేస్తాను.
+
+• **Not resort to or involve in any such action which may bring the company into disrepute.**
+  సంస్థకు అప్రతిష్ట కలుగజేసే ఏ పని చేయను, చేయుటకు తోడ్పడను.
+
+• **Not accept or receive any improper gratification in any form or manner whatsoever in connection with or in the course of my employment in the company.**
+  సంస్థలో నా ఉద్యోగ కాలములో ఏవిధమైనసేవలకు ఏ రకమైనానూ అక్రమ మార్గములో లబ్దిపొందుటకు గాని ప్రభావమను స్వీకరించుటకు గానీ అంగీకరించను.
+
+• **Not disclose any information of a confidential nature that I may acquire in the course of my employment in the company and shall not use such information for personal gain.**
+  సంస్థలో నా ఉద్యోగ కాలములో గ్రహించిన నిగూఢ సమాచారమును బహిరంగతము చేయను మరియు నా స్వార్థమునకు ఉపయోగించను.
+
+• **Not misbehave with management, colleagues and visitors of our company.**
+  సందర్శకులు, యాజమాన్యం మరియు నా సహోద్యోగులంటో పత్తివర్తన కలిగియుందును.
+
+• **Recognize and accept the dignity of an individual as human being irrespective of religion, nationality, region, language, caste, or creed.**
+  ఒక మానవుడివారిగా జాతి, మత, కుల, వర్ణ, భాష, ప్రాంతాలకు అతీతంగా వ్యక్తులను గౌరవిద్దను.
+
+---
+
+**Place:**                    **Date:**                    **Candidate's Signature**
+
+---
+
+*This Code of Conduct is applicable to all employees of Aparna Constructions and Estates Private Limited.*`;
+
   const downloadPolicy = () => {
     console.log('Downloading policy...');
   };
@@ -283,7 +333,7 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
           <View style={styles.titleRow}>
             <FileText size={24} color={theme.colors.primary} />
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Ethics Policy' : 'Safety Policy'}
+              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : 'Code of Conduct'}
             </Text>
           </View>
           <TouchableOpacity
@@ -305,7 +355,9 @@ For questions or concerns, contact the Ethics Committee at ethics@aparna.com or 
 
       <View style={[styles.policyContent, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <Text style={[styles.markdown, { color: theme.colors.foreground }]}>
-          {policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent)}
+          {trainingType === 'code_of_conduct' 
+            ? codeOfConductContent 
+            : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))}
         </Text>
       </View>
       <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
