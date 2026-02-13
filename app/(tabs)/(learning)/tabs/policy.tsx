@@ -8,7 +8,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
 interface PolicyTabProps {
-  trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
+  trainingType: string;
 }
 
 export default function PolicyTab({ trainingType }: PolicyTabProps) {

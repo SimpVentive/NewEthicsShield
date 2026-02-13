@@ -18,7 +18,7 @@ interface Question {
 type QuizState = 'start' | 'in-progress' | 'completed' | 'review';
 
 interface QuizTabProps {
-  trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
+  trainingType: string;
 }
 
 export default function QuizTab({ trainingType }: QuizTabProps) {

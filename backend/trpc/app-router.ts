@@ -21,6 +21,8 @@ import { getCertificatesProcedure } from "./routes/learning/get-certificates/rou
 import { generateCertificateProcedure } from "./routes/learning/generate-certificate/route";
 import { updatePolicyProcedure } from "./routes/learning/admin/update-policy/route";
 import { updateVideoUrlProcedure } from "./routes/learning/admin/update-video/route";
+import { listVideosProcedure, createVideoProcedure, deleteVideoProcedure } from "./routes/learning/admin/manage-videos/route";
+import { listPolicyTypesProcedure } from "./routes/learning/admin/list-policy-types/route";
 import {
   addQuestionProcedure,
   updateQuestionProcedure,
@@ -112,6 +114,10 @@ export const appRouter = createTRPCRouter({
     admin: createTRPCRouter({
       updatePolicy: updatePolicyProcedure,
       updateVideoUrl: updateVideoUrlProcedure,
+      listVideos: listVideosProcedure,
+      createVideo: createVideoProcedure,
+      deleteVideo: deleteVideoProcedure,
+      listPolicyTypes: listPolicyTypesProcedure,
       addQuestion: addQuestionProcedure,
       updateQuestion: updateQuestionProcedure,
       deleteQuestion: deleteQuestionProcedure,

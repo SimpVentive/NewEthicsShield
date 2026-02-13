@@ -17,7 +17,7 @@ interface Certificate {
 }
 
 interface CertificationTabProps {
-  trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
+  trainingType: string;
 }
 
 export default function CertificationTab({ trainingType }: CertificationTabProps) {

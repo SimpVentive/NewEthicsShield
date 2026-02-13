@@ -2,25 +2,48 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat, BookOpen, Gift, Megaphone } from 'lucide-react-native';
 import { Stack } from 'expo-router';
+import { trpc } from '@/lib/trpc';
 import PolicyTab from './tabs/policy';
 import LearningTab from './tabs/learning-video';
 import QuizTab from './tabs/quiz';
 import CertificationTab from './tabs/certification';
 
 type Tab = 'policy' | 'learning' | 'quiz' | 'certification';
-type TrainingType = 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
+
+const ICON_MAP: Record<string, any> = {
+  ShieldAlert,
+  HardHat,
+  BookOpen,
+  Gift,
+  Megaphone,
+  FileText,
+};
+
+const DEFAULT_POLICY_TYPES = [
+  { id: 'posh', label: 'POSH Policy', color: '#ef4444', icon: 'ShieldAlert' },
+  { id: 'safety', label: 'Safety Policy', color: '#f59e0b', icon: 'HardHat' },
+  { id: 'code-of-conduct', label: 'Code of Conduct', color: '#3b82f6', icon: 'BookOpen' },
+  { id: 'gifts-hospitality', label: 'Gifts & Hospitality', color: '#8b5cf6', icon: 'Gift' },
+  { id: 'whistle-blower', label: 'Whistle Blower', color: '#10b981', icon: 'Megaphone' },
+];
 
 export default function LearningScreen() {
   const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<Tab>('policy');
-  const [trainingType, setTrainingType] = useState<TrainingType>('posh');
+  const [trainingType, setTrainingType] = useState<string>('posh');
   const windowWidth = Dimensions.get('window').width;
   const isSmallScreen = windowWidth < 375;
   const insets = useSafeAreaInsets();
+
+  const policyTypesQuery = trpc.learning.admin.listPolicyTypes.useQuery(undefined, {
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  });
+
+  const policyTypes = policyTypesQuery.data?.types ?? DEFAULT_POLICY_TYPES;
 
   const tabs = [
     { id: 'policy' as const, label: 'Policy', icon: FileText },
@@ -39,14 +62,8 @@ export default function LearningScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.typeSelectorContent}
         >
-          {[
-            { id: 'posh' as TrainingType, label: 'POSH Policy', icon: ShieldAlert },
-            { id: 'safety' as TrainingType, label: 'Safety Policy', icon: HardHat },
-            { id: 'code-of-conduct' as TrainingType, label: 'Code of Conduct', icon: BookOpen },
-            { id: 'gifts-hospitality' as TrainingType, label: 'Gifts & Hospitality', icon: Gift },
-            { id: 'whistle-blower' as TrainingType, label: 'Whistle Blower', icon: Megaphone },
-          ].map((item) => {
-            const TypeIcon = item.icon;
+          {policyTypes.map((item) => {
+            const TypeIcon = ICON_MAP[item.icon] ?? FileText;
             const isActive = trainingType === item.id;
             return (
               <TouchableOpacity

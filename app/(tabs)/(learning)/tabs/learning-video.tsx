@@ -6,7 +6,7 @@ import { Video, ExternalLink, CheckCircle, Play } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface LearningVideoTabProps {
-  trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
+  trainingType: string;
 }
 
 export default function LearningVideoTab({ trainingType }: LearningVideoTabProps) {
