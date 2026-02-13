@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Alert, ActivityIndicator } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { FileText, Download, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 
 interface PolicyTabProps {
   trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
@@ -848,9 +850,124 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
 
 *This Code of Conduct is applicable to all employees of Aparna Constructions and Estates Private Limited.*`;
 
-  const downloadPolicy = () => {
-    console.log('Downloading policy...');
-  };
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
+
+  const getPolicyTitle = useCallback(() => {
+    switch (trainingType) {
+      case 'posh': return 'Ethics Policy';
+      case 'safety': return 'Safety Policy';
+      case 'gifts-hospitality': return 'Gifts & Hospitality Policy';
+      case 'whistle-blower': return 'Whistle Blower Policy';
+      case 'code-of-conduct': return 'Code of Conduct';
+      default: return 'Policy';
+    }
+  }, [trainingType]);
+
+  const getPolicyContent = useCallback(() => {
+    switch (trainingType) {
+      case 'code-of-conduct': return codeOfConductContent;
+      case 'gifts-hospitality': return giftsHospitalityContent;
+      case 'whistle-blower': return whistleBlowerContent;
+      case 'safety': return policyQuery.data?.content || safetyPolicyContent;
+      default: return policyQuery.data?.content || dummyPolicyContent;
+    }
+  }, [trainingType, policyQuery.data?.content]);
+
+  const markdownToHtml = useCallback((md: string): string => {
+    let html = md
+      .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^- (.*$)/gm, '<li>$1</li>')
+      .replace(/^---$/gm, '<hr/>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/\n/g, '<br/>');
+    html = html.replace(/(<li>.*<\/li>)/gs, (match) => `<ul>${match}</ul>`);
+    html = html.replace(/<\/ul>\s*<ul>/g, '');
+    return `<p>${html}</p>`;
+  }, []);
+
+  const buildPdfHtml = useCallback(() => {
+    const title = getPolicyTitle();
+    const content = getPolicyContent();
+    const bodyHtml = markdownToHtml(content);
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 40px; color: #1a1a1a; line-height: 1.6; font-size: 14px; }
+          h1 { font-size: 22px; color: #1a3a6b; border-bottom: 2px solid #1a3a6b; padding-bottom: 8px; margin-top: 24px; }
+          h2 { font-size: 18px; color: #2a4a7b; margin-top: 20px; }
+          h3 { font-size: 15px; color: #3a5a8b; margin-top: 16px; }
+          ul { padding-left: 20px; }
+          li { margin-bottom: 4px; }
+          hr { border: none; border-top: 1px solid #ccc; margin: 20px 0; }
+          strong { color: #1a1a1a; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .header h1 { border-bottom: none; }
+          .footer { text-align: center; margin-top: 40px; font-size: 11px; color: #888; border-top: 1px solid #ddd; padding-top: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>${title}</h1>
+          <p style="color: #666; font-size: 12px;">Aparna Constructions & Estates Private Limited</p>
+        </div>
+        ${bodyHtml}
+        <div class="footer">
+          <p>Generated from Aparna EthicsShield App &bull; ${new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+        </div>
+      </body>
+      </html>
+    `;
+  }, [getPolicyTitle, getPolicyContent, markdownToHtml]);
+
+  const downloadPolicy = useCallback(async () => {
+    if (isDownloading) return;
+    setIsDownloading(true);
+    console.log('Downloading policy as PDF...');
+    try {
+      const html = buildPdfHtml();
+      const fileName = `${getPolicyTitle().replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+
+      if (Platform.OS === 'web') {
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+          printWindow.document.write(html);
+          printWindow.document.close();
+          printWindow.focus();
+          setTimeout(() => {
+            printWindow.print();
+          }, 500);
+        } else {
+          Alert.alert('Download', 'Please allow popups to download the PDF.');
+        }
+      } else {
+        const { uri } = await Print.printToFileAsync({ html, base64: false });
+        console.log('PDF generated at:', uri);
+        const isAvailable = await Sharing.isAvailableAsync();
+        if (isAvailable) {
+          await Sharing.shareAsync(uri, {
+            mimeType: 'application/pdf',
+            dialogTitle: `Download ${getPolicyTitle()}`,
+            UTI: 'com.adobe.pdf',
+          });
+        } else {
+          Alert.alert('Success', `PDF saved to: ${uri}`);
+        }
+      }
+    } catch (error) {
+      console.error('PDF download error:', error);
+      Alert.alert('Error', 'Failed to generate PDF. Please try again.');
+    } finally {
+      setIsDownloading(false);
+    }
+  }, [isDownloading, buildPdfHtml, getPolicyTitle]);
 
   return (
     <ScrollView
@@ -866,11 +983,17 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
             </Text>
           </View>
           <TouchableOpacity
-            style={[styles.downloadButton, { backgroundColor: theme.colors.primary }]}
+            style={[styles.downloadButton, { backgroundColor: isDownloading ? theme.colors.muted : theme.colors.primary }]}
             onPress={downloadPolicy}
+            disabled={isDownloading}
+            activeOpacity={0.7}
           >
-            <Download size={16} color="#FFFFFF" />
-            <Text style={styles.downloadText}>Download</Text>
+            {isDownloading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Download size={16} color="#FFFFFF" />
+            )}
+            <Text style={styles.downloadText}>{isDownloading ? 'Generating...' : 'Download'}</Text>
           </TouchableOpacity>
         </View>
 
