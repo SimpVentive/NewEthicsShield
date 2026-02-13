@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
-import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat, BookOpen, Gift } from 'lucide-react-native';
+import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat, BookOpen, Gift, Megaphone } from 'lucide-react-native';
 import { Stack } from 'expo-router';
 import PolicyTab from './tabs/policy';
 import LearningTab from './tabs/learning-video';
@@ -11,7 +11,7 @@ import QuizTab from './tabs/quiz';
 import CertificationTab from './tabs/certification';
 
 type Tab = 'policy' | 'learning' | 'quiz' | 'certification';
-type TrainingType = 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality';
+type TrainingType = 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality' | 'whistle_blower';
 
 export default function LearningScreen() {
   const { theme } = useTheme();
@@ -42,6 +42,7 @@ export default function LearningScreen() {
             { id: 'safety' as TrainingType, label: 'Safety Policy', icon: HardHat },
             { id: 'code_of_conduct' as TrainingType, label: 'Code of Conduct', icon: BookOpen },
             { id: 'gifts_hospitality' as TrainingType, label: 'Gifts & Hospitality', icon: Gift },
+            { id: 'whistle_blower' as TrainingType, label: 'Whistle Blower', icon: Megaphone },
           ].map((item) => {
             const TypeIcon = item.icon;
             const isActive = trainingType === item.id;

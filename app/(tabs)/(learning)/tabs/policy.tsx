@@ -6,15 +6,15 @@ import { FileText, Download, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
 interface PolicyTabProps {
-  trainingType: 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality';
+  trainingType: 'posh' | 'safety' | 'code_of_conduct' | 'gifts_hospitality' | 'whistle_blower';
 }
 
 export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
-  const backendPolicyType = (trainingType === 'gifts_hospitality') ? 'posh' : trainingType;
-  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType: backendPolicyType, version: selectedVersion }, { enabled: trainingType !== 'gifts_hospitality' });
+  const backendPolicyType = (trainingType === 'gifts_hospitality' || trainingType === 'whistle_blower') ? 'posh' : trainingType;
+  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType: backendPolicyType, version: selectedVersion }, { enabled: trainingType !== 'gifts_hospitality' && trainingType !== 'whistle_blower' });
 
   const safetyPolicyContent = `# Workplace Safety Policy
 
@@ -489,6 +489,315 @@ The interpretation, enforcement, and amendment of this Policy shall rest with th
 
 For questions or concerns, contact the Ethics Committee via the EthicsShield platform or email aparna.ombudsman@aparnaconstructions.com`;
 
+  const whistleBlowerContent = `# WHISTLE BLOWER / TRANSPARENCY & ETHICS POLICY (TEP)
+
+## POLICY
+
+---
+
+**Title:** Whistle Blower / Transparency & Ethics Policy (TEP)
+**Policy Code:** HR–TEP–02
+**Version:** 2.0
+**Effective Date:**
+**Approved By:** Board of Directors – ACEPL / AIHPL
+**Policy Owner & Custodian:** Head – Human Resources
+
+---
+
+## Policy Statement
+
+ACEPL / AIHPL are committed to conducting all business activities with the highest standards of integrity, transparency, and accountability. The Company adopts a zero-tolerance approach toward unethical conduct, corruption, bribery, conflicts of interest, abuse of authority, or any act that undermines trust, fairness, or ethical governance. This Policy reflects the Company's commitment to protecting those who speak up in good faith and to taking decisive action against misconduct.
+
+## Purpose
+
+The purpose of this Policy is to establish and institutionalize a robust, transparent, and uncompromising framework to prevent, deter, detect, and address unethical conduct, conflicts of interest, corruption, bribery, and abuse of position in all business dealings of ACEPL / AIHPL. This Policy seeks to safeguard the integrity of the Company's operations by ensuring that all decisions relating to procurement, contracting, sales, service delivery, and stakeholder engagement are conducted strictly on merit, fairness, and ethical considerations, free from undue influence or personal gain. It further aims to provide a secure, confidential, and independent mechanism for Associates, Partners, and Customers to report actual, suspected, or attempted violations without fear of retaliation, while enabling fair, impartial, and time-bound examination by the designated authorities. Through this Policy, the Company reaffirms its zero-tolerance stance toward unethical practices and its commitment to upholding the highest standards of integrity, accountability, and governance across all relationships and transactions.
+
+## The objectives of this Policy are to:
+
+a. **Establish and reinforce** the Company's commitment to conducting all activities in an ethical manner and without deriving or permitting any undue advantage arising from personal, professional, or commercial relationships.
+
+b. **Ensure and maintain** a clean, transparent, and fair environment for the conduct of all business operations and transactions.
+
+c. **Encourage and promote** engagement with partners who demonstrate ethical conduct, professional competence, and long-term commitment to integrity in business dealings.
+
+d. **Ensure that all decisions** relating to the selection of partners, determination of commercial terms and rates, verification of goods and services procured or consumed, and assessment of quality of completed or delivered items are based **solely on merit**, in accordance with approved standards and specifications, and are free from any undue influence or extraneous considerations.
+
+e. **Deter, detect, and strictly penalize** any partner that seeks to procure business or enhance profits through unethical, improper, or unlawful means, as well as any ACEPL/AIHPL Associate who aids, abets, facilitates, or is complicit in such conduct.
+
+f. Promote a culture of transparency, accountability, and ethical responsibility by encouraging timely reporting of actual, suspected, or attempted violations, and by assuring all reporting individuals—Associates, Partners, and Customers of confidentiality, protection against retaliation, and fair, impartial, and time-bound review of all such reports.
+
+## Scope
+
+This policy applies to all non-governmental and non-banking financial institutions that have engaged in any financial or commercial transaction with the Company, whether currently or at any time in the past, or that have submitted quotations, bids, or proposals for the supply of any goods or services ("Items") to the Company (hereinafter referred to as "Partners").
+
+The Company reserves the right to determine, based on the nature, gravity, and timing of the transaction or conduct, the extent to which this policy shall be enforced in respect of past Partners.
+
+The term "Partner" shall also include ACEPL/AIHPL customers, who shall be entitled to the rights and protections under this policy but shall not be subject to contractual or penal consequences applicable to vendors or service providers, nor required to be signatories to this policy.
+
+This Policy shall also apply to all ACEPL/AIHPL Associates, irrespective of designation, function, seniority, location, or mode of engagement, and shall govern their conduct in all dealings with Partners, Customers, and other stakeholders, whether acting in an official or personal capacity where such conduct has a direct or indirect bearing on the interests, reputation, or operations of the Company.
+
+## Definition
+
+- **Items** shall mean all **goods, materials, works, and services**, whether tangible or intangible, that are **procured, purchased, engaged, consumed, or otherwise utilized** by the Company, whether directly or through any intermediary.
+
+## Procedure
+
+### 1. Prohibition on Gifts, Favours, and Gratification
+
+No ACEPL/AIHPL Associate shall, under any circumstances whatsoever, **accept, solicit, or receive**, directly or indirectly, any gift, favour, hospitality, benefit, or gratification of any nature from any Partner. This prohibition shall apply at all times and shall include, without limitation, gifts offered during festivals, personal occasions, or special events.
+
+For the avoidance of doubt, this prohibition shall apply irrespective of the value, frequency, timing, or customary nature of the gift, favour, hospitality, or benefit, and whether such offer is made before, during, or after the conclusion of any transaction or business relationship with the Company.
+
+### 2. Prohibited Conduct and Activities
+
+An ACEPL/AIHPL Associate shall not, directly or indirectly:
+
+a. Render services, perform work, or act on behalf of any other individual or entity that conflicts or may reasonably be perceived to conflict with the interests of the Company.
+
+b. Receive any form of professional compensation, remuneration, fee, benefit, or consideration from any other individual or entity in connection with the Associate's business, role, or responsibilities with the Company.
+
+c. Hold or acquire any direct or indirect financial interest in any entity that is a Partner of the Company.
+
+d. Disclose, share, or transmit any confidential, proprietary, or non-public information relating to the Company to any person or entity engaged in activities that may reasonably be expected to cause harm to the Company, its business interests, or its Associates.
+
+e. Use, attempt to use, or permit the use of the Associate's position, authority, access, or influence within the Company for personal gain or for securing any undue advantage, whether for the Associate, a relative, or any third party, in a manner that conflicts or may reasonably be perceived to conflict with the interests of the Company.
+
+### 3. Conflict of Interest – Related Parties
+
+No ACEPL/AIHPL Associate shall engage in, participate in, influence, or be associated with any business activity that directly or indirectly involves:
+
+3.1 Any of the Associate's direct relatives, including father, mother, siblings, children, spouse, spouse's parents, or spouse's siblings; or any entity in which such relatives have a direct or indirect financial interest.
+
+Where such a situation arises in the normal course of business, the Associate shall:
+
+a. **Immediately and fully recuse** himself/herself from all involvement, decision-making, and influence in relation to the matter; and
+
+b. **Disclose and report** the conflict of interest through the **Aparna EthicsShield App** or by email to **aparna.ombudsman@aparnaconstructions.com**, should the Associate seek to continue association with the matter in any capacity.
+
+The disclosure and recusal obligations under this clause shall apply not only to actual conflicts of interest but also to any situation that may reasonably be perceived as a conflict, and the Associate shall provide full and truthful particulars of the relationship, interest, and extent of involvement, together with any supporting information reasonably requested by the Ombudsman or the Fraud Investigation & Review Committee (FIRC).
+
+To prevent conflicts of interest, ACEPL/AIHPL Associates are strongly advised to discourage their direct relatives from entering into any business association with the Company, except where such relatives are employed by the Company.
+
+### 4. Personal Business Transactions with Partners
+
+Where an ACEPL/AIHPL Associate proposes to enter into any personal business transaction with a Partner, and the Associate knows or ought reasonably to know that the counterparty is a Partner of the Company, such transaction shall be undertaken only after prior written disclosure to, and written acknowledgment by, the Head – Human Resources.
+
+The Associate shall ensure that any such transaction is conducted strictly on an arm's-length basis and without obtaining or attempting to obtain any preferential treatment, concession, benefit, or advantage that would not otherwise be available to a similarly placed customer who is not associated with ACEPL.
+
+### 5. Reporting Obligations for Partners
+
+Any attempt by a Partner to offer, promise, or provide any gift, favour, or gratification, whether directly or indirectly, to an ACEPL/AIHPL Associate shall be reported by the concerned Associate within five (5) working days of such attempt through the Aparna EthicsShield App or by email to aparna.ombudsman@aparnaconstructions.com.
+
+The failure by an Associate to report any such offer, promise, or attempt within the prescribed time shall itself constitute a violation of this Policy and may attract disciplinary action, irrespective of whether the Associate accepted or benefited from the said gift, favour, benefit, or gratification.
+
+The report shall include all material particulars, including the name of the Partner, the individual(s) involved on behalf of the Partner, and the nature of the gift, favour, benefit, or gratification offered. Associates reporting such incidents may elect to remain anonymous.
+
+Where the Fraud Investigation & Review Committee (FIRC), upon due examination, determines that a violation of this Policy has occurred, a "Good Aparnite" Award of INR 25,000 (Rupees Twenty-Five Thousand only) shall be granted to the reporting Associate, provided that the Associate has disclosed his or her identity at the time of reporting the matter to the FIRC.
+
+### 6. Reporting by Associates
+
+Any ACEPL/AIHPL Associate who becomes aware of, or has reasonable grounds to believe, that any other Associate or any Partner has violated or is attempting to violate this Policy shall report such matter within five (5) working days of becoming so aware through the Aparna EthicsShield App or by email to aparna.ombudsman@aparnaconstructions.com.
+
+The report shall include all material particulars, including the identity of the Associate and/or Partner involved and the factual context of the actual or attempted violation. Associates making such reports may elect to remain anonymous.
+
+For the avoidance of doubt, a report made in good faith under this clause shall be protected even if, upon investigation, the allegation is not substantiated; however, any knowingly false, malicious, or vexatious complaint shall constitute a serious violation of this Policy and may attract disciplinary action.
+
+Where the Fraud Investigation & Review Committee (FIRC), upon due inquiry, determines that a violation of this Policy has occurred, a "Good Aparnite" Award of INR 25,000 (Rupees Twenty-Five Thousand only) shall be granted to the reporting Associate, provided that the Associate has disclosed his or her identity at the time of reporting the matter to the FIRC.
+
+### 7. Reporting by Partners
+
+Where any Partner (other than an ACEPL/AIHPL Customer) becomes aware of, or is subjected to, any direct or indirect demand for a gift, favour, benefit, or gratification by an ACEPL/AIHPL Associate, such Partner shall promptly and without delay report the incident, together with all material particulars—including the name of the Associate involved and the factual context of the demand—through the Aparna EthicsShield App or by email to aparna.ombudsman@aparnaconstructions.com, for consideration by the Fraud Investigation & Review Committee (FIRC).
+
+The Company shall ensure that no Partner making such a report in good faith is subjected to any retaliation, adverse action, discrimination, or penal consequence of any nature whatsoever. All such reports shall be investigated in a confidential manner, with due care to protect the identity, business interests, and commercial standing of the reporting Partner.
+
+For the avoidance of doubt, the Company may, where necessary for a fair investigation or to comply with applicable law, disclose limited information on a need-to-know basis to the FIRC, legal counsel, auditors, or competent authorities, while continuing to take all reasonable steps to preserve confidentiality and protect the reporting Partner to the maximum extent practicable.
+
+### 8. Customer Reporting
+
+Where any ACEPL/AIHPL Customer becomes aware of, or is subjected to, any direct or indirect demand for a gift, favour, benefit, or gratification by an ACEPL/AIHPL Associate, such Customer is encouraged to report the incident, with all material particulars—including the name of the Associate involved and the factual context of the demand—through the Aparna EthicsShield App or by email to aparna.ombudsman@aparnaconstructions.com within five (5) working days of becoming so aware.
+
+The Company shall treat all such reports received from Customers with due seriousness and confidentiality, and shall ensure that no Customer making a report in good faith is subjected to any harassment, intimidation, denial of service, discrimination, or adverse treatment in connection with any transaction, complaint, or service request with the Company.
+
+### 9. Reporting Channels
+
+All actual, suspected, or attempted violations, concerns, or complaints observed or received by any ACEPL/AIHPL Associate or Partner shall be reported, together with all available and relevant supporting information, preferably within five (5) working days of such matter coming to notice or knowledge, through any one of the following reporting channels:
+
+Where circumstances beyond the control of the reporting individual prevent reporting within the prescribed timeframe, the delay shall be explained in the report, and such delay alone shall not be a ground for rejecting or disregarding the report, provided it is made in good faith.
+
+(i) Aparna EthicsShield App; or
+(ii) aparna.ombudsman@aparnaconstructions.com
+
+### 10. Process: Appointment of Ombudsman and Reporting Mechanism
+
+The Company shall appoint a person of proven integrity and demonstrated ability to maintain strict confidentiality as the Ombudsman. The Ombudsman shall be provided with exclusive access to a dedicated reporting mechanism, namely the Aparna EthicsShield App and a confidential email address (aparna.ombudsman@aparnaconstructions.com), which shall operate independently and shall not be administered or controlled by the Company's any departments or functions.
+
+The Ombudsman shall function with complete autonomy and impartiality and shall not be subject to the direction, supervision, or influence of any executive, department, or function of the Company in the discharge of duties under this Policy, except as expressly provided herein.
+
+This mechanism shall enable any ACEPL/AIHPL Associate or Partner to report concerns in full confidence, without disclosure to or interference by any third party.
+
+#### 10.1 Role of Ombudsman/Fraud Investigation & Review Committee (FIRC)
+
+The Fraud Investigation & Review Committee (FIRC) and shall examine the merits of all complaints, concerns, or information received under this Policy. Where the Ombudsman determines that a complaint discloses reasonable prima facie merit, such matter shall be placed before the FIRC within five (5) working days of receipt of the complaint or information.
+
+The FIRC shall conduct its examination in a fair, objective, and unbiased manner, affording due consideration to all relevant facts, documents, and representations, and shall ensure that the principles of natural justice are followed to the extent practicable during the inquiry process.
+
+#### 10.2 Monitoring, Audit, and Investigation
+
+The FIRC shall conduct continuous, periodic, and random reviews and checks across locations, departments, and functions where violations of this Policy are reasonably likely to occur.
+
+Any instance where the Audit function believes that a violation of this Policy has occurred shall be reported immediately to the concerned Board of Directors. The Audit function shall maintain a dedicated investigation team comprising two (2) to four (4) Associates to examine complaints received through the EthicsShield App or the Ombudsman email.
+
+All investigations and reviews conducted under this clause shall be documented in writing, carried out in a time-bound manner, and completed with due regard to confidentiality, data protection, and the preservation of evidence, in accordance with applicable laws and internal procedures.
+
+### 11. Policy Acknowledgement and Communication
+
+All ACEPL/AIHPL Associates shall be required to execute a written pledge or undertaking confirming compliance with this Policy in letter and spirit at the time of confirmation of employment.
+
+The Human Resources function shall ensure that this Policy is widely communicated, displayed, and periodically reinforced across all locations and levels of the Company.
+
+The Company may require periodic re-affirmation of compliance with this Policy from Associates and shall conduct awareness, training, or sensitization programs, as deemed appropriate, to reinforce understanding of obligations, reporting mechanisms, and consequences of non-compliance.
+
+### 12. Contractual Applicability
+
+Compliance with this Policy shall form an integral part of all contractual arrangements entered into by the Company, except agreements with ACEPL/AIHPL Customers. In the case of Customers, the Policy shall be made widely known and accessible; however, Customers shall not be required to execute or become signatories to it.
+
+Any breach of this Policy by a Partner shall be deemed to constitute a material breach of the relevant contract, entitling the Company, without prejudice to any other rights or remedies available in law or contract, to suspend, terminate, or take such other action as may be provided under the applicable agreement or this Policy.
+
+The Procurement, Sales, and all other departments entering into contractual arrangements shall ensure that this Policy is communicated, reiterated periodically to all Partners, and displayed on the Company's HR Blog and/or official website.
+
+### 13. Authority of FIRC and Decision-Making
+
+The determination as to whether any complaint, concern, or issue constitutes a violation of this Policy shall rest solely with the Fraud Investigation & Review Committee (FIRC).
+
+The findings and determinations of the Fraud Investigation & Review Committee (FIRC) shall be authoritative and binding on all concerned parties, subject to applicable law, and shall be based on a balanced assessment of reasonable proof, documentary evidence, and/or credible circumstantial evidence.
+
+The FIRC shall endeavor to conclude its review and issue its reasoned decision within a period of not less than fourteen (14) days and not exceeding twenty-one (21) days from the date the matter is formally placed before it by the complainant, the Audit function, or the Ombudsman. Any extension beyond the minimum period shall be determined on a case-by-case basis, having regard to the complexity, sensitivity, and scope of the matter under examination.
+
+The FIRC may, where it considers necessary for a just and informed determination, seek additional information, clarifications, or expert opinions, and may extend the indicative timelines for recording reasons in writing, without prejudice to the validity of the proceedings or the final decision.
+
+### 14. In the event the Committee concludes that a violation of this Policy has occurred:
+
+Where the FIRC determines that an ACEPL/AIHPL Associate has attempted to obtain or has obtained any benefit in violation of this Policy:
+
+14.1 The Associate shall be **terminated from employment with immediate effect**, without entitlement to notice or notice pay.
+
+14.2 All unpaid financial and non-financial benefits shall stand **forfeited** with immediate effect.
+
+14.3 The violation and action taken may be communicated internally, as deemed appropriate by the Company.
+
+14.4 An amount equivalent to **two (2) times** the financial gratification received or attempted to be received, as estimated by the FIRC, shall be recoverable from the Associate and shall be payable forthwith.
+
+14.5 The Company may initiate **civil and/or criminal proceedings**, subject to approval by the Board of Directors.
+
+Notwithstanding the above, the Company reserves the right, based on the gravity, frequency, and circumstances of the violation, to impose additional or alternative disciplinary measures as may be permissible under applicable law, including recovery of losses, debarment from future employment with the Company or its affiliates, and reporting to regulatory or law-enforcement authorities, without prejudice to other remedies available to the Company.
+
+### 15. Action Against Partners (Excluding Customers)
+
+Where the FIRC determines that any Partner has induced, encouraged, or facilitated a violation of this Policy:
+
+15.1 All existing business relationships with such Partner, including those of its subsidiaries, affiliates, sister concerns, or equivalent entities, shall be **terminated with immediate effect**.
+
+15.2 The Partner and its related entities shall be placed on a **blacklist** for a minimum period of **five (5) years**, during which they shall not be considered for any business with the Company. The Company reserves the right to extend such period, including indefinitely, depending on the severity of the violation.
+
+15.3 An amount equivalent to **three (3) times** the financial loss caused to the Company, as assessed by the FIRC, shall be recoverable from the Partner and shall be payable forthwith.
+
+15.4 The Company may initiate **civil and/or criminal proceedings** against the Partner, based on the advice of the Company's legal counsel.
+
+Notwithstanding the above, the Company reserves the right, having regard to the nature, gravity, and impact of the violation, to impose additional or alternative measures against the Partner, including permanent blacklisting, recovery of consequential losses, suspension of ongoing payments, invocation of contractual guarantees, and reporting to regulatory or law-enforcement authorities, without prejudice to any other rights or remedies available to the Company.
+
+### 16. Version History & Revision Control
+
+Any amendment, modification, or clarification to this Policy shall be recorded in the above table and shall take effect only upon approval by the competent authority.
+
+### 17. Interpretation & Hierarchy of Documents
+
+In the event of any inconsistency between this Policy and any internal guideline, standard operating procedure, contract, or practice, the provisions of this Policy shall prevail, unless otherwise required by applicable law. In case of conflict with law, the applicable law shall prevail.
+
+### 18. Non-Waiver of Company Rights
+
+The failure or delay by the Company at any time to enforce any provision of this Policy shall not be construed as a waiver of its right to enforce such provision at a later stage. No single or partial exercise of any right shall preclude the Company from exercising any other right available under this Policy, any contract, or applicable law.
+
+### 19. Severability Clause
+
+If any provision of this Policy is held to be invalid, unlawful, or unenforceable by any competent authority or court, such provision shall be severed, and the remaining provisions shall continue to remain valid, binding, and enforceable to the fullest extent permitted by law.
+
+### 20. Guiding Principle in Case of Doubt
+
+Where an Associate, Partner, or Customer is uncertain whether a particular conduct, transaction, or situation constitutes or may constitute a violation under this Policy, the individual shall err on the side of caution and promptly report or disclose the matter through the prescribed reporting channels. In all such cases, the presumption shall be in favour of disclosure, transparency, and good-faith reporting.
+
+### 21. Policy Custodian & Interpretation Escalation
+
+The Head – Human Resources shall be the custodian of this Policy and shall be responsible for its implementation, interpretation, administration, and periodic review. Any clarification or interpretation required in relation to this Policy shall be sought from the Head – Human Resources, who may, where necessary, escalate the matter to the Ombudsman, FIRC, Managing Director, or Board of Directors for guidance or decision.
+
+---
+
+## Definitions, Abbreviations & Full Forms
+
+**1. ACEPL / AIHPL**
+- ACEPL: Aparna Constructions & Estates Private Limited
+- AIHPL: Aparna Infrahousing Private Limited
+
+**2. Associate:** "ACEPL/AIHPL Associate" or "Associate" shall mean any individual engaged by the Company in any capacity, including but not limited to:
+- Permanent employees
+- Probationers
+- Trainees
+- Contractual employees
+- Consultants
+- Deputed staff/Deputation
+- Workmen
+- Management personnel
+whether employed full-time, part-time, temporary, contractual, or otherwise, and whether engaged directly or through any third party.
+
+**3. Whistle-Blower:** "Whistle-Blower" shall mean any ACEPL/AIHPL Associate, Partner, or Customer who, in good faith, reports or discloses any actual, suspected, or attempted violation of this Policy, unethical conduct, fraud, corruption, conflict of interest, or abuse of authority, through the prescribed reporting channels under this Policy.
+
+**Retaliation:** "Retaliation" shall mean any direct or indirect adverse action, threat, discrimination, harassment, intimidation, coercion, or unfair treatment taken against a Whistle-Blower for making a report in good faith, including but not limited to termination, demotion, denial of benefits, adverse performance evaluation, blacklisting, or commercial disadvantage.
+
+**4. Partner:** "Partner" shall mean any non-governmental and non-banking institution, entity, firm, company, or individual that:
+- Has engaged in any financial or commercial transaction with the Company at any time in the past or presently; or
+- Has submitted quotations, bids, tenders, or proposals for the supply of goods or services to the Company, whether accepted or not.
+The term Partner shall include vendors, suppliers, contractors, subcontractors, service providers, consultants, and other third parties dealing with the Company.
+
+**5. Customer:** "ACEPL/AIHPL Customer" or "Customer" shall mean any individual or entity that has purchased, booked, or otherwise acquired residential, commercial, or other offerings from the Company.
+Customers shall be treated as Partners only for the purpose of rights and protections under this Policy, but shall not:
+- Be subject to contractual or penal consequences applicable to vendors or service providers; or
+- Be required to execute or become signatories to this Policy.
+
+**6. Items:** "Items" shall mean all goods, materials, works, and services, whether tangible or intangible, that are procured, purchased, engaged, consumed, or otherwise utilized by the Company, either directly or through any intermediary.
+
+**7. Gift / Favour / Gratification:** "Gift, Favour, or Gratification" shall include, without limitation, any money, hospitality, entertainment, commission, discount, concession, benefit, service, facility, privilege, or advantage of any kind, whether tangible or intangible, offered directly or indirectly, with the intent or effect of influencing a business decision or relationship.
+
+**8. Conflict of Interest:** "Conflict of Interest" shall mean any situation in which an Associate's personal, financial, familial, or other interests, whether direct or indirect, conflict or appear to conflict with the interests of the Company.
+
+**9. Direct Relatives:** "Direct Relatives" shall include an Associate's:
+- Father
+- Mother
+- Siblings
+- Children
+- Spouse
+- Spouse's parents
+- Spouse's siblings
+
+**10. Ombudsman/FIRC:** "Ombudsman" shall mean the independent authority appointed by the Company, possessing proven integrity and confidentiality, to receive, review, and process complaints under this Policy through designated reporting mechanisms.
+
+**11. Fraud Investigation & Review Committee (FIRC)**
+"FIRC" shall mean the Fraud Investigation & Review Committee, the apex authority empowered to:
+- Examine complaints and reports received under this Policy
+- Determine whether a violation has occurred
+- Recommend or impose disciplinary, contractual, or legal actions
+- Issue binding decisions in accordance with this Policy
+
+**12. Aparna EthicsShield App:** "Aparna EthicsShield App" shall mean the Company's designated digital whistle-blower and ethics reporting platform, operated independently for the confidential reporting of concerns under this Policy.
+
+**13. TEP:** "TEP" shall mean the Whistle Blower / Transparency & Ethics Policy, as amended from time to time.
+
+**13. Arm's-Length Basis:** "Arm's-Length Basis" shall mean a transaction conducted between parties as if they were unrelated, ensuring that no preferential treatment, undue influence, or unfair advantage is derived by virtue of association with the Company.
+
+**14. Board / Board of Directors:** "Board" or "Board of Directors" shall mean the duly constituted Board of Directors of ACEPL and/or AIHPL, as applicable.
+
+---
+
+For questions or concerns, use the Aparna EthicsShield App or contact aparna.ombudsman@aparnaconstructions.com`;
+
   const codeOfConductContent = `# APARNA CONSTRUCTIONS AND ESTATES PRIVATE LIMITED
 
 ## CODE OF CONDUCT / ప్రవర్తనా నియమావళి
@@ -553,7 +862,7 @@ For questions or concerns, contact the Ethics Committee via the EthicsShield pla
           <View style={styles.titleRow}>
             <FileText size={24} color={theme.colors.primary} />
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : trainingType === 'gifts_hospitality' ? 'Gifts & Hospitality Policy' : 'Code of Conduct'}
+              {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : trainingType === 'gifts_hospitality' ? 'Gifts & Hospitality Policy' : trainingType === 'whistle_blower' ? 'Whistle Blower Policy' : 'Code of Conduct'}
             </Text>
           </View>
           <TouchableOpacity
@@ -568,7 +877,7 @@ For questions or concerns, contact the Ethics Committee via the EthicsShield pla
         <View style={styles.versionInfo}>
           <Clock size={14} color={theme.colors.mutedForeground} />
           <Text style={[styles.versionText, { color: theme.colors.mutedForeground }]}>
-            {trainingType === 'gifts_hospitality' ? 'Version 2.0 • Effective: Jan 1, 2026' : 'Version 1.0 • Last updated: Jan 1, 2025'}
+            {trainingType === 'gifts_hospitality' ? 'Version 2.0 • Effective: Jan 1, 2026' : trainingType === 'whistle_blower' ? 'Version 2.0 • Whistle Blower / TEP' : 'Version 1.0 • Last updated: Jan 1, 2025'}
           </Text>
         </View>
       </View>
@@ -579,6 +888,8 @@ For questions or concerns, contact the Ethics Committee via the EthicsShield pla
             ? codeOfConductContent 
             : trainingType === 'gifts_hospitality'
             ? giftsHospitalityContent
+            : trainingType === 'whistle_blower'
+            ? whistleBlowerContent
             : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))}
         </Text>
       </View>
