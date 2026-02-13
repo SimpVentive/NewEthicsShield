@@ -179,7 +179,7 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   en: {
     welcome: {
-      title: 'Welcome to EthicsShield',
+      title: 'Welcome to Aparna EthicsShield',
       subtitle: 'Your Voice Matters in Maintaining Ethical Standards in This Organization',
     },
     important: {

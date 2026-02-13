@@ -352,7 +352,7 @@ export const createComplaintProcedure = userProcedure
       // Email configuration
       const mailOptions = {
         from: process.env.SMTP_FROM || process.env.SMTP_USER,
-        to: 'aparnaethics@gmail.com',
+        to: process.env.SMTP_TO,
         subject: `🚨 New Complaint Submission - ${complaintId}`,
         html: emailHtml,
         // Add text version for better compatibility
