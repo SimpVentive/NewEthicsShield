@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
@@ -19,6 +20,7 @@ export default function LearningScreen() {
   const [trainingType, setTrainingType] = useState<TrainingType>('posh');
   const windowWidth = Dimensions.get('window').width;
   const isSmallScreen = windowWidth < 375;
+  const insets = useSafeAreaInsets();
 
   const tabs = [
     { id: 'policy' as const, label: 'Policy', icon: FileText },
@@ -28,10 +30,10 @@ export default function LearningScreen() {
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
       <Stack.Screen options={{ title: 'Learning & Training' }} />
       
-      <View style={[styles.typeSelectorWrapper, { borderBottomColor: theme.colors.border }]}>
+      <View style={[styles.typeSelectorWrapper, { borderBottomColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -79,7 +81,7 @@ export default function LearningScreen() {
         </ScrollView>
       </View>
       
-      <View style={[styles.tabBar, { borderBottomColor: theme.colors.border }]}>
+      <View style={[styles.tabBar, { borderBottomColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false}
