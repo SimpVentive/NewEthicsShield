@@ -6,6 +6,7 @@ import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-
 import { trpc } from '@/lib/trpc';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/auth-store';
+import { tr } from 'zod/v4/locales';
 
 interface Question {
   id: string;
@@ -395,12 +396,20 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
         <View style={[styles.startCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
           <ClipboardList size={64} color={theme.colors.primary} />
           <Text style={[styles.startTitle, { color: theme.colors.foreground }]}>
-            {trainingType === 'posh' ? 'Ethics Certification Quiz' : 'Safety Certification Quiz'}
+            {trainingType === 'posh' ? 'POSH Certification Quiz' :
+              trainingType === 'safety' ? 'Safety Certification Quiz' :
+              trainingType === 'code-of-conduct' ? 'Code of Conduct Certification Quiz' :
+              trainingType === 'whistle-blower' ? 'Whistle Blower Certification Quiz' :
+              trainingType === 'gifts-hospitality' ? 'Gifts and Hospitality Certification Quiz' :
+              'Ethics Certification Quiz'}
           </Text>
           <Text style={[styles.startDescription, { color: theme.colors.mutedForeground }]}>
-            {trainingType === 'posh' 
-              ? 'Test your understanding of ethical practices and workplace conduct'
-              : 'Test your knowledge of workplace safety procedures and requirements'}
+            {trainingType === 'code-of-conduct' ? 'Test your understanding of company policies and ethical standards' :
+             trainingType === 'gifts-hospitality' ? 'Test your knowledge of appropriate gift-giving and hospitality practices' :
+             trainingType === 'whistle-blower' ? 'Test your understanding of whistle-blower protections and reporting procedures' :
+             trainingType === 'posh' ? 'Test your understanding of ethical practices and workplace conduct' :
+             trainingType === 'safety' ? 'Test your knowledge of workplace safety procedures and requirements' :
+              'Test your understanding of workplace ethics and compliance standards'}
           </Text>
 
           <View style={styles.quizDetails}>
