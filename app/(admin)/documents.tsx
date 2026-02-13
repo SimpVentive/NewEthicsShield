@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import * as FileSystem from 'expo-file-system';
+import { documentDirectory, createDownloadResumable } from 'expo-file-system';
 import {
   View,
   Text,
@@ -66,12 +66,12 @@ export default function Documents() {
       // ---------------------------------------
       // MOBILE (iOS + Android)
       // ---------------------------------------
-      if (!FileSystem.documentDirectory) {
+      if (!documentDirectory) {
         throw new Error('Document directory not available');
       }
-      const fileUri = FileSystem.documentDirectory + fileName;
+      const fileUri = documentDirectory + fileName;
 
-      const downloadResumable = FileSystem.createDownloadResumable(
+      const downloadResumable = createDownloadResumable(
         url,
         fileUri
       );
