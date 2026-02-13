@@ -437,7 +437,7 @@ export default function AdminDashboard() {
                         style={[
                           styles.categoryProgressFill, 
                           { 
-                            width: `${percentage}%`,
+                            width: `${percentage}%` as any,
                             backgroundColor: category.color 
                           }
                         ]} 

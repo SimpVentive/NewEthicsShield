@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   typeButtonText: {
     fontSize: fontSize.xs,
-    whiteSpace: 'nowrap',
+
   },
   tabBar: {
     borderBottomWidth: 1,

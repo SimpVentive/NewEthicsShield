@@ -4,13 +4,13 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { borderRadius } from '@/theme';
 
 type SkeletonProps = ViewProps & {
-  width?: number | string;
+  width?: number | `${number}%` | 'auto';
   height?: number;
   variant?: 'text' | 'circular' | 'rectangular';
 };
 
 export function Skeleton({
-  width = '100%',
+  width = '100%' as const,
   height = 16,
   variant = 'rectangular',
   style,
