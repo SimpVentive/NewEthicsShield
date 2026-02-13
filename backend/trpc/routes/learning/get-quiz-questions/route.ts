@@ -132,36 +132,48 @@ export const getQuizQuestionsProcedure = publicProcedure
     })
   )
   .query(async ({ input }) => {
-    const mysql = getMySQL();
+    try {
+      const mysql = getMySQL();
 
-    const questions = await mysql.query<{
-      id: string;
-      question: string;
-      options: string;
-      correct_answer: number;
-      explanation: string;
-      difficulty: string;
-    }>(
-      `SELECT id, question, options, correct_answer, explanation, difficulty
-       FROM quiz_questions
-       WHERE training_type = ? AND is_active = TRUE`,
-      [input.trainingType]
-    );
+      console.log('[getQuizQuestions] Fetching questions for trainingType:', input.trainingType);
 
-    if (!questions || questions.length === 0) {
+      const questions = await mysql.query<{
+        id: string;
+        question: string;
+        options: string;
+        correct_answer: number;
+        explanation: string;
+        difficulty: string;
+      }>(
+        `SELECT id, question, options, correct_answer, explanation, difficulty
+         FROM quiz_questions
+         WHERE training_type = ? AND is_active = TRUE`,
+        [input.trainingType]
+      );
+
+      console.log('[getQuizQuestions] DB returned', questions?.length ?? 0, 'questions');
+
+      if (!questions || questions.length === 0) {
+        console.log('[getQuizQuestions] No questions in DB, using fallback questions');
+        const shuffled = [...fallbackQuestions].sort(() => Math.random() - 0.5);
+        return { questions: shuffled, source: 'fallback' as const };
+      }
+
+      const parsedQuestions = questions.map((q) => ({
+        id: q.id,
+        question: q.question,
+        options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
+        correctAnswer: q.correct_answer,
+        explanation: q.explanation,
+        difficulty: q.difficulty,
+      }));
+
+      const shuffled = [...parsedQuestions].sort(() => Math.random() - 0.5);
+      return { questions: shuffled, source: 'database' as const };
+    } catch (error: any) {
+      console.error('[getQuizQuestions] Error fetching from DB:', error?.message || error);
+      console.error('[getQuizQuestions] Falling back to hardcoded questions');
       const shuffled = [...fallbackQuestions].sort(() => Math.random() - 0.5);
-      return { questions: shuffled };
+      return { questions: shuffled, source: 'fallback' as const };
     }
-
-    const parsedQuestions = questions.map((q) => ({
-      id: q.id,
-      question: q.question,
-      options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
-      correctAnswer: q.correct_answer,
-      explanation: q.explanation,
-      difficulty: q.difficulty,
-    }));
-
-    const shuffled = [...parsedQuestions].sort(() => Math.random() - 0.5);
-    return { questions: shuffled };
   });

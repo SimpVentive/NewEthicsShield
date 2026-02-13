@@ -38,7 +38,22 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     }
   }, [isLoading, isAuthenticated, user]);
   const backendType = (trainingType === 'code-of-conduct' || trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType;
-  const questionsQuery = trpc.learning.getQuizQuestions.useQuery({ trainingType: backendType }, { enabled: trainingType === 'posh' || trainingType === 'safety' });
+  const questionsQuery = trpc.learning.getQuizQuestions.useQuery(
+    { trainingType: backendType },
+    {
+      enabled: true,
+      retry: 2,
+    }
+  );
+
+  useEffect(() => {
+    if (questionsQuery.error) {
+      console.error('[Quiz] Failed to fetch questions from backend:', questionsQuery.error.message);
+    }
+    if (questionsQuery.data) {
+      console.log('[Quiz] Questions loaded, source:', questionsQuery.data.source ?? 'unknown', ', count:', questionsQuery.data.questions?.length);
+    }
+  }, [questionsQuery.error, questionsQuery.data]);
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 
   const passThreshold = 70;

@@ -5,7 +5,7 @@ import { getMySQL } from "@/backend/db/mysql-client";
 export const updatePolicyProcedure = publicProcedure
   .input(
     z.object({
-      trainingType: z.enum(["posh", "safety", "code_of_conduct"]).default("posh"),
+      trainingType: z.string().default("posh"),
       title: z.string().optional(),
       content: z.string(),
       version: z.string(),
@@ -31,7 +31,7 @@ export const updatePolicyProcedure = publicProcedure
         console.log("[updatePolicy] Updated existing policy:", existing.id);
       } else {
         const id = mysql.generateUUID();
-        const title = input.title || (input.trainingType === 'posh' ? 'POSH Policy' : input.trainingType === 'safety' ? 'Safety Policy' : 'Code of Conduct');
+        const title = input.title || input.trainingType;
         await mysql.execute(
           `INSERT INTO training_policies (id, training_type, title, content, version, effective_date, is_active) VALUES (?, ?, ?, ?, ?, ?, TRUE)`,
           [id, input.trainingType, title, input.content, input.version, input.effectiveDate]

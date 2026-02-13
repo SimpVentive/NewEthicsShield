@@ -31,6 +31,9 @@ import {
   getLearningSettingsProcedure,
   updateLearningSettingsProcedure,
 } from "./routes/learning/admin/settings/route";
+import { listPoliciesProcedure } from "./routes/learning/admin/list-policies/route";
+import { createPolicyProcedure } from "./routes/learning/admin/create-policy/route";
+import { deletePolicyProcedure } from "./routes/learning/admin/delete-policy/route";
 import { createUserProcedure } from "./routes/admin/users/create/route";
 import { listUsersProcedure } from "./routes/admin/users/list/route";
 import { updateUserProcedure } from "./routes/admin/users/update/route";
@@ -111,6 +114,9 @@ export const appRouter = createTRPCRouter({
       getQuestionBank: getQuestionBankProcedure,
       getSettings: getLearningSettingsProcedure,
       updateSettings: updateLearningSettingsProcedure,
+      listPolicies: listPoliciesProcedure,
+      createPolicy: createPolicyProcedure,
+      deletePolicy: deletePolicyProcedure,
     }),
   }),
   posh: createTRPCRouter({

@@ -5,7 +5,7 @@ import { getMySQL } from "@/backend/db/mysql-client";
 export const getPolicyProcedure = publicProcedure
   .input(
     z.object({
-      trainingType: z.enum(["posh", "safety", "code_of_conduct"]).default("posh"),
+      trainingType: z.string().default("posh"),
       version: z.string().optional(),
     })
   )
