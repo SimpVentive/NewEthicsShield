@@ -37,9 +37,8 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
       router.replace('/');
     }
   }, [isLoading, isAuthenticated, user]);
-  const backendType = (trainingType === 'code-of-conduct' || trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType;
   const questionsQuery = trpc.learning.getQuizQuestions.useQuery(
-    { trainingType: backendType },
+    { trainingType },
     {
       enabled: true,
       retry: 2,
@@ -324,7 +323,7 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     }, {} as Record<string, number>);
 
     submitQuizMutation.mutate({
-      trainingType: backendType,
+      trainingType,
       answers: answersAsRecord,
       score: finalScore,
       timeTaken: 600 - timeRemaining,

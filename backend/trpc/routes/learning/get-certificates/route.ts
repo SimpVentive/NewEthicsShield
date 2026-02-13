@@ -5,7 +5,7 @@ import { getMySQL } from "@/backend/db/mysql-client";
 export const getCertificatesProcedure = userProcedure
   .input(
     z.object({
-      trainingType: z.enum(["posh", "safety"]).optional(),
+      trainingType: z.string().optional(),
     }).optional()
   )
   .query(async ({ input, ctx }) => {
@@ -50,7 +50,7 @@ export const getCertificatesProcedure = userProcedure
       certificates: certificates.map((cert) => ({
         id: cert.id,
         certificateNumber: cert.certificate_number,
-        title: `${cert.training_type === 'posh' ? 'POSH' : 'Safety'} Training Certification`,
+        title: `${cert.training_type.replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())} Training Certification`,
         trainingType: cert.training_type,
         userName: cert.user_name,
         issuedDate: cert.issued_at,

@@ -128,7 +128,7 @@ const fallbackQuestions = [
 export const getQuizQuestionsProcedure = publicProcedure
   .input(
     z.object({
-      trainingType: z.enum(["posh", "safety"]).default("posh"),
+      trainingType: z.string().default("posh"),
     })
   )
   .query(async ({ input }) => {

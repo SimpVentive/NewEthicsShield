@@ -15,8 +15,7 @@ export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
-  const backendPolicyType = (trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType === 'code-of-conduct' ? 'code_of_conduct' as const : trainingType;
-  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType: backendPolicyType, version: selectedVersion }, { enabled: trainingType === 'posh' || trainingType === 'safety' || trainingType === 'code-of-conduct' });
+  const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType, version: selectedVersion });
 
   const safetyPolicyContent = `# Workplace Safety Policy
 
@@ -864,12 +863,16 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
   }, [trainingType]);
 
   const getPolicyContent = useCallback(() => {
+    const backendContent = policyQuery.data?.content;
+    if (backendContent && backendContent !== '# Policy not found\n\nNo policy is currently available for this training type.') {
+      return backendContent;
+    }
     switch (trainingType) {
       case 'code-of-conduct': return codeOfConductContent;
       case 'gifts-hospitality': return giftsHospitalityContent;
       case 'whistle-blower': return whistleBlowerContent;
-      case 'safety': return policyQuery.data?.content || safetyPolicyContent;
-      default: return policyQuery.data?.content || dummyPolicyContent;
+      case 'safety': return safetyPolicyContent;
+      default: return dummyPolicyContent;
     }
   }, [trainingType, policyQuery.data?.content]);
 

@@ -23,8 +23,7 @@ interface CertificationTabProps {
 export default  function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
   const [user, setUser] = React.useState<string | null>(null);
-  const backendType = (trainingType === 'code-of-conduct' || trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType;
-  const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType: backendType }, { enabled: trainingType === 'posh' || trainingType === 'safety' });
+  const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];
   useEffect(() => {
     const fetchUser = async () => {

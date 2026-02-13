@@ -5,7 +5,7 @@ import { getMySQL } from "@/backend/db/mysql-client";
 export const getLearningContentProcedure = publicProcedure
   .input(
     z.object({
-      trainingType: z.enum(["posh", "safety"]).default("posh"),
+      trainingType: z.string().default("posh"),
     })
   )
   .query(async ({ input }) => {

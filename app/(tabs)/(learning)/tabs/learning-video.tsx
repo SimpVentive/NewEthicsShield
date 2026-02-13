@@ -13,8 +13,7 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
   const { theme } = useTheme();
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set());
 
-  const backendType = (trainingType === 'code-of-conduct' || trainingType === 'gifts-hospitality' || trainingType === 'whistle-blower') ? 'posh' as const : trainingType;
-  const learningQuery = trpc.learning.getLearningContent.useQuery({ trainingType: backendType }, { enabled: trainingType === 'posh' || trainingType === 'safety' });
+  const learningQuery = trpc.learning.getLearningContent.useQuery({ trainingType });
 
   const defaultVideoUrl = 'https://www.youtube.com/watch?v=rUKPU3XRYbU';
   const videoUrl = learningQuery.data?.videoUrl || defaultVideoUrl;

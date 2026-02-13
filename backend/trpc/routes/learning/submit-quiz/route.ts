@@ -6,7 +6,7 @@ import { randomUUID } from "crypto";
 export const submitQuizProcedure = userProcedure
   .input(
     z.object({
-      trainingType: z.enum(["posh", "safety"]),
+      trainingType: z.string(),
       answers: z.record(z.string(), z.number()),
       score: z.number(),
       timeTaken: z.number(),
