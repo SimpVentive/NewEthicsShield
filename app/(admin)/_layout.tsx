@@ -42,6 +42,7 @@ export default function AdminLayout() {
       <Stack.Screen name="reports" options={{ title: 'Reports', headerShown: true }} />
       <Stack.Screen name="audit" options={{ title: 'Audit Log', headerShown: true }} />
       <Stack.Screen name="policies" options={{ title: 'Policy Management', headerShown: true }} />
+      <Stack.Screen name="certificate-settings" options={{ title: 'Certificate Settings', headerShown: true }} />
     </Stack>
   );
 }

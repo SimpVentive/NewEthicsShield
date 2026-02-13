@@ -31,6 +31,10 @@ import {
   getLearningSettingsProcedure,
   updateLearningSettingsProcedure,
 } from "./routes/learning/admin/settings/route";
+import {
+  getCertificateSettingsProcedure,
+  updateCertificateSettingsProcedure,
+} from "./routes/learning/admin/certificate-settings/route";
 import { listPoliciesProcedure } from "./routes/learning/admin/list-policies/route";
 import { createPolicyProcedure } from "./routes/learning/admin/create-policy/route";
 import { deletePolicyProcedure } from "./routes/learning/admin/delete-policy/route";
@@ -117,6 +121,8 @@ export const appRouter = createTRPCRouter({
       listPolicies: listPoliciesProcedure,
       createPolicy: createPolicyProcedure,
       deletePolicy: deletePolicyProcedure,
+      getCertificateSettings: getCertificateSettingsProcedure,
+      updateCertificateSettings: updateCertificateSettingsProcedure,
     }),
   }),
   posh: createTRPCRouter({

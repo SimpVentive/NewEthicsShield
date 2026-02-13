@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share, Platform, Image } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { Award, Download, Share2, Calendar, CheckCircle } from 'lucide-react-native';
@@ -20,11 +20,14 @@ interface CertificationTabProps {
   trainingType: 'posh' | 'safety' | 'code-of-conduct' | 'gifts-hospitality' | 'whistle-blower';
 }
 
-export default  function CertificationTab({ trainingType }: CertificationTabProps) {
+export default function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
   const [user, setUser] = React.useState<string | null>(null);
   const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];
+  const certSettingsQuery = trpc.learning.admin.getCertificateSettings.useQuery();
+  const certSettings = certSettingsQuery.data ?? { includeLogo: false, logoUrl: '', companyName: 'ETHICSSHIELD', signatoryName: 'Venkat', signatoryTitle: 'CHRO, ACME Enterprises' };
+
   useEffect(() => {
     const fetchUser = async () => {
       const user = await AsyncStorage.getItem("user"); 
@@ -34,9 +37,6 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
     fetchUser();
   }, []);
   const viewShotRefs = useRef<{ [key: string]: React.RefObject<any> }>({});
-
-
-  //const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
 
 
   
@@ -220,124 +220,130 @@ export default  function CertificationTab({ trainingType }: CertificationTabProp
               </View>
               </View>
               <View id={`cert-${cert.id}`}>
-                  <ViewShot
-        ref={viewShotRefs.current[cert.id]}
-        options={{ format: "png", quality: 1 }}
-      >
-                  <View style={[styles.mockCert, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }]}>
-          <View style={styles.certHeader}>
-            <Text style={[styles.certCompany, { color: theme.colors.primary }]}>
-              ETHICSSHIELD
-            </Text>
-            <Text style={[styles.certOfCompletion, { color: theme.colors.foreground }]}>
-              Certificate of Completion
-            </Text>
-          </View>
+                <ViewShot
+                  ref={viewShotRefs.current[cert.id]}
+                  options={{ format: "png", quality: 1 }}
+                >
+                  <View style={[styles.mockCert, { backgroundColor: '#ffffff', borderColor: '#1e3a8a' }]}>
+                    <View style={styles.certHeader}>
+                      {certSettings.includeLogo && certSettings.logoUrl ? (
+                        <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
+                      ) : null}
+                      <Text style={[styles.certCompany, { color: '#1e3a8a' }]}>
+                        {certSettings.companyName || 'ETHICSSHIELD'}
+                      </Text>
+                      <View style={styles.certHeaderDivider} />
+                      <Text style={[styles.certOfCompletion, { color: '#374151' }]}>
+                        Certificate of Completion
+                      </Text>
+                    </View>
 
-          <View style={styles.certBody}>
-            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              This is to certify that
-            </Text>
-            <Text style={[styles.certName, { color: theme.colors.foreground }]}>
-              {user ? JSON.parse(user).name : 'John Doe'}
-            </Text>
-            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              has successfully completed the
-            </Text>
-            <Text style={[styles.certCourse, { color: theme.colors.foreground }]}>
-              {cert.title}
-            </Text>
-            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              and demonstrated proficiency in workplace practices and scoring {cert.score}%
-            </Text>
-          </View>
+                    <View style={styles.certBody}>
+                      <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                        This is to certify that
+                      </Text>
+                      <Text style={[styles.certName, { color: '#111827', borderBottomColor: '#1e3a8a' }]}>
+                        {user ? JSON.parse(user).name : 'John Doe'}
+                      </Text>
+                      <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                        has successfully completed the
+                      </Text>
+                      <Text style={[styles.certCourse, { color: '#1e3a8a' }]}>
+                        {cert.title}
+                      </Text>
+                      <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                        and demonstrated proficiency in workplace{"\n"}practices and scoring {cert.score}%
+                      </Text>
+                    </View>
 
-          <View style={styles.certFooter}>
-            <View style={styles.signature}>
-              <View style={[styles.signatureLine, { borderTopColor: theme.colors.border }]} />
-              <Text style={[styles.signatureName, { color: theme.colors.foreground }]}>
-                Venkat
-              </Text>
-              <Text style={[styles.signatureTitle, { color: theme.colors.mutedForeground }]}>
-                CHRO, ACME Enterprises
-              </Text>
-            </View>
-            <View style={styles.dateBlock}>
-              <Text style={[styles.dateLabel, { color: theme.colors.mutedForeground }]}>
-                Date:
-              </Text>
-              <Text style={[styles.dateValue, { color: theme.colors.foreground }]}>
-                {new Date(cert.issuedDate).toLocaleDateString()}
-              </Text>
-            </View>
-          </View>
-        </View>
-        </ViewShot>
-                </View>
+                    <View style={styles.certFooter}>
+                      <View style={styles.signature}>
+                        <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} />
+                        <Text style={[styles.signatureName, { color: '#111827' }]}>
+                          {certSettings.signatoryName || 'Venkat'}
+                        </Text>
+                        <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
+                          {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'}
+                        </Text>
+                      </View>
+                      <View style={styles.dateBlock}>
+                        <Text style={[styles.dateLabel, { color: '#6b7280' }]}>
+                          Date:
+                        </Text>
+                        <Text style={[styles.dateValue, { color: '#111827' }]}>
+                          {new Date(cert.issuedDate).toLocaleDateString()}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </ViewShot>
+              </View>
             </View>
   );
           })}
         </View>
       )}
       {certificates.length === 0 && (
-      <View style={[styles.certPreview, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-        <Text style={[styles.previewTitle, { color: theme.colors.foreground }]}>
-          Certificate Preview
-        </Text>
-        <View style={[styles.mockCert, { backgroundColor: theme.colors.background, borderColor: theme.colors.border }]}>
-          <View style={styles.certHeader}>
-            <Text style={[styles.certCompany, { color: theme.colors.primary }]}>
-              ETHICSSHIELD
-            </Text>
-            <Text style={[styles.certOfCompletion, { color: theme.colors.foreground }]}>
-              Certificate of Completion
-            </Text>
-          </View>
-
-          <View style={styles.certBody}>
-            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              This is to certify that
-            </Text>
-            <Text style={[styles.certName, { color: theme.colors.foreground }]}>
-              {user ? JSON.parse(user).name : 'John Doe'}
-            </Text>
-            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              has successfully completed the
-            </Text>
-            <Text style={[styles.certCourse, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Ethics Course' : 'Workplace Safety Training'}
-            </Text>
-            <Text style={[styles.certBodyText, { color: theme.colors.mutedForeground }]}>
-              {trainingType === 'posh' 
-                ? 'and demonstrated proficiency in ethical workplace practices'
-                : 'and demonstrated proficiency in workplace safety practices'}
-            </Text>
-          </View>
-
-          <View style={styles.certFooter}>
-            <View style={styles.signature}>
-              <View style={[styles.signatureLine, { borderTopColor: theme.colors.border }]} />
-              <Text style={[styles.signatureName, { color: theme.colors.foreground }]}>
-                Venkat
+        <View style={[styles.certPreview, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+          <Text style={[styles.previewTitle, { color: theme.colors.foreground }]}>
+            Certificate Preview
+          </Text>
+          <View style={[styles.mockCert, { backgroundColor: '#ffffff', borderColor: '#1e3a8a' }]}>
+            <View style={styles.certHeader}>
+              {certSettings.includeLogo && certSettings.logoUrl ? (
+                <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
+              ) : null}
+              <Text style={[styles.certCompany, { color: '#1e3a8a' }]}>
+                {certSettings.companyName || 'ETHICSSHIELD'}
               </Text>
-              <Text style={[styles.signatureTitle, { color: theme.colors.mutedForeground }]}>
-                CHRO, Acme Enterprises
+              <View style={styles.certHeaderDivider} />
+              <Text style={[styles.certOfCompletion, { color: '#374151' }]}>
+                Certificate of Completion
               </Text>
             </View>
-            <View style={styles.dateBlock}>
-              <Text style={[styles.dateLabel, { color: theme.colors.mutedForeground }]}>
-                Date:
+
+            <View style={styles.certBody}>
+              <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                This is to certify that
               </Text>
-              <Text style={[styles.dateValue, { color: theme.colors.foreground }]}>
-                [Issue Date]
+              <Text style={[styles.certName, { color: '#111827', borderBottomColor: '#1e3a8a' }]}>
+                {user ? JSON.parse(user).name : 'Your Name'}
+              </Text>
+              <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                has successfully completed the
+              </Text>
+              <Text style={[styles.certCourse, { color: '#1e3a8a' }]}>
+                {trainingType === 'posh' ? 'Ethics Course' : 'Workplace Safety Training'}
+              </Text>
+              <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                and demonstrated proficiency in workplace{"\n"}practices
               </Text>
             </View>
+
+            <View style={styles.certFooter}>
+              <View style={styles.signature}>
+                <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} />
+                <Text style={[styles.signatureName, { color: '#111827' }]}>
+                  {certSettings.signatoryName || 'Venkat'}
+                </Text>
+                <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
+                  {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'}
+                </Text>
+              </View>
+              <View style={styles.dateBlock}>
+                <Text style={[styles.dateLabel, { color: '#6b7280' }]}>
+                  Date:
+                </Text>
+                <Text style={[styles.dateValue, { color: '#111827' }]}>
+                  [Issue Date]
+                </Text>
+              </View>
+            </View>
           </View>
+          <Text style={[styles.previewNote, { color: theme.colors.mutedForeground }]}>
+            Complete the quiz to receive your personalized certificate
+          </Text>
         </View>
-        <Text style={[styles.previewNote, { color: theme.colors.mutedForeground }]}>
-          Complete the quiz to receive your personalized certificate
-        </Text>
-      </View>
       )}
     </ScrollView>
   );
@@ -493,75 +499,105 @@ const styles = StyleSheet.create({
   },
   mockCert: {
     borderWidth: 2,
-    borderRadius: 8,
-    padding: spacing.xl,
-    gap: spacing.lg,
+    borderRadius: 12,
+    padding: 28,
+    gap: 0,
+    overflow: 'hidden' as const,
   },
   certHeader: {
     alignItems: 'center',
-    gap: spacing.xs,
-    paddingBottom: spacing.md,
+    gap: 6,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    marginBottom: 8,
+  },
+  certHeaderDivider: {
+    width: 60,
+    height: 2,
+    backgroundColor: '#1e3a8a',
+    marginVertical: 6,
+  },
+  certLogo: {
+    width: 80,
+    height: 80,
+    marginBottom: 8,
   },
   certCompany: {
-    fontSize: fontSize['2xl'],
-    fontWeight: fontWeight.bold as any,
-    letterSpacing: 2,
+    fontSize: 22,
+    fontWeight: '700' as const,
+    letterSpacing: 3,
+    textAlign: 'center' as const,
   },
   certOfCompletion: {
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.normal as any,
+    fontSize: 15,
+    fontWeight: '400' as const,
+    textAlign: 'center' as const,
+    letterSpacing: 0.5,
   },
   certBody: {
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.lg,
+    gap: 8,
+    paddingVertical: 20,
   },
   certBodyText: {
-    fontSize: fontSize.sm,
-    textAlign: 'center',
+    fontSize: 13,
+    textAlign: 'center' as const,
+    lineHeight: 20,
   },
   certName: {
-    fontSize: fontSize['2xl'],
-    fontWeight: fontWeight.bold as any,
-    borderBottomWidth: 1,
-    paddingBottom: spacing.xs,
-    paddingHorizontal: spacing.lg,
+    fontSize: 24,
+    fontWeight: '700' as const,
+    borderBottomWidth: 2,
+    paddingBottom: 6,
+    paddingHorizontal: 24,
+    textAlign: 'center' as const,
+    marginVertical: 4,
   },
   certCourse: {
-    fontSize: fontSize.xl,
-    fontWeight: fontWeight.semibold as any,
+    fontSize: 17,
+    fontWeight: '600' as const,
+    textAlign: 'center' as const,
+    lineHeight: 24,
+    marginTop: 4,
   },
   certFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingTop: spacing.lg,
+    alignItems: 'flex-end',
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+    marginTop: 8,
   },
   signature: {
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: 4,
   },
   signatureLine: {
-    width: 120,
+    width: 130,
     borderTopWidth: 1,
-    marginBottom: spacing.xs,
+    marginBottom: 4,
   },
   signatureName: {
-    fontSize: fontSize.base,
-    fontWeight: fontWeight.semibold as any,
+    fontSize: 14,
+    fontWeight: '600' as const,
+    textAlign: 'center' as const,
   },
   signatureTitle: {
-    fontSize: fontSize.xs,
+    fontSize: 11,
+    textAlign: 'center' as const,
   },
   dateBlock: {
     alignItems: 'flex-end',
-    gap: spacing.xs,
+    gap: 4,
   },
   dateLabel: {
-    fontSize: fontSize.xs,
+    fontSize: 11,
   },
   dateValue: {
-    fontSize: fontSize.base,
-    fontWeight: fontWeight.medium as any,
+    fontSize: 14,
+    fontWeight: '500' as const,
   },
   previewNote: {
     fontSize: fontSize.sm,
