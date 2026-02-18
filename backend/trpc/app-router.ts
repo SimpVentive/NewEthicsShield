@@ -80,6 +80,18 @@ import { listTrainersProcedure, searchTrainersForCommitteeProcedure } from "./ro
 import { createTrainerProcedure, bulkUploadTrainersProcedure } from "./routes/admin/trainers/create/route";
 import { updateTrainerProcedure, deleteTrainerProcedure, getTrainerProcedure } from "./routes/admin/trainers/update/route";
 import { assignTrainerToCommitteeProcedure, removeTrainerFromCommitteeProcedure, getTrainerAssignmentsProcedure } from "./routes/admin/trainers/assign/route";
+import {
+  checkAccessProcedure,
+  getDeclarationProcedure,
+  createAndSignDeclarationProcedure,
+  revokeDeclarationProcedure,
+  logAccessEventProcedure,
+  getAccessLogsProcedure,
+  getBreachAlertsProcedure,
+  updateBreachAlertProcedure,
+  assignCaseRoleProcedure,
+  getCaseRoleAssignmentsProcedure,
+} from "./routes/posh/confidentiality/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -144,6 +156,18 @@ export const appRouter = createTRPCRouter({
     generateInvestigationReport: generateInvestigationReportProcedure,
     generateAnnualReport: generateAnnualReportProcedure,
     exportAnnualReportPDF: exportAnnualReportPDFProcedure,
+    confidentiality: createTRPCRouter({
+      checkAccess: checkAccessProcedure,
+      getDeclaration: getDeclarationProcedure,
+      signDeclaration: createAndSignDeclarationProcedure,
+      revokeDeclaration: revokeDeclarationProcedure,
+      logAccessEvent: logAccessEventProcedure,
+      getAccessLogs: getAccessLogsProcedure,
+      getBreachAlerts: getBreachAlertsProcedure,
+      updateBreachAlert: updateBreachAlertProcedure,
+      assignCaseRole: assignCaseRoleProcedure,
+      getCaseRoleAssignments: getCaseRoleAssignmentsProcedure,
+    }),
   }),
   admin: createTRPCRouter({
     users: createTRPCRouter({
