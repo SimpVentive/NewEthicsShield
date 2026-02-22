@@ -99,6 +99,14 @@ import {
   updateEscalationStatusProcedure,
   getActiveEscalationCountProcedure,
 } from "./routes/emergency/escalation/route";
+import {
+  assessRetaliationRiskProcedure,
+  getRetaliationAssessmentProcedure,
+  selectProtectionMeasuresProcedure,
+  triggerHRNotificationProcedure,
+  updateAssessmentStatusProcedure,
+  listRetaliationAssessmentsProcedure,
+} from "./routes/posh/retaliation-protection/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -163,6 +171,14 @@ export const appRouter = createTRPCRouter({
     generateInvestigationReport: generateInvestigationReportProcedure,
     generateAnnualReport: generateAnnualReportProcedure,
     exportAnnualReportPDF: exportAnnualReportPDFProcedure,
+    retaliation: createTRPCRouter({
+      assessRisk: assessRetaliationRiskProcedure,
+      getAssessment: getRetaliationAssessmentProcedure,
+      selectMeasures: selectProtectionMeasuresProcedure,
+      triggerHRNotification: triggerHRNotificationProcedure,
+      updateStatus: updateAssessmentStatusProcedure,
+      listAssessments: listRetaliationAssessmentsProcedure,
+    }),
     confidentiality: createTRPCRouter({
       checkAccess: checkAccessProcedure,
       getDeclaration: getDeclarationProcedure,

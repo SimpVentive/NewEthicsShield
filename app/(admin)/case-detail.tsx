@@ -470,6 +470,40 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
           ))}
         </View>
       )}
+
+      <View style={styles.section}>
+        <TouchableOpacity
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
+            paddingVertical: 14,
+            borderRadius: 10,
+            backgroundColor: '#0f172a',
+          }}
+          onPress={() => {
+            router.push({
+              pathname: '/(admin)/retaliation-protection' as any,
+              params: {
+                caseId: data?.caseId || caseId,
+                category: data?.category || '',
+                respondentDesignation: data?.respondent?.designation || '',
+                complainantDesignation: data?.complainant?.designation || '',
+                respondentDepartment: data?.respondent?.department || '',
+                complainantDepartment: data?.complainant?.department || '',
+                respondentLocation: data?.location || '',
+                complainantLocation: data?.location || '',
+                severity: data?.priority || '',
+              },
+            });
+          }}
+          testID="retaliation-protection-btn"
+        >
+          <Shield size={18} color="#fff" />
+          <Text style={{ fontSize: 14, fontWeight: '700' as const, color: '#fff' }}>Retaliation Protection</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 
