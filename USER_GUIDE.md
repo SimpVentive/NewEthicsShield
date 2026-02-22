@@ -2,8 +2,8 @@
 
 ## Document Information
 - **Product**: EthicsShield - POSH Compliance Management Platform
-- **Version**: 1.0
-- **Last Updated**: January 2025
+- **Version**: 1.1
+- **Last Updated**: February 2026
 - **Audience**: End Users, Employees, Contractors, Administrators, ICC Members
 - **Document Type**: User Guide
 
@@ -17,10 +17,11 @@
 4. [For Administrators](#4-for-administrators)
 5. [For ICC Committee Members](#5-for-icc-committee-members)
 6. [For Executives (CEO/CHRO/Legal)](#6-for-executives-ceochrolegal)
-7. [Learning & Certification](#7-learning--certification)
-8. [Troubleshooting](#8-troubleshooting)
-9. [Frequently Asked Questions](#9-frequently-asked-questions)
-10. [Support & Contact](#10-support--contact)
+7. [Emergency Escalation (Critical Safety)](#7-emergency-escalation-critical-safety)
+8. [Learning & Certification](#8-learning--certification)
+9. [Troubleshooting](#9-troubleshooting)
+10. [Frequently Asked Questions](#10-frequently-asked-questions)
+11. [Support & Contact](#11-support--contact)
 
 ---
 
@@ -46,6 +47,7 @@ This guide is for:
 - **Secure Evidence Upload** - Upload documents, photos, videos with 256-bit encryption
 - **Real-Time Case Tracking** - Track status of your complaint 24/7
 - **Mobile & Web Access** - Use on your phone, tablet, or computer
+- **Emergency Escalation** - Automatic rapid-response lane for critical safety incidents with 24–48 hour SLA
 
 ### Platform Access
 
@@ -266,6 +268,19 @@ Click **"Next"**
    - ☑ Check **"I confirm that the information provided is true to the best of my knowledge"**
 
 4. Click **"Submit Complaint"**
+
+**Automatic Emergency Escalation (Safety + Critical Severity)**
+
+If you file a **Workplace Safety** complaint with **Severe** severity, the system automatically triggers an **Emergency Escalation**:
+
+- The complaint is flagged as a critical safety incident
+- Predefined emergency roles are notified immediately (EHS Head, Plant Head, Security Head)
+- A 24–48 hour rapid-response SLA is activated
+- All evidence attached to the complaint is locked from edits to preserve integrity
+- You will receive priority acknowledgment and faster updates
+- An optional flag for local emergency services can be set by administrators
+
+You do not need to take any additional action — the escalation is automatic based on your complaint category and severity selection.
 
 **Step 7: Success!**
 
@@ -1271,6 +1286,122 @@ The investigation report has multiple sections that can be filled progressively:
 2. Monitor compliance
 3. Mark as settled once terms are met
 
+### Emergency Escalation Management
+
+The Emergency Escalation module provides a parallel rapid-response lane for critical safety incidents, aligned with OSHA expectations and Section 16 of the POSH Act.
+
+#### Accessing Emergency Escalations
+
+1. Login as admin
+2. From the Admin Dashboard, click **"Emergency Escalations"** (marked with a siren icon)
+3. Or navigate directly to the emergency escalations screen
+
+#### Understanding Emergency Escalations
+
+Emergency escalations are **automatically triggered** when a complaint meets both criteria:
+- **Category**: Workplace Safety (or EHS-related sub-categories)
+- **Severity**: Severe / Critical
+
+They can also be **manually triggered** by administrators for any case that warrants immediate attention.
+
+#### Emergency Escalation Dashboard
+
+The escalation list displays:
+
+**For Each Escalation:**
+- Escalation ID and linked complaint reference
+- Severity level indicator (color-coded)
+- Current status: `triggered`, `acknowledged`, `in_progress`, `resolved`, `closed`
+- SLA timer showing time remaining in the 24–48 hour window
+- Breach indicator (🔴 if SLA is breached)
+- Assigned emergency response roles
+- Timestamp of escalation trigger
+
+**Dashboard Summary Cards:**
+- **Active Escalations** — Currently open emergency cases
+- **Breached SLAs** — Escalations that exceeded the rapid-response window
+- **Resolved Today** — Escalations closed within the current day
+- **Total This Month** — Monthly escalation count for trend tracking
+
+#### Managing an Escalation
+
+**Acknowledging:**
+1. Open the escalation from the list
+2. Review the linked complaint details
+3. Click **"Acknowledge"**
+4. Status changes to `acknowledged`
+5. SLA clock continues — acknowledgment should happen within the first few hours
+
+**Updating Status:**
+1. Open the escalation
+2. Click **"Update Status"**
+3. Select new status from the allowed transitions:
+   - `triggered` → `acknowledged`
+   - `acknowledged` → `in_progress`
+   - `in_progress` → `resolved`
+   - `resolved` → `closed`
+4. Enter notes describing actions taken
+5. Click **"Update"**
+6. Timeline entry is created automatically
+
+**Notification Tracking:**
+
+Each escalation shows which roles have been notified:
+- ✅ EHS Head — Notified
+- ✅ Plant Head — Notified
+- ✅ Security Head — Notified
+- ⬜ Local Emergency Services — Optional flag
+
+Notification records include:
+- Role name
+- Notification method (email/SMS/push)
+- Timestamp sent
+- Delivery status
+
+#### Evidence Lock
+
+When an emergency escalation is triggered:
+- All evidence files attached to the complaint are **locked from edits**
+- This preserves the chain of custody and evidentiary integrity
+- Locked evidence is marked with a 🔒 icon
+- Only a super-admin can unlock evidence (with mandatory audit log entry)
+
+#### SLA Enforcement
+
+**Rapid Response SLA: 24–48 Hours**
+
+| Phase | Target | Indicator |
+|-------|--------|-----------|
+| Acknowledgment | Within 4 hours | 🟢 Green if on time |
+| Initial Response | Within 24 hours | 🟡 Yellow if approaching |
+| Resolution | Within 48 hours | 🔴 Red if breached |
+
+**If SLA is breached:**
+- Escalation is flagged with a breach indicator
+- Additional notifications sent to senior management (CEO, CHRO)
+- Breach is recorded in audit log
+- Reason for delay must be documented
+
+#### Escalation Timeline
+
+Every escalation maintains a complete timeline:
+- Trigger event (automatic or manual)
+- Each status change with timestamp and actor
+- Notifications sent and delivered
+- Notes added by responders
+- Evidence lock events
+- SLA breach events (if any)
+- Resolution and closure
+
+This timeline is part of the audit trail and can be exported for compliance reviews.
+
+#### API Endpoints Used
+
+- `/api/trpc/emergency.escalation.create` — Trigger a new escalation
+- `/api/trpc/emergency.escalation.listEscalations` — Paginated list with SLA stats
+- `/api/trpc/emergency.escalation.getEscalationDetails` — Full detail with notifications & timeline
+- `/api/trpc/emergency.escalation.updateEscalationStatus` — Status transitions with timeline logging
+
 ### Managing Interim Relief
 
 **For urgent relief during investigation (Section 12):**
@@ -1616,8 +1747,10 @@ Throughout the investigation:
 **Alerts Section:**
 
 System shows critical alerts:
+- 🚨 **Emergency Escalations** — Active critical safety escalations requiring immediate attention
 - 🔴 Cases exceeding 90 days
 - 🔴 Unacknowledged complaints (>7 days)
+- 🔴 Breached emergency SLAs (>48 hours unresolved)
 - ⚠️ Committee reconstitution due
 - ⚠️ Training overdue for ICC members
 
@@ -1757,7 +1890,84 @@ From any metric:
 
 ---
 
-## 7. Learning & Certification
+## 7. Emergency Escalation (Critical Safety)
+
+### Overview
+
+The Emergency Escalation feature provides a **parallel rapid-response lane** for critical safety incidents. When a workplace safety complaint with severe/critical severity is filed, the system automatically activates an emergency response protocol with a compressed 24–48 hour SLA.
+
+This feature aligns with **OSHA (Occupational Safety and Health Administration)** expectations for immediate risk escalation and supports **Section 16 of the POSH Act** for employer obligations.
+
+### How It Works
+
+#### Automatic Trigger
+
+When a complaint is submitted with:
+- **Category**: Workplace Safety, or EHS-related sub-categories (including Emergency Response Failures)
+- **Severity**: Severe / Critical
+
+The system automatically:
+1. Creates an emergency escalation record linked to the complaint
+2. Notifies predefined emergency response roles (EHS Head, Plant Head, Security Head)
+3. Starts a 24–48 hour rapid-response SLA clock
+4. Locks all attached evidence from edits to preserve integrity
+5. Flags the case on all admin and executive dashboards
+
+#### Manual Trigger
+
+Administrators can also manually trigger an emergency escalation for any case:
+1. Open the case details
+2. Click **"Escalate to Emergency"**
+3. Select severity level
+4. Add justification notes
+5. Confirm escalation
+
+### Roles Notified
+
+The following roles receive immediate notifications when an escalation is triggered:
+
+| Role | Notification Method | Purpose |
+|------|--------------------|---------|
+| EHS Head | Email + SMS + Push | Primary safety response coordinator |
+| Plant Head | Email + SMS + Push | Facility-level incident management |
+| Security Head | Email + SMS + Push | Physical security and access control |
+| Local Emergency Services | Optional flag | For life-threatening situations |
+
+### SLA Timeline
+
+| Milestone | Target Time | |
+|-----------|-------------|---|
+| Acknowledgment | 4 hours | First responder acknowledges the escalation |
+| Initial Response | 24 hours | On-ground assessment and immediate measures taken |
+| Resolution | 48 hours | Incident contained, root cause identified, corrective actions initiated |
+
+### Evidence Protection
+
+Once an emergency escalation is triggered:
+- All evidence files are **locked** (🔒) to prevent tampering
+- Chain of custody is preserved for potential legal proceedings
+- Download and view actions are still permitted but logged
+- Only super-admins can unlock evidence, with a mandatory audit entry
+
+### For Complainants
+
+If your complaint triggers an emergency escalation:
+- You will receive priority acknowledgment
+- Updates will be more frequent (within the 24–48 hour window)
+- Your evidence is automatically protected
+- You do not need to take any additional action
+
+### For Administrators
+
+See [Emergency Escalation Management](#emergency-escalation-management) in Section 4 for detailed admin instructions on managing escalations, updating statuses, and tracking SLAs.
+
+### For Executives
+
+Emergency escalations appear as top-priority alerts on all executive dashboards (CEO, CHRO, Legal). Breached SLAs trigger additional notifications to senior leadership.
+
+---
+
+## 8. Learning & Certification
 
 ### Accessing Learning Module
 
@@ -1893,7 +2103,7 @@ From any metric:
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 ### Login Issues
 
@@ -2075,7 +2285,7 @@ Convert your file to supported format and try again.
 
 ---
 
-## 9. Frequently Asked Questions
+## 10. Frequently Asked Questions
 
 ### General Questions
 
@@ -2301,7 +2511,7 @@ A: Virtual is acceptable:
 
 ---
 
-## 10. Support & Contact
+## 11. Support & Contact
 
 ### Getting Help
 
@@ -2470,6 +2680,10 @@ Then contact:
 
 **Conciliation** - Settlement process between parties (no monetary compensation)
 
+**Emergency Escalation** - Automatic rapid-response protocol triggered for critical safety incidents with a 24–48 hour SLA
+
+**Evidence Lock** - Mechanism that prevents modification of evidence files once an emergency escalation is triggered, preserving chain of custody
+
 **ICC** - Internal Complaints Committee (for organizations with 10+ employees)
 
 **Inquiry** - Formal investigation conducted by ICC
@@ -2483,6 +2697,8 @@ Then contact:
 **Presiding Officer** - Senior woman employee who heads the ICC
 
 **Respondent** - Person against whom complaint is filed
+
+**OSHA** - Occupational Safety and Health Administration — US federal agency setting workplace safety standards; EthicsShield's emergency escalation aligns with OSHA expectations
 
 **SLA** - Service Level Agreement / Statutory deadline
 
@@ -2511,6 +2727,7 @@ Then contact:
 |--------|---------|-------------------|
 | Submitted | Complaint just filed | ICC reviews and acknowledges within 7 days |
 | Acknowledged | ICC has acknowledged | ICC assigns committee, starts inquiry within 90 days |
+| Escalated | Critical safety incident auto-escalated | Emergency response team notified, 24–48 hr SLA activated |
 | Conciliation Requested | Parties opted for settlement | If both agree, settlement; else inquiry proceeds |
 | Under Inquiry | ICC is investigating | Statements recorded, evidence collected |
 | Inquiry Completed | Investigation finished | Findings submitted, actions recommended |
@@ -2538,6 +2755,7 @@ Then contact:
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | January 2025 | Initial release |
+| 1.1 | February 2026 | Added Emergency Escalation (Critical Safety) module documentation, updated glossary, status definitions, and executive dashboard alerts |
 
 ---
 
