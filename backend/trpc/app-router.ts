@@ -107,6 +107,20 @@ import {
   updateAssessmentStatusProcedure,
   listRetaliationAssessmentsProcedure,
 } from "./routes/posh/retaliation-protection/route";
+import {
+  getRiskConfigProcedure,
+  updateRiskRuleProcedure,
+  addRiskRuleProcedure,
+  deleteRiskRuleProcedure,
+  updateThresholdProcedure,
+  updateMeasureConfigProcedure,
+  addMeasureConfigProcedure,
+  deleteMeasureConfigProcedure,
+  updateSeniorityLevelProcedure,
+  addSeniorityLevelProcedure,
+  deleteSeniorityLevelProcedure,
+  resetToDefaultsProcedure,
+} from "./routes/posh/risk-config/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -178,6 +192,20 @@ export const appRouter = createTRPCRouter({
       triggerHRNotification: triggerHRNotificationProcedure,
       updateStatus: updateAssessmentStatusProcedure,
       listAssessments: listRetaliationAssessmentsProcedure,
+    }),
+    riskConfig: createTRPCRouter({
+      getConfig: getRiskConfigProcedure,
+      updateRule: updateRiskRuleProcedure,
+      addRule: addRiskRuleProcedure,
+      deleteRule: deleteRiskRuleProcedure,
+      updateThreshold: updateThresholdProcedure,
+      updateMeasure: updateMeasureConfigProcedure,
+      addMeasure: addMeasureConfigProcedure,
+      deleteMeasure: deleteMeasureConfigProcedure,
+      updateSeniority: updateSeniorityLevelProcedure,
+      addSeniority: addSeniorityLevelProcedure,
+      deleteSeniority: deleteSeniorityLevelProcedure,
+      resetDefaults: resetToDefaultsProcedure,
     }),
     confidentiality: createTRPCRouter({
       checkAccess: checkAccessProcedure,

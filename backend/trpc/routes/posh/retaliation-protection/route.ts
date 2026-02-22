@@ -5,42 +5,106 @@ import { v4 as uuidv4 } from "uuid";
 
 const protectionStatusSchema = z.enum(["pending", "active", "implemented", "monitoring", "escalated", "closed"]);
 
-const SENIORITY_ORDER: Record<string, number> = {
-  intern: 1,
-  trainee: 2,
-  associate: 3,
-  analyst: 4,
-  executive: 5,
-  senior_executive: 6,
-  lead: 7,
-  assistant_manager: 8,
-  manager: 9,
-  senior_manager: 10,
-  agm: 11,
-  dgm: 12,
-  gm: 13,
-  avp: 14,
-  vp: 15,
-  svp: 16,
-  evp: 17,
-  director: 18,
-  senior_director: 19,
-  cxo: 20,
-  ceo: 21,
-  md: 22,
-  chairman: 23,
-};
+async function loadSeniorityMap(mysql: any): Promise<Record<string, number>> {
+  try {
+    const levels = await mysql.query(
+      `SELECT designation_key, numeric_level FROM risk_seniority_levels ORDER BY numeric_level ASC`, []
+    );
+    if (levels && levels.length > 0) {
+      const map: Record<string, number> = {};
+      for (const l of levels) {
+        map[l.designation_key] = l.numeric_level;
+      }
+      return map;
+    }
+  } catch (e) {
+    console.log("[Retaliation] Could not load seniority from DB, using fallback");
+  }
+  return {
+    intern: 1, trainee: 2, associate: 3, analyst: 4, executive: 5,
+    senior_executive: 6, lead: 7, assistant_manager: 8, manager: 9,
+    senior_manager: 10, agm: 11, dgm: 12, gm: 13, avp: 14, vp: 15,
+    svp: 16, evp: 17, director: 18, senior_director: 19, cxo: 20,
+    ceo: 21, md: 22, chairman: 23,
+  };
+}
 
-function normalizeSeniority(designation: string | null | undefined): number {
+function normalizeSeniority(designation: string | null | undefined, seniorityMap: Record<string, number>): number {
   if (!designation) return 5;
   const lower = designation.toLowerCase().replace(/[^a-z_]/g, '_');
-  for (const [key, val] of Object.entries(SENIORITY_ORDER)) {
+  for (const [key, val] of Object.entries(seniorityMap)) {
     if (lower.includes(key)) return val;
   }
   return 5;
 }
 
-function assessRetaliationRisk(params: {
+interface RiskRule {
+  rule_key: string;
+  label: string;
+  description: string | null;
+  condition_type: string;
+  condition_value: string | null;
+  weight: number;
+  enabled: boolean;
+}
+
+interface RiskThreshold {
+  level: string;
+  min_score: number;
+  max_score: number;
+}
+
+async function loadRulesFromDB(mysql: any): Promise<RiskRule[]> {
+  try {
+    const rules = await mysql.query(
+      `SELECT rule_key, label, description, condition_type, condition_value, weight, enabled
+       FROM risk_scoring_rules WHERE enabled = TRUE ORDER BY sort_order ASC`, []
+    ) as any[];
+    if (rules && rules.length > 0) return rules;
+  } catch (e) {
+    console.log("[Retaliation] Could not load rules from DB, using fallback");
+  }
+  return [];
+}
+
+async function loadThresholdsFromDB(mysql: any): Promise<RiskThreshold[]> {
+  try {
+    const thresholds = await mysql.query(
+      `SELECT level, min_score, max_score FROM risk_thresholds ORDER BY min_score ASC`, []
+    ) as any[];
+    if (thresholds && thresholds.length > 0) return thresholds;
+  } catch (e) {
+    console.log("[Retaliation] Could not load thresholds from DB, using fallback");
+  }
+  return [
+    { level: "low", min_score: 0, max_score: 29 },
+    { level: "medium", min_score: 30, max_score: 49 },
+    { level: "high", min_score: 50, max_score: 69 },
+    { level: "critical", min_score: 70, max_score: 100 },
+  ];
+}
+
+async function loadMeasuresFromDB(mysql: any, riskLevel: string): Promise<Array<{ type: string; label: string; description: string }>> {
+  try {
+    const measures = await mysql.query(
+      `SELECT measure_type, measure_label, measure_description
+       FROM risk_protection_measures WHERE risk_level = ? AND enabled = TRUE ORDER BY sort_order ASC`,
+      [riskLevel]
+    ) as any[];
+    if (measures && measures.length > 0) {
+      return measures.map((m: any) => ({
+        type: m.measure_type,
+        label: m.measure_label,
+        description: m.measure_description || "",
+      }));
+    }
+  } catch (e) {
+    console.log("[Retaliation] Could not load measures from DB, using fallback");
+  }
+  return [];
+}
+
+async function assessRetaliationRisk(mysql: any, params: {
   category: string;
   respondentDesignation: string | null;
   complainantDesignation: string | null;
@@ -48,60 +112,116 @@ function assessRetaliationRisk(params: {
   sameDepartment: boolean;
   respondentIsDirectManager: boolean;
   severity: string | null;
-}): { riskLevel: string; riskScore: number; factors: string[] } {
+}): Promise<{ riskLevel: string; riskScore: number; factors: string[] }> {
   let score = 0;
   const factors: string[] = [];
 
-  if (params.category === 'posh' || params.category === 'POSH' || params.category === 'sexual_harassment') {
-    score += 20;
-    factors.push("POSH category case - inherently sensitive");
-  }
-  if (params.category === 'safety' || params.category === 'Safety') {
-    score += 15;
-    factors.push("Safety category - whistleblower risk");
-  }
+  const rules = await loadRulesFromDB(mysql);
+  const thresholds = await loadThresholdsFromDB(mysql);
+  const seniorityMap = await loadSeniorityMap(mysql);
 
-  const respondentSeniority = normalizeSeniority(params.respondentDesignation);
-  const complainantSeniority = normalizeSeniority(params.complainantDesignation);
-  const seniorityGap = respondentSeniority - complainantSeniority;
+  if (rules.length > 0) {
+    for (const rule of rules) {
+      if (!rule.enabled) continue;
 
-  if (seniorityGap > 0) {
-    score += Math.min(seniorityGap * 5, 30);
-    factors.push(`Respondent seniority is ${seniorityGap} level(s) above complainant`);
-  }
-
-  if (params.sameLocation) {
-    score += 15;
-    factors.push("Complainant and respondent share the same work location");
-  }
-
-  if (params.sameDepartment) {
-    score += 10;
-    factors.push("Complainant and respondent are in the same department");
-  }
-
-  if (params.respondentIsDirectManager) {
-    score += 20;
-    factors.push("Respondent is the complainant's direct reporting manager");
-  }
-
-  if (params.severity === 'high' || params.severity === 'critical') {
-    score += 10;
-    factors.push(`Case severity is ${params.severity}`);
-  }
-
-  let riskLevel: string;
-  if (score >= 70) {
-    riskLevel = "critical";
-  } else if (score >= 50) {
-    riskLevel = "high";
-  } else if (score >= 30) {
-    riskLevel = "medium";
+      switch (rule.condition_type) {
+        case "category": {
+          const matchValues = (rule.condition_value || "").split(",").map((v: string) => v.trim().toLowerCase());
+          if (matchValues.includes(params.category.toLowerCase())) {
+            score += rule.weight;
+            factors.push(rule.description || rule.label);
+          }
+          break;
+        }
+        case "seniority_gap": {
+          const respondentSeniority = normalizeSeniority(params.respondentDesignation, seniorityMap);
+          const complainantSeniority = normalizeSeniority(params.complainantDesignation, seniorityMap);
+          const gap = respondentSeniority - complainantSeniority;
+          if (gap > 0) {
+            const perLevelWeight = rule.weight;
+            const maxCap = parseInt(rule.condition_value || "30", 10) || 30;
+            score += Math.min(gap * perLevelWeight, maxCap);
+            factors.push(`Respondent seniority is ${gap} level(s) above complainant`);
+          }
+          break;
+        }
+        case "same_location": {
+          if (params.sameLocation) {
+            score += rule.weight;
+            factors.push(rule.description || rule.label);
+          }
+          break;
+        }
+        case "same_department": {
+          if (params.sameDepartment) {
+            score += rule.weight;
+            factors.push(rule.description || rule.label);
+          }
+          break;
+        }
+        case "direct_manager": {
+          if (params.respondentIsDirectManager) {
+            score += rule.weight;
+            factors.push(rule.description || rule.label);
+          }
+          break;
+        }
+        case "severity": {
+          const matchSeverities = (rule.condition_value || "").split(",").map((v: string) => v.trim().toLowerCase());
+          if (params.severity && matchSeverities.includes(params.severity.toLowerCase())) {
+            score += rule.weight;
+            factors.push(rule.description || `Case severity is ${params.severity}`);
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    }
   } else {
-    riskLevel = "low";
+    if (params.category === 'posh' || params.category === 'POSH' || params.category === 'sexual_harassment') {
+      score += 20;
+      factors.push("POSH category case - inherently sensitive");
+    }
+    if (params.category === 'safety' || params.category === 'Safety') {
+      score += 15;
+      factors.push("Safety category - whistleblower risk");
+    }
+    const respondentSeniority = normalizeSeniority(params.respondentDesignation, seniorityMap);
+    const complainantSeniority = normalizeSeniority(params.complainantDesignation, seniorityMap);
+    const seniorityGap = respondentSeniority - complainantSeniority;
+    if (seniorityGap > 0) {
+      score += Math.min(seniorityGap * 5, 30);
+      factors.push(`Respondent seniority is ${seniorityGap} level(s) above complainant`);
+    }
+    if (params.sameLocation) { score += 15; factors.push("Same work location"); }
+    if (params.sameDepartment) { score += 10; factors.push("Same department"); }
+    if (params.respondentIsDirectManager) { score += 20; factors.push("Direct reporting manager"); }
+    if (params.severity === 'high' || params.severity === 'critical') {
+      score += 10; factors.push(`Severity: ${params.severity}`);
+    }
   }
 
-  return { riskLevel, riskScore: Math.min(score, 100), factors };
+  score = Math.min(score, 100);
+
+  let riskLevel = "low";
+  if (thresholds.length > 0) {
+    for (const t of thresholds) {
+      if (score >= t.min_score && score <= t.max_score) {
+        riskLevel = t.level;
+        break;
+      }
+    }
+    if (score >= (thresholds[thresholds.length - 1]?.min_score || 70)) {
+      riskLevel = thresholds[thresholds.length - 1]?.level || "critical";
+    }
+  } else {
+    if (score >= 70) riskLevel = "critical";
+    else if (score >= 50) riskLevel = "high";
+    else if (score >= 30) riskLevel = "medium";
+  }
+
+  return { riskLevel, riskScore: score, factors };
 }
 
 const ensureTablesSQL = async (mysql: any) => {
@@ -206,7 +326,7 @@ export const assessRetaliationRiskProcedure = publicProcedure
       input.respondentDepartment.toLowerCase().trim() === input.complainantDepartment.toLowerCase().trim()
     );
 
-    const { riskLevel, riskScore, factors } = assessRetaliationRisk({
+    const { riskLevel, riskScore, factors } = await assessRetaliationRisk(mysql, {
       category: input.category,
       respondentDesignation: input.respondentDesignation || null,
       complainantDesignation: input.complainantDesignation || null,
@@ -241,35 +361,28 @@ export const assessRetaliationRiskProcedure = publicProcedure
       ]
     );
 
-    const measuresMap: Record<string, Array<{ type: string; label: string; description: string }>> = {
-      low: [
-        { type: "awareness_flag", label: "Awareness Flag", description: "Flag case for periodic check-ins with complainant" },
-        { type: "anonymous_monitoring", label: "Anonymous Monitoring", description: "Set up anonymous reporting channel for any retaliation concerns" },
-      ],
-      medium: [
-        { type: "reporting_line_change", label: "Reporting-line Change", description: "Temporarily redirect complainant's reporting line away from respondent" },
-        { type: "schedule_flexibility", label: "Schedule Flexibility", description: "Offer flexible work hours/shifts to minimize overlap" },
-        { type: "confidential_check_ins", label: "Confidential Check-ins", description: "Weekly confidential check-ins with complainant by ICC member" },
-        { type: "performance_freeze", label: "Performance Review Freeze", description: "Freeze complainant's performance reviews by respondent during investigation" },
-      ],
-      high: [
-        { type: "physical_separation", label: "Physical Separation", description: "Relocate complainant or respondent to different floor/building" },
-        { type: "temporary_reassignment", label: "Temporary Reassignment", description: "Temporarily reassign respondent to different team/project" },
-        { type: "communication_restriction", label: "Communication Restriction", description: "Restrict direct communication between parties; route through ICC" },
-        { type: "witness_protection", label: "Witness Protection", description: "Extend protection measures to identified witnesses" },
-        { type: "reporting_line_change", label: "Reporting-line Change", description: "Immediately redirect complainant's reporting line" },
-      ],
-      critical: [
-        { type: "immediate_separation", label: "Immediate Separation", description: "Immediately separate complainant and respondent with no contact" },
-        { type: "senior_oversight", label: "Senior Oversight", description: "Assign senior leadership to monitor the situation directly" },
-        { type: "administrative_leave", label: "Administrative Leave (Respondent)", description: "Place respondent on administrative leave pending investigation" },
-        { type: "legal_counsel", label: "Legal Counsel Access", description: "Provide complainant access to legal counsel at company expense" },
-        { type: "external_ombudsman", label: "External Ombudsman", description: "Engage external ombudsman for independent oversight" },
-        { type: "physical_separation", label: "Physical Separation", description: "Full physical separation across all work premises" },
-      ],
-    };
-
-    const suggestedMeasures = measuresMap[riskLevel] || measuresMap["low"];
+    let suggestedMeasures = await loadMeasuresFromDB(mysql, riskLevel);
+    if (suggestedMeasures.length === 0) {
+      const fallbackMap: Record<string, Array<{ type: string; label: string; description: string }>> = {
+        low: [
+          { type: "awareness_flag", label: "Awareness Flag", description: "Flag case for periodic check-ins with complainant" },
+          { type: "anonymous_monitoring", label: "Anonymous Monitoring", description: "Set up anonymous reporting channel for any retaliation concerns" },
+        ],
+        medium: [
+          { type: "reporting_line_change", label: "Reporting-line Change", description: "Temporarily redirect complainant's reporting line away from respondent" },
+          { type: "schedule_flexibility", label: "Schedule Flexibility", description: "Offer flexible work hours/shifts to minimize overlap" },
+        ],
+        high: [
+          { type: "physical_separation", label: "Physical Separation", description: "Relocate complainant or respondent to different floor/building" },
+          { type: "temporary_reassignment", label: "Temporary Reassignment", description: "Temporarily reassign respondent to different team/project" },
+        ],
+        critical: [
+          { type: "immediate_separation", label: "Immediate Separation", description: "Immediately separate complainant and respondent with no contact" },
+          { type: "senior_oversight", label: "Senior Oversight", description: "Assign senior leadership to monitor the situation directly" },
+        ],
+      };
+      suggestedMeasures = fallbackMap[riskLevel] || fallbackMap["low"];
+    }
 
     for (const measure of suggestedMeasures) {
       const measureId = uuidv4();

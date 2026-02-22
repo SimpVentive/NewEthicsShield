@@ -47,6 +47,7 @@ export default function AdminLayout() {
       <Stack.Screen name="access-logs" options={{ title: 'Access Logs', headerShown: true }} />
       <Stack.Screen name="emergency-escalations" options={{ title: 'Emergency Escalations', headerShown: true }} />
       <Stack.Screen name="retaliation-protection" options={{ title: 'Retaliation Protection', headerShown: true }} />
+      <Stack.Screen name="risk-config" options={{ title: 'Risk Scoring Config', headerShown: true }} />
     </Stack>
   );
 }
