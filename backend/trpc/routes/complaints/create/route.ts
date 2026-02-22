@@ -260,6 +260,154 @@ export const createComplaintProcedure = userProcedure
         );
 
         console.log('[Create Report] Safety report persisted to database:', complaintId);
+
+        if (input.severity === 'high') {
+          console.log('[Create Report] Critical safety report detected — auto-triggering emergency escalation');
+          try {
+            const escalationId = uuidv4();
+            const escalationRef = `ESC-${Date.now().toString(36).toUpperCase()}`;
+            const slaDeadline = new Date(Date.now() + 48 * 60 * 60 * 1000);
+
+            await mysql.execute(
+              `CREATE TABLE IF NOT EXISTS emergency_escalations (
+                id VARCHAR(36) PRIMARY KEY,
+                escalation_ref VARCHAR(50) UNIQUE NOT NULL,
+                case_id VARCHAR(255) NOT NULL,
+                case_type ENUM('complaint', 'safety') NOT NULL,
+                severity ENUM('critical', 'high') NOT NULL,
+                trigger_reason TEXT NOT NULL,
+                auto_triggered BOOLEAN DEFAULT FALSE,
+                notify_roles JSON,
+                emergency_services_flag BOOLEAN DEFAULT FALSE,
+                lock_evidence BOOLEAN DEFAULT TRUE,
+                sla_hours INT DEFAULT 48,
+                sla_deadline DATETIME NOT NULL,
+                status ENUM('triggered', 'acknowledged', 'in_progress', 'contained', 'resolved', 'closed') DEFAULT 'triggered',
+                incident_location VARCHAR(500),
+                risk_description TEXT,
+                immediate_actions_taken TEXT,
+                acknowledged_by VARCHAR(36),
+                acknowledged_at DATETIME,
+                resolved_by VARCHAR(36),
+                resolved_at DATETIME,
+                resolution_notes TEXT,
+                created_by VARCHAR(36),
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                INDEX idx_case_id (case_id),
+                INDEX idx_status (status),
+                INDEX idx_severity (severity),
+                INDEX idx_sla_deadline (sla_deadline)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+              []
+            ).catch(() => {});
+
+            await mysql.execute(
+              `CREATE TABLE IF NOT EXISTS escalation_notifications (
+                id VARCHAR(36) PRIMARY KEY,
+                escalation_id VARCHAR(36) NOT NULL,
+                role VARCHAR(50) NOT NULL,
+                user_id VARCHAR(36),
+                user_name VARCHAR(255),
+                notification_type ENUM('sms', 'email', 'push', 'in_app') DEFAULT 'in_app',
+                status ENUM('pending', 'sent', 'delivered', 'read', 'failed') DEFAULT 'pending',
+                sent_at DATETIME,
+                read_at DATETIME,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_escalation (escalation_id),
+                INDEX idx_role (role)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+              []
+            ).catch(() => {});
+
+            await mysql.execute(
+              `CREATE TABLE IF NOT EXISTS escalation_timeline (
+                id VARCHAR(36) PRIMARY KEY,
+                escalation_id VARCHAR(36) NOT NULL,
+                event_type VARCHAR(100) NOT NULL,
+                description TEXT,
+                performed_by VARCHAR(36),
+                performed_by_name VARCHAR(255),
+                metadata JSON,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_escalation (escalation_id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+              []
+            ).catch(() => {});
+
+            const notifyRoles = ['ehs_head', 'plant_head', 'security'];
+
+            await mysql.execute(
+              `INSERT INTO emergency_escalations (
+                id, escalation_ref, case_id, case_type, severity,
+                trigger_reason, auto_triggered, notify_roles,
+                emergency_services_flag, lock_evidence,
+                sla_hours, sla_deadline, status,
+                incident_location, risk_description, created_by
+              ) VALUES (?, ?, ?, 'safety', 'high', ?, TRUE, ?, FALSE, TRUE, 48, ?, 'triggered', ?, ?, ?)`,
+              [
+                escalationId,
+                escalationRef,
+                complaintId,
+                `Auto-escalated: Safety report with HIGH severity — ${input.title}`,
+                JSON.stringify(notifyRoles),
+                slaDeadline,
+                input.location || null,
+                input.description.substring(0, 500),
+                input.userId || null,
+              ]
+            );
+
+            for (const role of notifyRoles) {
+              const notifId = uuidv4();
+              const roleUser = await mysql.queryOne<any>(
+                `SELECT id, name FROM users WHERE role = ? AND is_active = TRUE LIMIT 1`,
+                [role]
+              ).catch(() => null);
+
+              await mysql.execute(
+                `INSERT INTO escalation_notifications (id, escalation_id, role, user_id, user_name, notification_type, status)
+                 VALUES (?, ?, ?, ?, ?, 'in_app', 'sent')`,
+                [notifId, escalationId, role, roleUser?.id || null, roleUser?.name || role]
+              );
+            }
+
+            const timelineId = uuidv4();
+            await mysql.execute(
+              `INSERT INTO escalation_timeline (id, escalation_id, event_type, description, performed_by, performed_by_name, metadata)
+               VALUES (?, ?, 'escalation_triggered', ?, ?, ?, ?)`,
+              [
+                timelineId,
+                escalationId,
+                `Auto-triggered emergency escalation for safety report ${complaintId}. Severity: HIGH. SLA: 48h rapid response.`,
+                'system',
+                'System',
+                JSON.stringify({ severity: 'high', notifyRoles, slaHours: 48, lockEvidence: true }),
+              ]
+            );
+
+            await mysql.execute(
+              `ALTER TABLE safety_reports ADD COLUMN IF NOT EXISTS evidence_locked BOOLEAN DEFAULT FALSE`,
+              []
+            ).catch(() => {});
+            await mysql.execute(
+              `ALTER TABLE safety_reports ADD COLUMN IF NOT EXISTS evidence_locked_at DATETIME`,
+              []
+            ).catch(() => {});
+            await mysql.execute(
+              `ALTER TABLE safety_reports ADD COLUMN IF NOT EXISTS evidence_locked_by VARCHAR(36)`,
+              []
+            ).catch(() => {});
+            await mysql.execute(
+              `UPDATE safety_reports SET evidence_locked = TRUE, evidence_locked_at = NOW(), evidence_locked_by = 'system' WHERE report_id = ?`,
+              [complaintId]
+            ).catch(() => {});
+
+            console.log('[Create Report] Emergency escalation auto-triggered:', escalationRef);
+          } catch (escError) {
+            console.error('[Create Report] Failed to auto-trigger escalation:', escError);
+          }
+        }
       } else {
 
         const categoriesJson = JSON.stringify(

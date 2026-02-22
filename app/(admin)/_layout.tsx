@@ -45,6 +45,7 @@ export default function AdminLayout() {
       <Stack.Screen name="certificate-settings" options={{ title: 'Certificate Settings', headerShown: true }} />
       <Stack.Screen name="breach-alerts" options={{ title: 'Breach Alerts', headerShown: true }} />
       <Stack.Screen name="access-logs" options={{ title: 'Access Logs', headerShown: true }} />
+      <Stack.Screen name="emergency-escalations" options={{ title: 'Emergency Escalations', headerShown: true }} />
     </Stack>
   );
 }

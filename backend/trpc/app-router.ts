@@ -92,6 +92,13 @@ import {
   assignCaseRoleProcedure,
   getCaseRoleAssignmentsProcedure,
 } from "./routes/posh/confidentiality/route";
+import {
+  createEscalationProcedure,
+  listEscalationsProcedure,
+  getEscalationDetailsProcedure,
+  updateEscalationStatusProcedure,
+  getActiveEscalationCountProcedure,
+} from "./routes/emergency/escalation/route";
 
 export const appRouter = createTRPCRouter({
   example: createTRPCRouter({
@@ -220,6 +227,13 @@ export const appRouter = createTRPCRouter({
       removeAssignment: removeTrainerFromCommitteeProcedure,
       getAssignments: getTrainerAssignmentsProcedure,
     }),
+  }),
+  emergency: createTRPCRouter({
+    createEscalation: createEscalationProcedure,
+    listEscalations: listEscalationsProcedure,
+    getEscalationDetails: getEscalationDetailsProcedure,
+    updateEscalationStatus: updateEscalationStatusProcedure,
+    getActiveEscalationCount: getActiveEscalationCountProcedure,
   }),
 });
 

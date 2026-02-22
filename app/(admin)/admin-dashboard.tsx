@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings, LogOutIcon, GraduationCap, BookOpen, Award } from 'lucide-react-native';
+import { Users, FolderOpen, MessageSquare, FileText, BarChart3, Shield, AlertCircle, Clock, CheckCircle, AlertTriangle, Activity, ArrowUpRight, ArrowDownRight, Eye, ChevronRight, Bell, Settings, LogOutIcon, GraduationCap, BookOpen, Award, Siren } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/auth-store';
@@ -151,6 +151,7 @@ export default function AdminDashboard() {
     { icon: FileText, label: 'Documents', description: 'Secure document management', route: '/(admin)/documents', color: '#f59e0b' },
     { icon: BarChart3, label: 'Reports & Analytics', description: 'Generate reports & insights', route: '/(admin)/reports', color: '#06b6d4' },
     { icon: Shield, label: 'Audit Trail', description: 'View system audit logs', route: '/(admin)/audit', color: '#ef4444' },
+    { icon: Siren, label: 'Emergency Escalations', description: 'Critical risk escalation & rapid response', route: '/(admin)/emergency-escalations', color: '#dc2626' },
     { icon: LogOutIcon, label: 'Logout', description: 'Logout from the admin panel', route: '/', color: '#ef4444' },
   ];
 
