@@ -49,7 +49,7 @@ export default function ComplaintDetailsScreen() {
     if (formData.reportType === 'safety' && severity) {
       updateSeverity(severity);
     }
-    router.push(formData.reportType === 'complaint' ? '/people' : '/people');
+    router.push(formData.reportType === 'complaint' ? '/people' as any : '/people' as any);
   };
 
 

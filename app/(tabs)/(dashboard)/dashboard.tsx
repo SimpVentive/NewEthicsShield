@@ -29,7 +29,7 @@ export default function DashboardScreen() {
         if (isLoading) return;
   
         if (isAuthenticated && user && user.role === 'admin') {
-          router.replace('/(admin)/admin-dashboard');
+          router.replace('/(admin)/admin-dashboard' as any);
         }
         if(!isAuthenticated){
           router.replace('/');

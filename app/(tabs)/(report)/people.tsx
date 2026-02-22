@@ -49,7 +49,7 @@ export default function PeopleInvolvedScreen() {
   const handleContinue = () => {
     console.log('People involved:', people);
     updatePeople(people);
-    router.push('/evidence');
+    router.push('/evidence' as any);
   };
 
   const isFormValid = people.every(p => p.name.trim() !== '' && p.location.trim() !== '');

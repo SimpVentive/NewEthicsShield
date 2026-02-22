@@ -35,7 +35,7 @@ export default function ReviewSubmitScreen() {
       setIsSubmitting(false);
       resetForm();
       router.push({
-        pathname: '/success',
+        pathname: '/success' as any,
         params: { complaintId: data.complaintId },
       });
     },

@@ -81,10 +81,10 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
         }),
       ]).start();
       handleClose();
-      router.push('/welcome');
+      router.push('/welcome' as any);
       /*setTimeout(() => {
         handleClose();
-        router.push('/welcome');
+        router.push('/welcome' as any);
       }, 2000);*/
     }
   }, [step, router]);

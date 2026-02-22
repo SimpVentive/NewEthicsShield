@@ -100,7 +100,7 @@ export default function SuccessScreen() {
 
   const handleTrackStatus = useCallback(() => {
     console.log('Navigating to dashboard');
-    router.replace('/(tabs)/(dashboard)/dashboard');
+    router.replace('/(tabs)/(dashboard)/dashboard' as any);
   }, [router]);
 
   return (
@@ -343,7 +343,7 @@ export default function SuccessScreen() {
               variant="ghost"
               size="md"
               fullWidth
-              onPress={() => router.replace('/(tabs)/(dashboard)/dashboard')}
+              onPress={() => router.replace('/(tabs)/(dashboard)/dashboard' as any)}
               testID="back-dashboard-button"
             >
               <Text style={[styles.actionButtonText, { color: theme.colors.mutedForeground }]}>

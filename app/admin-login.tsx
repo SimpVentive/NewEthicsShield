@@ -47,7 +47,7 @@ export default function AdminLoginScreen() {
           await AsyncStorage.setItem('user', JSON.stringify(data.user));
           await AsyncStorage.setItem('token', data.token);
         }
-        router.replace('/(admin)/admin-dashboard');
+        router.replace('/(admin)/admin-dashboard' as any);
       }
     },
     onError: (error) => {
@@ -109,7 +109,7 @@ export default function AdminLoginScreen() {
             await AsyncStorage.setItem('user', JSON.stringify(data.user));
             await AsyncStorage.setItem('token', data.token);
           }
-          router.replace('/(admin)/admin-dashboard');
+          router.replace('/(admin)/admin-dashboard' as any);
         },
         onError: (error) => {
           console.error('Admin 2FA verification error:', error);

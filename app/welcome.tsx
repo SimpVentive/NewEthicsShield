@@ -36,7 +36,7 @@ export default function WelcomeScreen() {
       if (isLoading) return;
 
       if (isAuthenticated && user && user.role == 'admin') {
-        router.replace('/admin-dashboard');
+        router.replace('/admin-dashboard' as any);
       }
       if(!isAuthenticated && !user){
         router.replace('/');
@@ -44,7 +44,7 @@ export default function WelcomeScreen() {
   }, [isLoading, isAuthenticated, user]);
   const handleProceed = () => {
     console.log('Proceeding to tabs');
-    router.replace('/(tabs)/(dashboard)/dashboard');
+    router.replace('/(tabs)/(dashboard)/dashboard' as any);
   };
 
   return (

@@ -376,7 +376,7 @@ export default function TrainersManagement() {
           headerTintColor: '#ffffff',
           headerTitleStyle: { fontWeight: '600' as const },
           headerLeft: () => (
-            <TouchableOpacity onPress={() => router.push('/(admin)/admin-dashboard')} style={{ marginLeft: 16 }}>
+            <TouchableOpacity onPress={() => router.push('/(admin)/admin-dashboard' as any)} style={{ marginLeft: 16 }}>
               <ChevronLeft size={24} color="#ffffff" />
             </TouchableOpacity>
           ),

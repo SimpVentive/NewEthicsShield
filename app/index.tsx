@@ -81,10 +81,10 @@ export default function LandingScreen() {
       if (isLoading) return; // wait for Auth to initialize
   
       if (isAuthenticated && user?.role == 'admin') {
-        router.replace('/admin-dashboard');
+        router.replace('/admin-dashboard' as any);
       }
       if (isAuthenticated && user?.role == 'user') {
-        router.replace('/welcome');
+        router.replace('/welcome' as any);
       }
   }, [isLoading, isAuthenticated, user]);
   const handleRaiseComplaint = () => {
@@ -94,7 +94,7 @@ export default function LandingScreen() {
 
   const handleAwareness = () => {
     console.log('Awareness clicked');
-    router.push('/(tabs)/(learning)/learning');
+    router.push('/(tabs)/(learning)/learning' as any);
   };
 
   const handleRoleSelect = (role: UserRole) => {
@@ -262,7 +262,7 @@ export default function LandingScreen() {
         <View style={styles.footer}>
           <View style={styles.footerLinks}>
             <Pressable
-              onPress={() => router.push('/admin-login')}
+              onPress={() => router.push('/admin-login' as any)}
               style={styles.adminLink}
               testID="admin-portal-link"
             >

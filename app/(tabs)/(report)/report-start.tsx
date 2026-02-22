@@ -26,7 +26,7 @@ export default function ReportStartScreen() {
   const handleComplaintReport = () => {
     console.log('Starting complaint report');
     setReportType('complaint');
-    router.push('/(tabs)/(report)/type');
+    router.push('/(tabs)/(report)/type' as any);
   };
 
   return (

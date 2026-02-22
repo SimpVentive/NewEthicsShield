@@ -31,7 +31,7 @@ export default function EvidenceScreen() {
   const handleContinue = () => {
     console.log('Evidence files:', files);
     updateFiles(files);
-    router.push('/review');
+    router.push('/review' as any);
   };
 
   const handleFilesChange = (newFiles: SecureFile[]) => {

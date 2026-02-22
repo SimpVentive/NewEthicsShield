@@ -72,7 +72,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
           await AsyncStorage.setItem('token', data.token);
         }
         onClose();
-        router.push('/welcome');
+        router.push('/welcome' as any);
       }
     },
     onError: (error) => {
@@ -141,7 +141,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
         }
         console.log('2FA verification successful');
         onClose();
-        router.push('/welcome');
+        router.push('/welcome' as any);
       }
     } catch (err: any) {
       console.error('2FA verification failed:', err);
@@ -153,7 +153,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
       setIsLoading(false);
       console.log('Login successful');
       onClose();
-      router.push('/welcome');
+      router.push('/welcome' as any);
     }, 1500);*/
   };
 

@@ -142,7 +142,7 @@ export default function ComplaintTypeScreen() {
       console.log('Selected safety categories:', selectedSafetyCategories);
       updateSafetyCategories(selectedSafetyCategories);
     }
-    router.push('/details');
+    router.push('/details' as any);
   };
 
   return (
