@@ -5,7 +5,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat, BookOpen, Gift, Megaphone } from 'lucide-react-native';
 import { Stack } from 'expo-router';
-import { trpc } from '@/lib/trpc';
+
 import PolicyTab from './tabs/policy';
 import LearningTab from './tabs/learning-video';
 import QuizTab from './tabs/quiz';
@@ -38,12 +38,7 @@ export default function LearningScreen() {
   const isSmallScreen = windowWidth < 375;
   const insets = useSafeAreaInsets();
 
-  const policyTypesQuery = trpc.learning.admin.listPolicyTypes.useQuery(undefined, {
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-  });
-
-  const policyTypes = policyTypesQuery.data?.types ?? DEFAULT_POLICY_TYPES;
+  const policyTypes = DEFAULT_POLICY_TYPES;
 
   const tabs = [
     { id: 'policy' as const, label: 'Policy', icon: FileText },

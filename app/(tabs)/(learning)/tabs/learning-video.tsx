@@ -41,25 +41,21 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
     {
       id: '1',
       title: 'Introduction to Business Ethics',
-      duration: '12:45',
       description: 'Understanding the fundamentals of ethical business practices and why they matter in modern organizations.',
     },
     {
       id: '2',
       title: 'Workplace Integrity',
-      duration: '15:30',
       description: 'Learn about maintaining integrity in daily work activities and decision-making processes.',
     },
     {
       id: '3',
       title: 'Recognizing and Reporting Misconduct',
-      duration: '10:20',
       description: 'How to identify unethical behavior and the proper channels for reporting concerns.',
     },
     {
       id: '4',
       title: 'Data Privacy and Confidentiality',
-      duration: '14:15',
       description: 'Best practices for handling sensitive information and maintaining data security.',
     },
   ];
@@ -134,9 +130,6 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
               <View style={styles.moduleInfo}>
                 <Text style={[styles.moduleTitle, { color: theme.colors.foreground }]}>
                   {module.title}
-                </Text>
-                <Text style={[styles.moduleDuration, { color: theme.colors.mutedForeground }]}>
-                  {module.duration}
                 </Text>
               </View>
             </View>
@@ -279,9 +272,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.base,
     fontWeight: fontWeight.semibold as any,
   },
-  moduleDuration: {
-    fontSize: fontSize.xs,
-  },
+
   moduleDescription: {
     fontSize: fontSize.sm,
     lineHeight: 20,
