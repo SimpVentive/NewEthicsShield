@@ -26,16 +26,18 @@ export default function DashboardScreen() {
   const [selectedComplaint, setSelectedComplaint] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   useEffect(() => {
-        if (isLoading) return;
-  
-        if (isAuthenticated && user && user.role === 'admin') {
-          router.replace('/(admin)/admin-dashboard' as any);
-        }
-        if(!isAuthenticated){
-          router.replace('/');
-        }
-    }, [isLoading, isAuthenticated, user]);
-   
+    if (isLoading) return;
+
+    if (!isAuthenticated || !user || user.role === 'admin') {
+      // Delay navigation to avoid crash
+      setTimeout(() => router.replace('/'), 0);
+    }
+  }, [isLoading, isAuthenticated, user]);
+
+  // Prevent screen from rendering briefly
+  if (isLoading || !isAuthenticated || !user) {
+    return null;
+  } 
   const userId = user?.id || '';
 
   const complaintsQuery = trpc.complaints.list.useQuery(
@@ -288,6 +290,7 @@ export default function DashboardScreen() {
         onRequestClose={handleCloseModal}
       >
         <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
           <View style={[styles.modalContent, { backgroundColor: theme.colors.background }]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.colors.foreground }]}>
@@ -401,6 +404,7 @@ export default function DashboardScreen() {
                 </Text>
               </View>
             )}
+          </View>
           </View>
         </View>
       </Modal>
@@ -563,11 +567,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-start',
   },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "flex-start",
+    alignItems: "center",
+    width: "100%",
+  },
+
   modalContent: {
-    maxWidth:'100%',
+    width: "100%",
+    maxHeight: "90%",
+    backgroundColor: "white",
+    borderRadius: 12,
     padding: spacing.lg,
-    maxHeight: '100%',
-    
   },
   modalHeader: {
     flexDirection: 'row',

@@ -17,12 +17,18 @@ export default function ReportStartScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   useEffect(() => {
-      if (isLoading) return; // wait for Auth to initialize
+    if (isLoading) return;
 
-      if (!isAuthenticated || !user || user.role == 'admin') {
-        router.replace('/');
-      }
+    if (!isAuthenticated || !user || user.role === 'admin') {
+      // Delay navigation to avoid crash
+      setTimeout(() => router.replace('/'), 0);
+    }
   }, [isLoading, isAuthenticated, user]);
+
+  // Prevent screen from rendering briefly
+  if (isLoading || !isAuthenticated || !user) {
+    return null;
+  }
   const handleComplaintReport = () => {
     console.log('Starting complaint report');
     setReportType('complaint');
