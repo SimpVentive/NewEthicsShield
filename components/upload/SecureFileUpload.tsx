@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Platform,
   StyleSheet,
-  FlatList,
   Image,
   Alert,
 } from 'react-native';
@@ -38,10 +37,10 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const { t } = useLanguage();
 
-  // 🖼️ Pick Images / Videos (Android Photo Picker compliant)
+  // 🖼️ Pick Images / Videos
   const pickMedia = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      mediaTypes: ['images', 'videos'], // ✅ fixed: was MediaTypeOptions.All (deprecated)
       allowsMultipleSelection: true,
       quality: 1,
     });
@@ -82,8 +81,8 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
     const selectedFiles = Array.from(event.target.files || []);
     if (!selectedFiles.length) return;
 
-    const mediaFiles = selectedFiles.filter(file => 
-      file.type.startsWith('image/') || file.type.startsWith('video/')
+    const mediaFiles = selectedFiles.filter(
+      (file) => file.type.startsWith('image/') || file.type.startsWith('video/')
     );
 
     if (mediaFiles.length !== selectedFiles.length) {
@@ -101,7 +100,6 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
     }));
 
     onFilesChange([...files, ...newFiles]);
-    event.target.value = '';
     event.target.value = '';
   };
 
@@ -124,9 +122,7 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
       {Platform.OS === 'web' ? (
         <View style={styles.webDropZone}>
           <Ionicons name="cloud-upload-outline" size={40} color="#007bff" />
-          <Text onPress={() => inputRef.current?.click()}>
-            {t.report.browse}
-          </Text>
+          <Text onPress={() => inputRef.current?.click()}>{t.report.browse}</Text>
           <input
             ref={inputRef}
             type="file"
@@ -143,33 +139,44 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
             <Text style={styles.uploadButtonText}>Select Photos / Videos</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.uploadButton} onPress={pickDocument}>
+          <TouchableOpacity style={[styles.uploadButton, { marginTop: 8 }]} onPress={pickDocument}>
             <Ionicons name="document-outline" size={20} color="#fff" />
             <Text style={styles.uploadButtonText}>Select Documents</Text>
           </TouchableOpacity>
         </>
       )}
 
+      {/* ✅ Fixed: replaced FlatList with View + .map() to avoid nesting inside ScrollView */}
       {files.length > 0 && (
-        <FlatList
-          data={files}
-          keyExtractor={(item, index) => `${item.name}-${index}`}
-          renderItem={({ item, index }) => (
-            <View style={styles.fileItem}>
+        <View style={styles.fileListContainer}>
+          <Text style={styles.fileCount}>{files.length} file(s) selected</Text>
+          {files.map((item, index) => (
+            <View key={`${item.name}-${index}`} style={styles.fileItem}>
               <View style={styles.fileInfo}>
                 {item.type?.startsWith('image/') ? (
                   <Image source={{ uri: item.uri }} style={styles.thumbnail} />
+                ) : item.type?.startsWith('video/') ? (
+                  <View style={styles.videoThumbnail}>
+                    <Ionicons name="videocam-outline" size={22} color="#fff" />
+                  </View>
                 ) : (
-                  <Ionicons name="document-outline" size={24} />
+                  <View style={styles.videoThumbnail}>
+                    <Ionicons name="document-outline" size={22} color="#fff" />
+                  </View>
                 )}
-                <Text numberOfLines={1}>{item.name}</Text>
+                <View style={styles.fileDetails}>
+                  <Text numberOfLines={1} style={styles.fileName}>
+                    {item.name}
+                  </Text>
+                  <Text style={styles.fileSize}>{formatFileSize(item.size)}</Text>
+                </View>
               </View>
-              <TouchableOpacity onPress={() => handleRemove(index)}>
+              <TouchableOpacity onPress={() => handleRemove(index)} style={styles.removeButton}>
                 <Ionicons name="trash-outline" size={20} color="red" />
               </TouchableOpacity>
             </View>
-          )}
-        />
+          ))}
+        </View>
       )}
     </View>
   );
@@ -191,12 +198,7 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 12,
   },
-  buttonContainer: {
-    flexDirection: 'row',
-    gap: 12,
-  },
   uploadButton: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -207,24 +209,6 @@ const styles = StyleSheet.create({
   },
   uploadButtonText: {
     color: '#fff',
-    marginLeft: 8,
-    fontSize: 14,
-    fontWeight: '600' as const,
-  },
-  cameraButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: '#007bff',
-  },
-  cameraButtonText: {
-    color: '#007bff',
     marginLeft: 8,
     fontSize: 14,
     fontWeight: '600' as const,
@@ -290,21 +274,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#fafafa',
-  },
-  webText: {
-    textAlign: 'center',
-    marginTop: 8,
-    color: '#333',
-  },
-  webHint: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 4,
-  },
-  browseLink: {
-    color: '#007bff',
-    fontWeight: 'bold' as const,
-    textDecorationLine: 'underline',
   },
 });
 

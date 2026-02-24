@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
+import { File, Directory } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import * as FileSystem from "expo-file-system/legacy";
 
 export default function SuccessScreen() {
   const { t } = useLanguage();
@@ -49,7 +52,40 @@ export default function SuccessScreen() {
     },
   });
 
-  const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
+
+
+const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
+  onSuccess: async (data: { pdfBase64: string }) => {
+    console.log("PDF generated successfully");
+
+    if (Platform.OS === "web") {
+      const link = document.createElement("a");
+      link.href = `data:application/pdf;base64,${data.pdfBase64}`;
+      link.download = `complaint-${referenceNumber}.pdf`;
+      link.click();
+      return;
+    }
+
+    try {
+      const fileUri =
+        FileSystem.cacheDirectory + `complaint-${referenceNumber}.pdf`;
+
+      await FileSystem.writeAsStringAsync(fileUri, data.pdfBase64, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(fileUri);
+      }
+
+      Alert.alert("Success", "PDF saved & ready to share!");
+    } catch (error) {
+      console.error("File save error:", error);
+      Alert.alert("Error", "Failed to save PDF");
+    }
+  },
+});
+  /*const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
     onSuccess: (data: { pdfBase64: string }) => {
       console.log('PDF generated successfully');
       if (Platform.OS === 'web') {
@@ -65,7 +101,7 @@ export default function SuccessScreen() {
       console.error('Failed to generate PDF:', error);
       Alert.alert('Error', 'Failed to generate PDF');
     },
-  });
+  });*/
 
   const handleCopyReference = useCallback(() => {
     console.log('Copying reference:', referenceNumber);

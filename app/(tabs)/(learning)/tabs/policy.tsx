@@ -977,6 +977,11 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
       style={[styles.container, { backgroundColor: theme.colors.background }]}
       contentContainerStyle={styles.content}
     >
+      <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
+        <Text style={[styles.footerText, { color: theme.colors.mutedForeground }]}>
+          Please Login to access quiz and certification.
+        </Text>
+      </View>
       <View style={[styles.header, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <View style={styles.headerTop}>
           <View style={styles.titleRow}>

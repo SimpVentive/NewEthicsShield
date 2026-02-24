@@ -70,13 +70,13 @@ export default function TabsLayout() {
         }}
       />
 
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="(certification)"
         options={{
           title: t.tabs.certification,
           tabBarIcon: ({ color }) => <Award size={iconSize} color={color} />,
         }}
-      />
+      /> */}
 
       <Tabs.Screen
         name="logout"

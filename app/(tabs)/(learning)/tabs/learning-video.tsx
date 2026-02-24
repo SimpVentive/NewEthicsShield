@@ -65,6 +65,11 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
       style={[styles.container, { backgroundColor: theme.colors.background }]}
       contentContainerStyle={styles.content}
     >
+      <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
+        <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
+          Please Login to access quiz and certification.
+        </Text>
+      </View>
       <View style={[styles.header, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <View style={styles.headerContent}>
           <Video size={28} color={theme.colors.primary} />

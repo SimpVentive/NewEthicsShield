@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Pressable, Image, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -8,7 +8,9 @@ import { useComplaint } from '@/contexts/ComplaintContext';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import SecureFileUpload, { SecureFile } from '@/components/upload/SecureFileUpload';
-import { fontSize, fontWeight, spacing } from '@/theme';
+import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
+import * as ImagePicker from 'expo-image-picker';
+import { Camera, Image as ImageIcon, X } from 'lucide-react-native';
 
 export default function EvidenceScreen() {
   const { t } = useLanguage();
@@ -17,6 +19,7 @@ export default function EvidenceScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [files, setFiles] = useState<SecureFile[]>(formData.files);
+  const [capturedPhotos, setCapturedPhotos] = useState<string[]>([]);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -26,17 +29,92 @@ export default function EvidenceScreen() {
     { id: 'review', label: t.report.step5, icon: 'check' },
   ];
 
+  const requestCameraPermission = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert(
+        'Camera Permission Required',
+        'Please allow camera access in your device settings to take photos.',
+        [{ text: 'OK' }]
+      );
+      return false;
+    }
+    return true;
+  };
 
+  const handleTakePhoto = async () => {
+    const hasPermission = await requestCameraPermission();
+    if (!hasPermission) return;
+
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: 'images',
+        allowsEditing: false,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        const uri = result.assets[0].uri;
+        setCapturedPhotos(prev => [...prev, uri]);
+
+        // Convert to SecureFile format to merge with existing files
+        const photoFile: SecureFile = {
+          uri,
+          name: `photo_${Date.now()}.jpg`,
+          type: 'image/jpeg',
+          size: result.assets[0].fileSize || 0,
+        };
+        setFiles(prev => [...prev, photoFile]);
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to take photo. Please try again.');
+    }
+  };
+
+  const handlePickFromGallery = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Please allow photo library access in settings.');
+      return;
+    }
+
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images', 'videos'],
+        allowsMultipleSelection: true,
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets.length > 0) {
+        const newPhotos = result.assets.map(a => a.uri);
+        setCapturedPhotos(prev => [...prev, ...newPhotos]);
+
+        const newFiles: SecureFile[] = result.assets.map(asset => ({
+          uri: asset.uri,
+          name: asset.fileName || `photo_${Date.now()}.jpg`,
+          type: asset.mimeType || 'image/jpeg',
+          size: asset.fileSize || 0,
+        }));
+        setFiles(prev => [...prev, ...newFiles]);
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to pick files. Please try again.');
+    }
+  };
+
+  const handleRemoveCapturedPhoto = (index: number) => {
+    const uriToRemove = capturedPhotos[index];
+    setCapturedPhotos(prev => prev.filter((_, i) => i !== index));
+    setFiles(prev => prev.filter(f => f.uri !== uriToRemove));
+  };
 
   const handleContinue = () => {
-    console.log('Evidence files:', files);
     updateFiles(files);
-    router.push('/review' as any);
+    router.push('/review');
   };
 
   const handleFilesChange = (newFiles: SecureFile[]) => {
     setFiles(newFiles);
-    console.log('Updated files:', newFiles);
   };
 
   return (
@@ -56,6 +134,86 @@ export default function EvidenceScreen() {
         <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
           {t.report.uploadEvidenceDesc}
         </Text>
+
+        {/* Camera Action Buttons */}
+        {Platform.OS !== 'web' && (
+          <View style={styles.cameraActions}>
+            {/* Take Photo Button */}
+            <Pressable
+              onPress={handleTakePhoto}
+              style={({ pressed }) => [
+                styles.cameraButton,
+                {
+                  backgroundColor: theme.colors.primary + '15',
+                  borderColor: theme.colors.primary,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              <Camera size={28} color={theme.colors.primary} />
+              <Text style={[styles.cameraButtonTitle, { color: theme.colors.primary }]}>
+                Take Photo
+              </Text>
+              <Text style={[styles.cameraButtonSubtitle, { color: theme.colors.mutedForeground }]}>
+                Capture on the spot
+              </Text>
+            </Pressable>
+
+            {/* Pick from Gallery Button */}
+            <Pressable
+              onPress={handlePickFromGallery}
+              style={({ pressed }) => [
+                styles.cameraButton,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              <ImageIcon size={28} color={theme.colors.foreground} />
+              <Text style={[styles.cameraButtonTitle, { color: theme.colors.foreground }]}>
+                Gallery
+              </Text>
+              <Text style={[styles.cameraButtonSubtitle, { color: theme.colors.mutedForeground }]}>
+                Choose existing files
+              </Text>
+            </Pressable>
+          </View>
+        )}
+
+        {/* Captured Photos Preview Grid */}
+        {capturedPhotos.length > 0 && (
+          <View style={styles.photosSection}>
+            <Text style={[styles.sectionLabel, { color: theme.colors.foreground }]}>
+              Captured Photos ({capturedPhotos.length})
+            </Text>
+            <View style={styles.photosGrid}>
+              {capturedPhotos.map((uri, index) => (
+                <View key={index} style={styles.photoWrapper}>
+                  <Image source={{ uri }} style={styles.photoThumb} resizeMode="cover" />
+                  <Pressable
+                    onPress={() => handleRemoveCapturedPhoto(index)}
+                    style={[styles.removeBtn, { backgroundColor: '#ef4444' }]}
+                  >
+                    <X size={12} color="#fff" />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Divider */}
+        {Platform.OS !== 'web' && (
+          <View style={styles.dividerRow}>
+            <View style={[styles.dividerLine, { backgroundColor: theme.colors.border }]} />
+            <Text style={[styles.dividerText, { color: theme.colors.mutedForeground }]}>
+              OR UPLOAD FILES
+            </Text>
+            <View style={[styles.dividerLine, { backgroundColor: theme.colors.border }]} />
+          </View>
+        )}
 
         <SecureFileUpload
           files={files}
@@ -89,12 +247,8 @@ export default function EvidenceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scroll: {
-    flex: 1,
-  },
+  container: { flex: 1 },
+  scroll: { flex: 1 },
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
@@ -110,6 +264,84 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
 
+  // Camera Action Buttons
+  cameraActions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  cameraButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.lg,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1.5,
+    gap: spacing.xs,
+  },
+  cameraButtonTitle: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold as any,
+  },
+  cameraButtonSubtitle: {
+    fontSize: fontSize.xs,
+    textAlign: 'center',
+  },
+
+  // Captured Photos Grid
+  photosSection: {
+    marginBottom: spacing.lg,
+  },
+  sectionLabel: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.semibold as any,
+    marginBottom: spacing.sm,
+  },
+  photosGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  photoWrapper: {
+    position: 'relative',
+    width: 90,
+    height: 90,
+    borderRadius: borderRadius.md,
+    overflow: 'hidden',
+  },
+  photoThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  removeBtn: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // Divider
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    fontSize: fontSize.xs,
+    fontWeight: fontWeight.medium as any,
+    letterSpacing: 0.5,
+  },
+
+  // Footer
   footer: {
     position: 'absolute' as const,
     bottom: 0,
