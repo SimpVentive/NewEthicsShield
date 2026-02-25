@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 1,
     borderRadius: borderRadius.md,
-    fontSize: fontSize['2xl'],
+    fontSize: fontSize.sm,
     fontWeight: fontWeight.bold as any,
     textAlign: 'center',
     maxWidth: 56,
