@@ -18,45 +18,61 @@ interface Complaint {
 }
 
 export default function DashboardScreen() {
-  const { isAuthenticated,user,isLoading } = useAuth();
+  const { isAuthenticated, user, isLoading } = useAuth();
   const { t } = useLanguage();
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+
   const [selectedComplaint, setSelectedComplaint] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-  useEffect(() => {
-    if (isLoading) return;
 
-    if (!isAuthenticated || !user || user.role === 'admin') {
-      // Delay navigation to avoid crash
-      setTimeout(() => router.replace('/'), 0);
-    }
-  }, [isLoading, isAuthenticated, user]);
+  const userId = user?.id ?? "";
 
-  // Prevent screen from rendering briefly
-  if (isLoading || !isAuthenticated || !user) {
-    return null;
-  } 
-  const userId = user?.id || '';
-
+  // all hooks run every render
   const complaintsQuery = trpc.complaints.list.useQuery(
     { userId },
-    {
-      enabled: !!userId,
-    }
+    { enabled: !!userId }
   );
 
   const complaintDetailsQuery = trpc.complaints.get.useQuery(
-    { id: selectedComplaint! },
-    {
-      enabled: !!selectedComplaint,
-    }
+    { id: selectedComplaint ?? "" },
+    { enabled: !!selectedComplaint }
   );
-   useEffect(() => {
-  console.log("---- ANDROID DATA ----");
-  console.log(JSON.stringify(complaintDetailsQuery.data, null, 2));
-}, [complaintDetailsQuery.data]);
+
+  // redirect hook
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated || !user || user.role === "admin") {
+      router.replace("/");
+    }
+  }, [isLoading, isAuthenticated, user]);
+
+  // debugging hook
+  useEffect(() => {
+    console.log("---- ANDROID DATA ----");
+    console.log(JSON.stringify(complaintDetailsQuery.data, null, 2));
+  }, [complaintDetailsQuery.data]);
+
+  // 🔥 UNIFIED SCREEN RETURN  
+  // (NO early returns anywhere in the component)
+  if (isLoading || !isAuthenticated || !user) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  const complaints = complaintsQuery.data || [];
+
+  const groupedComplaints = {
+    pending: complaints.filter(c => c.status === "pending"),
+    investigating: complaints.filter(c => c.status === "under_investigation"),
+    resolved: complaints.filter(c => c.status === "resolved"),
+    closed: complaints.filter(c => c.status === "closed"),
+  };
+
 
   const handleViewComplaint = (complaintId: string) => {
     setSelectedComplaint(complaintId);
@@ -113,176 +129,183 @@ export default function DashboardScreen() {
     }
   };
 
-  const complaints = complaintsQuery.data || [];
 
-  const groupedComplaints = {
-    pending: complaints.filter(c => c.status === 'pending'),
-    investigating: complaints.filter(c => c.status === 'under_investigation'),
-    resolved: complaints.filter(c => c.status === 'resolved'),
-    closed: complaints.filter(c => c.status === 'closed'),
-  };
-
-  if (complaintsQuery.isLoading) {
-    return <Text>Loading...</Text>;
-  }
-
-  if (complaintsQuery.isError) {
-    return <Text>Error: {complaintsQuery.error.message}</Text>;
-  }
   return (
     <View style={[styles.container, { backgroundColor: '#f8fafc' }]}>
-      <View style={styles.header}>
-        <View>
-          <Text style={[styles.title, { color: '#0f172a' }]}>
-            {t.dashboard.title}
-          </Text>
-          <Text style={[styles.subtitle, { color: '#64748b' }]}>
-            {complaints.length} Active {t.dashboard.complaints}
-          </Text>
-        </View>
-      </View>
-
+      {/* LOADING UI */}
       {complaintsQuery.isLoading && (
         <View style={styles.loadingContainer}>
-          <Text style={[styles.loadingText, { color: theme.colors.mutedForeground }]}>
-            Loading complaints...
+          <Text style={styles.loadingText}>Loading complaints...</Text>
+        </View>
+      )}
+
+      {/* ERROR UI */}
+      {complaintsQuery.isError && (
+        <View style={styles.loadingContainer}>
+          <Text style={{ color: "red" }}>
+            Error: {complaintsQuery.error.message}
           </Text>
         </View>
       )}
 
-      {complaints.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <View
-            style={[
-              styles.emptyState,
-              {
-                backgroundColor: '#ffffff',
-                borderColor: '#e2e8f0',
-              },
-            ]}
-          >
-            <FileText size={48} color="#94a3b8" />
-            <Text
-              style={[
-                styles.emptyText,
-                { color: '#64748b' },
-              ]}
-            >
-              {t.dashboard.noComplaints}
-            </Text>
+      {/* EMPTY + LIST UI */}
+      {!complaintsQuery.isLoading && !complaintsQuery.isError && (
+        <>
+        
+          <View style={styles.header}>
+            <View>
+              <Text style={[styles.title, { color: '#0f172a' }]}>
+                {t.dashboard.title}
+              </Text>
+              <Text style={[styles.subtitle, { color: '#64748b' }]}>
+                {complaints.length} Active {t.dashboard.complaints}
+              </Text>
+            </View>
           </View>
-        </View>
-      ) : (
-        <ScrollView
-          horizontal
-          style={styles.boardScroll}
-          contentContainerStyle={[
-            styles.boardContent,
-          ]}
-          showsHorizontalScrollIndicator={false}
-        >
-          {Object.entries(groupedComplaints).map(([status, statusComplaints]) => {
-            const StatusIcon = getStatusIcon(status as Complaint['status']);
-            return (
-              <View key={status} style={styles.column}>
-                <View style={styles.columnHeader}>
-                  <View style={styles.columnHeaderLeft}>
-                    <StatusIcon size={18} color={getStatusColor(status as Complaint['status'])} />
-                    <Text style={[styles.columnTitle, { color: '#0f172a' }]}>
-                      {getStatusLabel(status as Complaint['status'])}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.countBadge,
-                      { backgroundColor: getStatusColor(status as Complaint['status']) + '20' },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.countText,
-                        { color: getStatusColor(status as Complaint['status']) },
-                      ]}
-                    >
-                      {statusComplaints.length}
-                    </Text>
-                  </View>
-                </View>
 
-                <ScrollView
-                  style={styles.cardsScroll}
-                  contentContainerStyle={styles.cardsContainer}
-                  showsVerticalScrollIndicator={false}
+          {complaintsQuery.isLoading && (
+            <View style={styles.loadingContainer}>
+              <Text style={[styles.loadingText, { color: theme.colors.mutedForeground }]}>
+                Loading complaints...
+              </Text>
+            </View>
+          )}
+
+          {complaints.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <View
+                style={[
+                  styles.emptyState,
+                  {
+                    backgroundColor: '#ffffff',
+                    borderColor: '#e2e8f0',
+                  },
+                ]}
+              >
+                <FileText size={48} color="#94a3b8" />
+                <Text
+                  style={[
+                    styles.emptyText,
+                    { color: '#64748b' },
+                  ]}
                 >
-                  {statusComplaints.map((complaint, index) => (
-                    <Pressable
-                      key={complaint.id}
-                      style={({ pressed }) => [
-                        styles.card,
-                        {
-                          backgroundColor: '#ffffff',
-                          borderLeftColor: getStatusColor(complaint.status),
-                          opacity: pressed ? 0.8 : 1,
-                          transform: pressed ? [{ scale: 0.98 }] : [{ scale: 1 }],
-                        },
-                      ]}
-                      onPress={() => handleViewComplaint(complaint.id)}
-                      testID={`complaint-${complaint.id}`}
-                    >
-                      <View style={styles.cardHeader}>
-                        <View style={styles.cardNumber}>
-                          <Text style={[styles.cardNumberText, { color: '#64748b' }]}>
-                            #{complaint.complaintId.toUpperCase()}
-                          </Text>
-                        </View>
+                  {t.dashboard.noComplaints}
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              style={styles.boardScroll}
+              contentContainerStyle={[
+                styles.boardContent,
+              ]}
+              showsHorizontalScrollIndicator={false}
+            >
+              {Object.entries(groupedComplaints).map(([status, statusComplaints]) => {
+                const StatusIcon = getStatusIcon(status as Complaint['status']);
+                return (
+                  <View key={status} style={styles.column}>
+                    <View style={styles.columnHeader}>
+                      <View style={styles.columnHeaderLeft}>
+                        <StatusIcon size={18} color={getStatusColor(status as Complaint['status'])} />
+                        <Text style={[styles.columnTitle, { color: '#0f172a' }]}>
+                          {getStatusLabel(status as Complaint['status'])}
+                        </Text>
                       </View>
-
-                      <Text
-                        style={[styles.cardTitle, { color: '#0f172a' }]}
-                        numberOfLines={2}
+                      <View
+                        style={[
+                          styles.countBadge,
+                          { backgroundColor: getStatusColor(status as Complaint['status']) + '20' },
+                        ]}
                       >
-                        {complaint.title}
-                      </Text>
-
-                      <View style={styles.cardMeta}>
-                        <View style={styles.metaItem}>
-                          <Calendar size={14} color="#64748b" />
-                          <Text style={[styles.metaText, { color: '#64748b' }]}>
-                            {complaint.date}
-                          </Text>
-                        </View>
-                        {complaint.evidence && (
-                          <View style={styles.metaItem}>
-                            <Tag size={14} color="#64748b" />
-                            <Text style={[styles.metaText, { color: '#64748b' }]}>
-                              Evidence
-                            </Text>
-                          </View>
-                        )}
-                      </View>
-
-                      <View style={styles.cardFooter}>
-                        <View
+                        <Text
                           style={[
-                            styles.priorityBadge,
-                            { backgroundColor: '#f1f5f9' },
+                            styles.countText,
+                            { color: getStatusColor(status as Complaint['status']) },
                           ]}
                         >
-                          <Text style={[styles.priorityText, { color: '#475569' }]}>
-                            Case #{index + 1}
-                          </Text>
-                        </View>
-                        <Eye size={18} color="#64748b" />
+                          {statusComplaints.length}
+                        </Text>
                       </View>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            );
-          })}
-        </ScrollView>
-      )}
+                    </View>
 
+                    <ScrollView
+                      style={styles.cardsScroll}
+                      contentContainerStyle={styles.cardsContainer}
+                      showsVerticalScrollIndicator={false}
+                    >
+                      {statusComplaints.map((complaint, index) => (
+                        <Pressable
+                          key={complaint.id}
+                          style={({ pressed }) => [
+                            styles.card,
+                            {
+                              backgroundColor: '#ffffff',
+                              borderLeftColor: getStatusColor(complaint.status),
+                              opacity: pressed ? 0.8 : 1,
+                              transform: pressed ? [{ scale: 0.98 }] : [{ scale: 1 }],
+                            },
+                          ]}
+                          onPress={() => handleViewComplaint(complaint.id)}
+                          testID={`complaint-${complaint.id}`}
+                        >
+                          <View style={styles.cardHeader}>
+                            <View style={styles.cardNumber}>
+                              <Text style={[styles.cardNumberText, { color: '#64748b' }]}>
+                                #{complaint.complaintId.toUpperCase()}
+                              </Text>
+                            </View>
+                          </View>
+
+                          <Text
+                            style={[styles.cardTitle, { color: '#0f172a' }]}
+                            numberOfLines={2}
+                          >
+                            {complaint.title}
+                          </Text>
+
+                          <View style={styles.cardMeta}>
+                            <View style={styles.metaItem}>
+                              <Calendar size={14} color="#64748b" />
+                              <Text style={[styles.metaText, { color: '#64748b' }]}>
+                                {complaint.date}
+                              </Text>
+                            </View>
+                            {complaint.evidence && (
+                              <View style={styles.metaItem}>
+                                <Tag size={14} color="#64748b" />
+                                <Text style={[styles.metaText, { color: '#64748b' }]}>
+                                  Evidence
+                                </Text>
+                              </View>
+                            )}
+                          </View>
+
+                          <View style={styles.cardFooter}>
+                            <View
+                              style={[
+                                styles.priorityBadge,
+                                { backgroundColor: '#f1f5f9' },
+                              ]}
+                            >
+                              <Text style={[styles.priorityText, { color: '#475569' }]}>
+                                Case #{index + 1}
+                              </Text>
+                            </View>
+                            <Eye size={18} color="#64748b" />
+                          </View>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          )}
+        </>
+      )}
+      
       <Modal
         visible={modalVisible}
         animationType="slide"
