@@ -14,11 +14,10 @@ export const generateAnnualReportProcedure = protectedProcedure
 
     const startDate = `${input.year}-01-01`;
     const endDate = `${input.year}-12-31`;
-
+    console.log(input.organizationId)
     const reportData = await repository.getAnnualReportData({
       startDate,
       endDate,
-      organizationId: input.organizationId,
     });
 
     return {

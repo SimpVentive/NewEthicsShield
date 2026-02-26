@@ -927,7 +927,7 @@ export class MySQLRepository {
     }>;
   }> {
     const mysql = getMySQL();
-    const orgId = params.organizationId || '00000000-0000-0000-0000-000000000001';
+    const orgId = params.organizationId || 'b2c88101-7e1b-4e72-afc8-52eb86a670ca';
 
     const orgResult = await mysql.queryOne<any>(
       `SELECT name, head_office_address FROM organizations WHERE id = ?`,

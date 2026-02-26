@@ -13,6 +13,9 @@ import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, FileText, Download, Send } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
+
 
 export default function AnnualReportScreen() {
   const router = useRouter();
@@ -34,19 +37,42 @@ export default function AnnualReportScreen() {
     refetch();
   };
 
+  
+
+  
   const handleDownloadPDF = async () => {
     try {
       const result = await exportPDFMutation.mutateAsync({ year: selectedYear });
-      
+
       if (Platform.OS === 'web') {
         const linkSource = `data:application/pdf;base64,${result}`;
         const downloadLink = document.createElement('a');
         downloadLink.href = linkSource;
         downloadLink.download = `Annual_POSH_Report_${selectedYear}.pdf`;
         downloadLink.click();
+        Alert.alert('Success', 'PDF downloaded successfully');
+        return;
       }
-      
-      Alert.alert('Success', 'PDF generated successfully');
+
+      const fileName = `Annual_POSH_Report_${selectedYear}.pdf`;
+      const fileUri = `${FileSystem.cacheDirectory}${fileName}`;
+
+      await FileSystem.writeAsStringAsync(fileUri, result, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      const isSharingAvailable = await Sharing.isAvailableAsync();
+      if (!isSharingAvailable) {
+        Alert.alert('Error', 'Sharing is not available on this device');
+        return;
+      }
+
+      await Sharing.shareAsync(fileUri, {
+        mimeType: 'application/pdf',
+        dialogTitle: `Save POSH Report ${selectedYear}`,
+        UTI: 'com.adobe.pdf',
+      });
+
     } catch (error) {
       console.error('PDF generation error:', error);
       Alert.alert('Error', 'Failed to generate PDF. Please try again.');
