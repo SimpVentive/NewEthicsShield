@@ -43,17 +43,18 @@ export default function DashboardScreen() {
   // redirect hook
   useEffect(() => {
     if (isLoading) return;
-    if (!isAuthenticated || !user || user.role === "admin") {
-      router.replace("/");
+
+    if (!isAuthenticated || !user || user.role === 'admin') {
+      // Delay navigation to avoid crash
+      setTimeout(() => router.replace('/'), 0);
     }
   }, [isLoading, isAuthenticated, user]);
 
-  // debugging hook
-  useEffect(() => {
-    console.log("---- ANDROID DATA ----");
-    console.log(JSON.stringify(complaintDetailsQuery.data, null, 2));
-  }, [complaintDetailsQuery.data]);
-
+  // Prevent screen from rendering briefly
+  if (isLoading || !isAuthenticated || !user) {
+    return null;
+  }
+  
   // 🔥 UNIFIED SCREEN RETURN  
   // (NO early returns anywhere in the component)
   if (isLoading || !isAuthenticated || !user) {

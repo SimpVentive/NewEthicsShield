@@ -75,7 +75,7 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
           <Video size={28} color={theme.colors.primary} />
           <View style={styles.headerText}>
             <Text style={[styles.title, { color: theme.colors.foreground }]}>
-              {trainingType === 'posh' ? 'Ethics Training Video' : 'Safety Training Video'}
+              {trainingType === 'posh' ? 'Ethics Policy Training Video' : trainingType === 'safety' ? 'Safety Policy Training Video' : trainingType === 'gifts-hospitality' ? 'Gifts & Hospitality Policy Training Video' : trainingType === 'whistle-blower' ? 'Whistle Blower Policy Training Video' : 'Code of Conduct Training Video'}
             </Text>
             <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
               Watch the complete training to proceed to the quiz
@@ -91,10 +91,10 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
         
         <View style={styles.videoInfo}>
           <Text style={[styles.videoTitle, { color: theme.colors.foreground }]}>
-            Complete Ethics Training Course
+            Complete {trainingType === 'posh' ? 'Ethics Policy Training ' : trainingType === 'safety' ? 'Safety Policy Training ' : trainingType === 'gifts-hospitality' ? 'Gifts & Hospitality Policy Training ' : trainingType === 'whistle-blower' ? 'Whistle Blower Policy Training ' : 'Code of Conduct Training '} Course
           </Text>
           <Text style={[styles.videoDuration, { color: theme.colors.mutedForeground }]}>
-            Duration: ~15 minutes
+            Duration: ~{learningQuery?.data?.durationMinutes} minutes
           </Text>
         </View>
 
@@ -116,7 +116,7 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
         )}
       </View>
 
-      <View style={styles.modulesSection}>
+      {/* <View style={styles.modulesSection}>
         <Text style={[styles.sectionTitle, { color: theme.colors.foreground }]}>
           Course Modules
         </Text>
@@ -143,12 +143,7 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
             </Text>
           </View>
         ))}
-      </View>
-      <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
-        <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
-          Please Login to access quiz and certification.
-        </Text>
-      </View>
+      </View> */}
       <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
         <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
           💡 After watching the training video, proceed to the Quiz tab to test your understanding and earn your certification.
