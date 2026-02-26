@@ -208,24 +208,42 @@ export default function ReportsAnalytics() {
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Top Categories</Text>
-            {ceoData?.departmentCases.slice(0, 5).map((category: any, index: number) => (
-              <View key={index} style={styles.categoryCard}>
-                <View style={styles.categoryInfo}>
-                  <Text style={styles.categoryName}>{category.department}</Text>
-                  <Text style={styles.categoryCount}>{category.count} cases</Text>
-                </View>
-                <View style={styles.categoryBar}>
-                  <View
-                    style={[
-                      styles.categoryBarFill,
-                      {
-                        width: `${Math.min((Number(category.count) / Math.max(ceoData?.metrics.totalCases || 1, 1)) * 100, 100)}%`,
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
-            ))}
+            {ceoData?.departmentCases
+              ?.slice(0, 5)
+              ?.map((category: any, index: number) => {
+                const dept = JSON.parse(category.department || "[]");
+                return (
+                  <View key={index} style={styles.categoryCard}>
+                    <View style={styles.categoryInfo}>
+                      <Text style={styles.categoryName}>
+                        {dept?.[0]?.name ?? "No Department"}
+                      </Text>
+
+                      <Text style={styles.categoryCount}>
+                        {category.count} cases
+                      </Text>
+                    </View>
+
+                    <View style={styles.categoryBar}>
+                      <View
+                        style={[
+                          styles.categoryBarFill,
+                          {
+                            width: `${
+                              Math.min(
+                                (Number(category.count) /
+                                  Math.max(ceoData?.metrics.totalCases || 1, 1)) *
+                                  100,
+                                100
+                              )
+                            }%`,
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                );
+              })}
           </View>
         </ScrollView>
       )}
