@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { documentDirectory, createDownloadResumable } from 'expo-file-system';
+//import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import {
   View,
   Text,
@@ -9,15 +10,18 @@ import {
   TextInput,
   ActivityIndicator,
   Platform,
+  Alert,
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Search, File, FileText, Image, Calendar, User, Download } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import * as FileSystem from "expo-file-system/legacy";
 
 export default function Documents() {
   const router = useRouter();
   const [searchText, setSearchText] = useState('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const { data, isLoading } = trpc.admin.documents.listDocuments.useQuery({
     page: 1,
@@ -26,8 +30,6 @@ export default function Documents() {
 
   const filteredDocuments = data?.documents.filter((doc) =>
     doc.fileName.toLowerCase().includes(searchText.toLowerCase())
-  // ||
-    //doc.category.toLowerCase().includes(searchText.toLowerCase())
   );
 
   const getFileIcon = (fileType: string) => {
@@ -42,60 +44,67 @@ export default function Documents() {
     return (bytes / 1048576).toFixed(1) + ' MB';
   };
 
+  const getMimeType = (fileName: string): string => {
+    const ext = fileName.split('.').pop()?.toLowerCase();
+    const mimeTypes: Record<string, string> = {
+      pdf: 'application/pdf',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      gif: 'image/gif',
+      doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xls: 'application/vnd.ms-excel',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      txt: 'text/plain',
+    };
+    return mimeTypes[ext ?? ''] ?? 'application/octet-stream';
+  };
+
+  
+
   const downloadFile = async (url: string, fileName: string) => {
     try {
-      if (Platform.OS === 'web') {
-        // ---------------------------------------
-        // WEB DOWNLOAD METHOD
-        // ---------------------------------------
+      // Web
+      if (Platform.OS === "web") {
         const response = await fetch(url);
         const blob = await response.blob();
-        const blobUrl = window.URL.createObjectURL(blob);
-
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(blobUrl);
-
-        return { success: true, path: blobUrl };
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        link.click();
+        return { success: true };
       }
 
-      // ---------------------------------------
-      // MOBILE (iOS + Android)
-      // ---------------------------------------
-      if (!documentDirectory) {
-        throw new Error('Document directory not available');
+      // Android + iOS — Expo Go compatible
+      const fileUri = FileSystem.cacheDirectory + fileName;
+
+      const downloaded = await FileSystem.downloadAsync(url, fileUri);
+      if (!downloaded || !downloaded.uri) {
+        throw new Error("Failed to download file");
       }
-      const fileUri = documentDirectory + fileName;
 
-      const downloadResumable = createDownloadResumable(
-        url,
-        fileUri
-      );
-
-      const result = await downloadResumable.downloadAsync();
-      if (!result) {
-        throw new Error('Download failed');
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(downloaded.uri, {
+          mimeType: getMimeType(fileName),
+        });
       }
-      const { uri } = result;
 
-      return { success: true, path: uri };
+      return { success: true, path: downloaded.uri };
     } catch (error: any) {
-      console.log('File download error:', error);
+      console.log("Download error:", error);
       return { success: false, error: error.message };
     }
-  }
-  const handleDownload = async (url: string, fileName: string) => {
+  };
 
+  const handleDownload = async (id: string, url: string, fileName: string) => {
+    setDownloadingId(id);
     const result = await downloadFile(url, fileName);
+    setDownloadingId(null);
 
-    if (result.success) {
-      alert("Downloaded: " + result.path);
-    } else {
-      alert("Failed: " + result.error);
+    if (!result.success) {
+      Alert.alert('Download Failed', result.error ?? 'An unknown error occurred.');
     }
   };
 
@@ -155,6 +164,7 @@ export default function Documents() {
           <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
             {filteredDocuments?.map((doc) => {
               const FileIcon = getFileIcon(doc.fileType);
+              const isDownloading = downloadingId === doc.id;
 
               return (
                 <View key={doc.id} style={styles.docCard}>
@@ -162,7 +172,6 @@ export default function Documents() {
                     <FileIcon size={24} color="#1e3a8a" />
                     <View style={styles.docHeaderText}>
                       <Text style={styles.docFileName}>{doc.fileName}</Text>
-                      {/* <Text style={styles.docCategory}>{doc.category}</Text> */}
                     </View>
                     {doc.isAdmissible && (
                       <View style={styles.admissibleBadge}>
@@ -187,8 +196,17 @@ export default function Documents() {
                   <View style={styles.docFooter}>
                     <Text style={styles.fileSize}>{formatFileSize(doc.fileSize)}</Text>
                     <Text style={styles.caseId}>{doc.caseId}</Text>
-                    <TouchableOpacity style={styles.downloadButton} activeOpacity={0.7} onPress={() => handleDownload(doc.filePath, doc.fileName)}>
-                      <Download size={16} color="#1e3a8a" />
+                    <TouchableOpacity
+                      style={styles.downloadButton}
+                      activeOpacity={0.7}
+                      disabled={isDownloading}
+                      onPress={() => handleDownload(doc.id, doc.filePath, doc.fileName)}
+                    >
+                      {isDownloading ? (
+                        <ActivityIndicator size="small" color="#1e3a8a" />
+                      ) : (
+                        <Download size={16} color="#1e3a8a" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -294,11 +312,6 @@ const styles = StyleSheet.create({
     fontWeight: '600' as any,
     color: '#111827',
   },
-  docCategory: {
-    fontSize: 12,
-    color: '#6b7280',
-    marginTop: 2,
-  },
   admissibleBadge: {
     backgroundColor: '#10b98115',
     paddingHorizontal: 8,
@@ -340,6 +353,10 @@ const styles = StyleSheet.create({
   },
   downloadButton: {
     padding: 4,
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyState: {
     flex: 1,

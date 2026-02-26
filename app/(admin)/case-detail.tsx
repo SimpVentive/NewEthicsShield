@@ -903,7 +903,7 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
                           {trainer.organization_name || 'Independent Trainer'}
                         </Text>
                       </View>
-                      {trainer.background_verified && (
+                      {!!trainer.background_verified && (
                         <View style={{ backgroundColor: '#d1fae5', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
                           <Text style={{ fontSize: 10, color: '#059669', fontWeight: '600' }}>Verified</Text>
                         </View>
@@ -915,7 +915,7 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
                         <Briefcase size={12} color="#6b7280" />
                         <Text style={{ fontSize: 11, color: '#6b7280' }}>{trainer.experience_years} yrs exp</Text>
                       </View>
-                      {(trainer.city || trainer.state) && (
+                      {!!(trainer.city || trainer.state) && (
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                           <MapPin size={12} color="#6b7280" />
                           <Text style={{ fontSize: 11, color: '#6b7280' }}>
@@ -926,7 +926,8 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                         <Star size={12} color="#f59e0b" fill="#f59e0b" />
                         <Text style={{ fontSize: 11, color: '#6b7280' }}>
-                          {trainer.average_rating?.toFixed(1) || '0.0'} ({trainer.total_reviews || 0})
+                          {(Number(trainer.average_rating) || 0).toFixed(1)}
+                          {trainer.total_reviews > 0 ? ` (${trainer.total_reviews})` : ''}
                         </Text>
                       </View>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -935,7 +936,7 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
                       </View>
                     </View>
                     
-                    {trainer.specializations && trainer.specializations.length > 0 && (
+                    {!!(trainer.specializations && trainer.specializations.length > 0) && (
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                         {trainer.specializations.slice(0, 3).map((spec: string, idx: number) => (
                           <View key={idx} style={{ backgroundColor: '#e0e7ff', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>

@@ -35,8 +35,35 @@ export const listTrainersProcedure = protectedProcedure
       const whereConditions: string[] = [];
       const params: unknown[] = [];
 
+      // ---------------------------
+      // SAFE JSON PARSER
+      // ---------------------------
+      function safeJSON(value: unknown, fallback: any = []) {
+        try {
+          if (!value) return fallback;
+
+          if (typeof value === "string") {
+            try {
+              return JSON.parse(value);
+            } catch {
+              // convert non-JSON "ABCD" → ["ABCD"]
+              return [value];
+            }
+          }
+          return value;
+        } catch {
+          return fallback;
+        }
+      }
+
+      // ---------------------------
+      // APPLY FILTERS
+      // ---------------------------
+
       if (filters.search) {
-        whereConditions.push('(name LIKE ? OR email LIKE ? OR organization_name LIKE ? OR city LIKE ? OR state LIKE ?)');
+        whereConditions.push(
+          '(name LIKE ? OR email LIKE ? OR organization_name LIKE ? OR city LIKE ? OR state LIKE ?)'
+        );
         const searchTerm = `%${filters.search}%`;
         params.push(searchTerm, searchTerm, searchTerm, searchTerm, searchTerm);
       }
@@ -81,25 +108,46 @@ export const listTrainersProcedure = protectedProcedure
         params.push(filters.status);
       }
 
-      if (filters.specializations && filters.specializations.length > 0) {
-        const specConditions = filters.specializations.map(() => 'JSON_CONTAINS(specializations, ?)').join(' OR ');
+      if (filters.specializations?.length) {
+        const specConditions = filters.specializations
+          .map(() => 'JSON_CONTAINS(specializations, ?)')
+          .join(' OR ');
+
         whereConditions.push(`(${specConditions})`);
-        filters.specializations.forEach((spec: string) => params.push(JSON.stringify(spec)));
+
+        filters.specializations.forEach((spec: string) =>
+          params.push(JSON.stringify(spec))
+        );
       }
 
-      if (filters.languages && filters.languages.length > 0) {
-        const langConditions = filters.languages.map(() => 'JSON_CONTAINS(languages_known, ?)').join(' OR ');
+      if (filters.languages?.length) {
+        const langConditions = filters.languages
+          .map(() => 'JSON_CONTAINS(languages_known, ?)')
+          .join(' OR ');
+
         whereConditions.push(`(${langConditions})`);
-        filters.languages.forEach((lang: string) => params.push(JSON.stringify(lang)));
+
+        filters.languages.forEach((lang: string) =>
+          params.push(JSON.stringify(lang))
+        );
       }
 
-      const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
+      const whereClause =
+        whereConditions.length > 0
+          ? `WHERE ${whereConditions.join(' AND ')}`
+          : '';
 
+      // ---------------------------
+      // COUNT QUERY
+      // ---------------------------
       const countResult = await mysql.queryOne<{ total: number }>(
-        `SELECT COUNT(*) as total FROM posh_trainers ${whereClause}`,
+        `SELECT COUNT(*) AS total FROM posh_trainers ${whereClause}`,
         params
       );
 
+      // ---------------------------
+      // MAIN QUERY
+      // ---------------------------
       const trainers = await mysql.query(
         `SELECT 
           id, name, email, phone, gender, date_of_birth,
@@ -111,21 +159,26 @@ export const listTrainersProcedure = protectedProcedure
           preferred_regions, average_rating, total_reviews,
           background_verified, profile_photo_url, bio,
           linkedin_url, status, created_at, updated_at
-        FROM posh_trainers 
+        FROM posh_trainers
         ${whereClause}
         ORDER BY average_rating DESC, experience_years DESC
         LIMIT ? OFFSET ?`,
         [...params, limit, offset]
       );
 
-      const formattedTrainers = trainers.map((trainer: Record<string, unknown>) => ({
-        ...trainer,
-        certifications: trainer.certifications ? JSON.parse(trainer.certifications as string) : [],
-        specializations: trainer.specializations ? JSON.parse(trainer.specializations as string) : [],
-        industries_served: trainer.industries_served ? JSON.parse(trainer.industries_served as string) : [],
-        languages_known: trainer.languages_known ? JSON.parse(trainer.languages_known as string) : [],
-        preferred_regions: trainer.preferred_regions ? JSON.parse(trainer.preferred_regions as string) : [],
-      }));
+      // ---------------------------
+      // SAFE JSON FORMATTER
+      // ---------------------------
+      const formattedTrainers = trainers.map(
+        (trainer: Record<string, unknown>) => ({
+          ...trainer,
+          certifications: safeJSON(trainer.certifications),
+          specializations: safeJSON(trainer.specializations),
+          industries_served: safeJSON(trainer.industries_served),
+          languages_known: safeJSON(trainer.languages_known),
+          preferred_regions: safeJSON(trainer.preferred_regions),
+        })
+      );
 
       return {
         success: true,
@@ -139,10 +192,21 @@ export const listTrainersProcedure = protectedProcedure
       };
     } catch (error) {
       console.error('[Admin] Error listing trainers:', error);
-      throw new Error(error instanceof Error ? error.message : 'Failed to list trainers');
+      throw new Error(
+        error instanceof Error ? error.message : 'Failed to list trainers'
+      );
     }
   });
 
+      const safeParseJSON = <T = unknown,>(val: unknown, fallback: T): T => {
+        if (!val) return fallback;
+        try {
+          const parsed = JSON.parse(val as string);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      };
 export const searchTrainersForCommitteeProcedure = protectedProcedure
   .input(
     z.object({
@@ -176,13 +240,13 @@ export const searchTrainersForCommitteeProcedure = protectedProcedure
       }
 
       if (input.state) {
-        whereConditions.push('state = ?');
-        params.push(input.state);
+        whereConditions.push('state LIKE ?');
+        params.push(`%${input.state}%`);
       }
 
       if (input.city) {
-        whereConditions.push('city = ?');
-        params.push(input.city);
+        whereConditions.push('city LIKE ?');
+        params.push(`%${input.city}%`);
       }
 
       if (input.minExperience !== undefined) {
@@ -211,11 +275,10 @@ export const searchTrainersForCommitteeProcedure = protectedProcedure
         LIMIT ?`,
         [...params, input.limit]
       );
-
       const formattedTrainers = trainers.map((trainer: Record<string, unknown>) => ({
         ...trainer,
-        specializations: trainer.specializations ? JSON.parse(trainer.specializations as string) : [],
-        languages_known: trainer.languages_known ? JSON.parse(trainer.languages_known as string) : [],
+        specializations: safeParseJSON(trainer.specializations),
+        languages_known: safeParseJSON(trainer.languages_known),
       }));
 
       return {

@@ -401,7 +401,7 @@ export default function TrainersManagement() {
             onPress={() => setShowFilterModal(true)}
           >
             <Filter size={18} color={activeFiltersCount > 0 ? '#ffffff' : '#1e3a8a'} />
-            {activeFiltersCount > 0 && (
+            {!!activeFiltersCount && (
               <View style={styles.filterBadge}>
                 <Text style={styles.filterBadgeText}>{activeFiltersCount}</Text>
               </View>
@@ -483,15 +483,15 @@ export default function TrainersManagement() {
                   <Mail size={14} color="#6b7280" />
                   <Text style={styles.detailText}>{trainer.email}</Text>
                 </View>
-                
-                {trainer.phone && (
+
+                {!!trainer.phone && (
                   <View style={styles.detailRow}>
                     <Phone size={14} color="#6b7280" />
                     <Text style={styles.detailText}>{trainer.phone}</Text>
                   </View>
                 )}
 
-                {(trainer.city || trainer.state) && (
+                {!!(trainer.city || trainer.state) && (
                   <View style={styles.detailRow}>
                     <MapPin size={14} color="#6b7280" />
                     <Text style={styles.detailText}>
@@ -515,29 +515,29 @@ export default function TrainersManagement() {
                   </View>
                 </View>
 
-                {trainer.specializations && trainer.specializations.length > 0 && (
+                {!!(trainer.specializations && trainer.specializations.length > 0) && (
                   <View style={styles.tagsContainer}>
                     {trainer.specializations.slice(0, 3).map((spec, index) => (
                       <View key={index} style={styles.tag}>
                         <Text style={styles.tagText}>{spec}</Text>
                       </View>
                     ))}
-                    {trainer.specializations.length > 3 && (
+                    {trainer.specializations.length > 3 ? (
                       <View style={styles.tag}>
                         <Text style={styles.tagText}>+{trainer.specializations.length - 3}</Text>
                       </View>
-                    )}
+                    ) : null}
                   </View>
                 )}
 
                 <View style={styles.cardFooter}>
                   <View style={styles.footerBadges}>
-                    {trainer.background_verified && (
+                    {trainer.background_verified ? (
                       <View style={styles.verifiedBadge}>
                         <CheckCircle size={12} color="#10b981" />
                         <Text style={styles.verifiedText}>Verified</Text>
                       </View>
-                    )}
+                    ) : null}
                     <View style={[
                       styles.availabilityBadge,
                       { backgroundColor: trainer.is_available ? '#d1fae5' : '#fee2e2' }
@@ -556,7 +556,7 @@ export default function TrainersManagement() {
           );
         })}
 
-        {trainersQuery.data?.pagination && (
+        {!!trainersQuery.data?.pagination && (
           <View style={styles.paginationInfo}>
             <Text style={styles.paginationText}>
               Showing {trainers.length} of {trainersQuery.data.pagination.total} trainers
