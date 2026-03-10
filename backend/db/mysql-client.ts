@@ -71,7 +71,7 @@ export class MySQLClient {
       console.log(`[MySQL] Pool size: ${this.config.connectionLimit}`);
     } catch (error) {
       console.error('[MySQL] Connection error:', error);
-      throw new Error(`Failed to connect to MySQL: ${error}`);
+      throw new Error(`Failed to connect to MySQL: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -128,7 +128,7 @@ export class MySQLClient {
   ): Promise<mysql.ResultSetHeader> {
     const pool = this.getPool();
     try {
-      const [result] = await pool.execute(sql, params);
+      const [result] = await pool.execute(sql, params as any);
       return result as mysql.ResultSetHeader;
     } catch (error) {
       console.error('[MySQL] Execute error:', error);
