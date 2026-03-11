@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable,Image } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { 
-  Shield, 
   Lock, 
   Users, 
   ShoppingBag, 
@@ -13,7 +11,6 @@ import {
   CheckCircle,
   Eye,
   Clock,
-  Activity,
   FileText,
   GraduationCap
 } from 'lucide-react-native';
@@ -71,7 +68,6 @@ export default function LandingScreen() {
   
   const { isAuthenticated,user,isLoading } = useAuth();
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [employeeModalVisible, setEmployeeModalVisible] = useState(false);
@@ -86,7 +82,7 @@ export default function LandingScreen() {
       if (isAuthenticated && user?.role == 'user') {
         router.replace('/welcome' as any);
       }
-  }, [isLoading, isAuthenticated, user]);
+  }, [isLoading, isAuthenticated, user, router]);
   const handleRaiseComplaint = () => {
     console.log('Raise complaint clicked');
     setShowRoleSelection(true);
@@ -122,10 +118,8 @@ export default function LandingScreen() {
       style={{
         flex: 1,
         backgroundColor: '#1e3a8a',
-        paddingTop: insets.top,
-        paddingBottom: insets.bottom, // ⭐ Important for Android button navigation
       }}
-      edges={['top', 'bottom']} // ensures Android button-nav space is added
+      edges={['top', 'bottom']}
     >
     <View style={[styles.container, { backgroundColor: '#1e3a8a' }]}>
       <ScrollView

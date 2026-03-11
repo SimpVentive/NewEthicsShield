@@ -1,30 +1,28 @@
 import { createTRPCReact } from "@trpc/react-query";
 import { httpLink } from "@trpc/client";
-import type { AppRouter } from "@/backend/trpc/app-router";
+import type { AppRouter } from "@/types/trpc-router";
 import superjson from "superjson";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const trpc = createTRPCReact<AppRouter>();
+
+const PRODUCTION_API_URL = 'https://apitesting.ethicsshield.in';
 
 const getBaseUrl = () => {
   const configuredUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
   
   if (configuredUrl && configuredUrl.trim() !== '') {
     const url = configuredUrl.trim();
-    console.log('[tRPC] ✓ Using configured API base URL:', url);
-    return url;
+    const isRorkDevUrl = url.includes('rorktest.dev') || url.includes('rork.app');
+    if (!isRorkDevUrl) {
+      console.log('[tRPC] ✓ Using configured API base URL:', url);
+      return url;
+    }
+    console.log('[tRPC] ⚠️ Configured URL is Rork preview URL, using production API instead');
   }
 
-  if (typeof window !== 'undefined' && window.location) {
-    const origin = window.location.origin;
-    console.log('[tRPC] ⚠️  EXPO_PUBLIC_RORK_API_BASE_URL not set in .env');
-    console.log('[tRPC] → Using window.location.origin:', origin);
-    return origin;
-  }
-
-  const productionUrl = 'https://apitesting.ethicsshield.in';
-  console.log('[tRPC] ⚠️  Using production API URL:', productionUrl);
-  return productionUrl;
+  console.log('[tRPC] ✓ Using production API URL:', PRODUCTION_API_URL);
+  return PRODUCTION_API_URL;
 };
 
 export const baseUrl = getBaseUrl();

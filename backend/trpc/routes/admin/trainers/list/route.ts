@@ -277,8 +277,8 @@ export const searchTrainersForCommitteeProcedure = protectedProcedure
       );
       const formattedTrainers = trainers.map((trainer: Record<string, unknown>) => ({
         ...trainer,
-        specializations: safeParseJSON(trainer.specializations),
-        languages_known: safeParseJSON(trainer.languages_known),
+        specializations: safeParseJSON(trainer.specializations, []),
+        languages_known: safeParseJSON(trainer.languages_known, []),
       }));
 
       return {

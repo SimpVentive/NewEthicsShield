@@ -2,9 +2,12 @@ import React, { useEffect } from 'react';
 import {
   Modal as RNModal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
+  KeyboardAvoidingView,
+  Platform,
   type ModalProps as RNModalProps,
 } from 'react-native';
 import { X } from 'lucide-react-native';
@@ -53,49 +56,62 @@ export function Modal({
       onRequestClose={onClose}
       accessibilityViewIsModal
     >
-      <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable
-          style={[
-            styles.content,
-            sizeStyles[size],
-            {
-              backgroundColor: theme.colors.card,
-              borderColor: theme.colors.border,
-              borderWidth: theme.isHighContrast ? 2 : 0,
-            },
-            shadows.xl,
-          ]}
-          onPress={(e) => e.stopPropagation()}
-        >
-          <View style={styles.header}>
-            {title && (
-              <Text
-                style={[
-                  styles.title,
-                  {
-                    color: theme.colors.cardForeground,
-                    fontWeight: fontWeight.bold,
-                  },
-                ]}
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoid}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <Pressable style={styles.overlay} onPress={onClose}>
+          <Pressable
+            style={[
+              styles.content,
+              sizeStyles[size],
+              {
+                backgroundColor: theme.colors.card,
+                borderColor: theme.colors.border,
+                borderWidth: theme.isHighContrast ? 2 : 0,
+              },
+              shadows.xl,
+            ]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.header}>
+              {title && (
+                <Text
+                  style={[
+                    styles.title,
+                    {
+                      color: theme.colors.cardForeground,
+                      fontWeight: fontWeight.bold,
+                    },
+                  ]}
+                >
+                  {title}
+                </Text>
+              )}
+              <Pressable
+                onPress={onClose}
+                style={styles.closeButton}
+                accessibilityLabel="Close modal"
+                accessibilityRole="button"
               >
-                {title}
-              </Text>
-            )}
-            <Pressable
-              onPress={onClose}
-              style={styles.closeButton}
-              accessibilityLabel="Close modal"
-              accessibilityRole="button"
+                <X size={24} color={theme.colors.foreground} />
+              </Pressable>
+            </View>
+
+            <ScrollView
+              style={styles.bodyScroll}
+              contentContainerStyle={styles.body}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+              keyboardShouldPersistTaps="handled"
             >
-              <X size={24} color={theme.colors.foreground} />
-            </Pressable>
-          </View>
+              {children}
+            </ScrollView>
 
-          <View style={styles.body}>{children}</View>
-
-          {footer && <View style={styles.footer}>{footer}</View>}
+            {footer && <View style={styles.footer}>{footer}</View>}
+          </Pressable>
         </Pressable>
-      </Pressable>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }
@@ -189,6 +205,12 @@ const styles = StyleSheet.create({
   closeButton: {
     padding: spacing.xs,
     marginLeft: spacing.md,
+  },
+  keyboardAvoid: {
+    flex: 1,
+  },
+  bodyScroll: {
+    maxHeight: 500,
   },
   body: {
     padding: spacing.lg,
