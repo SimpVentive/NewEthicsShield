@@ -496,11 +496,11 @@ export const createComplaintProcedure = userProcedure
       
       // Format email content
       const emailHtml = formatComplaintEmail(input, complaintId);
-      
+      const recipients = process.env.SMTP_TO ? process.env.SMTP_TO.split(',').map(email => email.trim()) : [];
       // Email configuration
       const mailOptions = {
         from: process.env.SMTP_FROM || process.env.SMTP_USER,
-        to: process.env.SMTP_TO,
+        to: recipients,
         subject: `🚨 New Complaint Submission - ${complaintId}`,
         html: emailHtml,
         // Add text version for better compatibility
