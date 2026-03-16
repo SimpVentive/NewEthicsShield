@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
-import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react-native';
+import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle, ChevronRight, Award } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/auth-store';
@@ -19,9 +19,19 @@ type QuizState = 'start' | 'in-progress' | 'completed' | 'review';
 
 interface QuizTabProps {
   trainingType: string;
+  onNavigateToPolicy?: (policyId: string) => void;
+  onRefreshProgress?: () => void;
 }
 
-export default function QuizTab({ trainingType }: QuizTabProps) {
+const POLICY_LABELS: Record<string, string> = {
+  'posh': 'POSH Policy',
+  'safety': 'Safety Policy',
+  'code-of-conduct': 'Code of Conduct',
+  'gifts-hospitality': 'Gifts & Hospitality',
+  'whistle-blower': 'Whistle Blower',
+};
+
+export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshProgress }: QuizTabProps) {
   const { isAuthenticated, user, isLoading } = useAuth();
   const router = useRouter();
   const { theme } = useTheme();
@@ -30,13 +40,21 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [timeRemaining, setTimeRemaining] = useState<number>(600);
   const [score, setScore] = useState<number>(0);
-  useEffect(() => {
-    if (isLoading) return; // wait for Auth to initialize
+  const [submissionResult, setSubmissionResult] = useState<{
+    policyName?: string;
+    nextPolicyId?: string | null;
+    nextPolicyLabel?: string | null;
+    allPoliciesPassed?: boolean;
+    passed?: boolean;
+  } | null>(null);
 
-    if (!isAuthenticated || !user || user.role == 'admin') {
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated || !user || user.role === 'admin') {
       router.replace('/');
     }
-  }, [isLoading, isAuthenticated, user]);
+  }, [isLoading, isAuthenticated, user, router]);
+
   const questionsQuery = trpc.learning.getQuizQuestions.useQuery(
     { trainingType },
     {
@@ -53,128 +71,79 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
       console.log('[Quiz] Questions loaded, source:', questionsQuery.data.source ?? 'unknown', ', count:', questionsQuery.data.questions?.length);
     }
   }, [questionsQuery.error, questionsQuery.data]);
+
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 
-  const passThreshold = 70;
+  const passThreshold = 80;
 
   const safetyQuestions: Question[] = [
     {
       id: '1',
       question: 'At what height must fall protection be used?',
-      options: [
-        'Above 4 feet',
-        'Above 6 feet',
-        'Above 10 feet',
-        'Only above 20 feet',
-      ],
+      options: ['Above 4 feet', 'Above 6 feet', 'Above 10 feet', 'Only above 20 feet'],
       correctAnswer: 1,
       explanation: 'OSHA requires fall protection for workers at heights of 6 feet or more in general industry.',
     },
     {
       id: '2',
       question: 'What does LOTO stand for?',
-      options: [
-        'Leave On, Tag Out',
-        'Lockout/Tagout',
-        'Lock Only, Tag Optional',
-        'Load Out, Test Out',
-      ],
+      options: ['Leave On, Tag Out', 'Lockout/Tagout', 'Lock Only, Tag Optional', 'Load Out, Test Out'],
       correctAnswer: 1,
       explanation: 'LOTO stands for Lockout/Tagout, a safety procedure to ensure equipment is properly shut off and cannot be started up before maintenance.',
     },
     {
       id: '3',
       question: 'Which is required PPE in most construction zones?',
-      options: [
-        'Only gloves',
-        'Hard hat, safety glasses, and steel-toed boots',
-        'Just safety glasses',
-        'No PPE needed if experienced',
-      ],
+      options: ['Only gloves', 'Hard hat, safety glasses, and steel-toed boots', 'Just safety glasses', 'No PPE needed if experienced'],
       correctAnswer: 1,
       explanation: 'Hard hats, safety glasses, and steel-toed boots are standard required PPE on most construction sites.',
     },
     {
       id: '4',
       question: 'At what noise level is hearing protection required?',
-      options: [
-        '70 decibels',
-        '75 decibels',
-        '85 decibels',
-        '100 decibels',
-      ],
+      options: ['70 decibels', '75 decibels', '85 decibels', '100 decibels'],
       correctAnswer: 2,
       explanation: 'OSHA requires hearing protection when noise levels exceed 85 decibels for an 8-hour shift.',
     },
     {
       id: '5',
       question: 'What should you do if you find a damaged ladder?',
-      options: [
-        'Use it carefully',
-        'Report it and tag it out of service',
-        'Fix it yourself',
-        'Only use it for light work',
-      ],
+      options: ['Use it carefully', 'Report it and tag it out of service', 'Fix it yourself', 'Only use it for light work'],
       correctAnswer: 1,
       explanation: 'Damaged equipment should be immediately reported and removed from service to prevent accidents.',
     },
     {
       id: '6',
       question: 'How often should fire extinguishers be inspected?',
-      options: [
-        'Weekly',
-        'Monthly',
-        'Annually',
-        'Only when used',
-      ],
+      options: ['Weekly', 'Monthly', 'Annually', 'Only when used'],
       correctAnswer: 1,
       explanation: 'Fire extinguishers must be visually inspected monthly and professionally serviced annually.',
     },
     {
       id: '7',
       question: 'What is the "Stop Work Authority"?',
-      options: [
-        'Only supervisors can stop work',
-        'Anyone can stop work if they see unsafe conditions',
-        'Work can only be stopped by safety officers',
-        'Work cannot be stopped once started',
-      ],
+      options: ['Only supervisors can stop work', 'Anyone can stop work if they see unsafe conditions', 'Work can only be stopped by safety officers', 'Work cannot be stopped once started'],
       correctAnswer: 1,
       explanation: 'Stop Work Authority means any employee has the right and responsibility to stop work if they observe unsafe conditions.',
     },
     {
       id: '8',
       question: 'When must a hot work permit be obtained?',
-      options: [
-        'Never needed',
-        'For any welding, cutting, or flame-producing work',
-        'Only for outdoor work',
-        'Only in specific zones',
-      ],
+      options: ['Never needed', 'For any welding, cutting, or flame-producing work', 'Only for outdoor work', 'Only in specific zones'],
       correctAnswer: 1,
       explanation: 'Hot work permits are required for any work involving welding, cutting, grinding, or other flame/spark-producing activities.',
     },
     {
       id: '9',
       question: 'What is the minimum weight an anchor point must support for fall protection?',
-      options: [
-        '1,000 lbs',
-        '3,000 lbs',
-        '5,000 lbs',
-        '10,000 lbs',
-      ],
+      options: ['1,000 lbs', '3,000 lbs', '5,000 lbs', '10,000 lbs'],
       correctAnswer: 2,
       explanation: 'Anchor points for fall protection must support at least 5,000 pounds per person attached.',
     },
     {
       id: '10',
       question: 'How should you report a near-miss incident?',
-      options: [
-        'Don\'t report if no one was injured',
-        'Report immediately within 24 hours',
-        'Wait until the end of the week',
-        'Only report if supervisor asks',
-      ],
+      options: ['Don\'t report if no one was injured', 'Report immediately within 24 hours', 'Wait until the end of the week', 'Only report if supervisor asks'],
       correctAnswer: 1,
       explanation: 'Near-miss incidents should be reported promptly (within 24 hours) as they help identify hazards before actual injuries occur.',
     },
@@ -184,120 +153,70 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     {
       id: '1',
       question: 'What is the primary purpose of the EthicsShield platform?',
-      options: [
-        'To monitor employee activities',
-        'To provide a confidential way to report unethical behavior',
-        'To replace HR department',
-        'To track attendance',
-      ],
+      options: ['To monitor employee activities', 'To provide a confidential way to report unethical behavior', 'To replace HR department', 'To track attendance'],
       correctAnswer: 1,
       explanation: 'EthicsShield is designed to provide employees with a safe, confidential channel to report ethical concerns.',
     },
     {
       id: '2',
       question: 'Which of the following is considered harassment in the workplace?',
-      options: [
-        'Constructive feedback from a supervisor',
-        'Unwelcome comments or jokes of a sexual nature',
-        'Required overtime work',
-        'Team building activities',
-      ],
+      options: ['Constructive feedback from a supervisor', 'Unwelcome comments or jokes of a sexual nature', 'Required overtime work', 'Team building activities'],
       correctAnswer: 1,
       explanation: 'Unwelcome sexual comments or jokes constitute sexual harassment and violate workplace conduct policies.',
     },
     {
       id: '3',
       question: 'What should you do if you witness a safety violation?',
-      options: [
-        'Ignore it if no one was injured',
-        'Wait until the end of your shift to report it',
-        'Report it immediately through proper channels',
-        'Fix it yourself without reporting',
-      ],
+      options: ['Ignore it if no one was injured', 'Wait until the end of your shift to report it', 'Report it immediately through proper channels', 'Fix it yourself without reporting'],
       correctAnswer: 2,
       explanation: 'Safety violations must be reported immediately to prevent accidents and ensure a safe work environment.',
     },
     {
       id: '4',
       question: 'What is a conflict of interest?',
-      options: [
-        'Disagreeing with a colleague',
-        'A situation where personal interests could influence professional decisions',
-        'Working on multiple projects',
-        'Having different opinions in a meeting',
-      ],
+      options: ['Disagreeing with a colleague', 'A situation where personal interests could influence professional decisions', 'Working on multiple projects', 'Having different opinions in a meeting'],
       correctAnswer: 1,
       explanation: 'A conflict of interest occurs when personal interests might compromise professional judgment or decision-making.',
     },
     {
       id: '5',
       question: 'How should confidential company information be handled?',
-      options: [
-        'Share only with trusted friends',
-        'Post on social media with privacy settings',
-        'Protect it and share only on a need-to-know basis',
-        'Discuss it freely within the office',
-      ],
+      options: ['Share only with trusted friends', 'Post on social media with privacy settings', 'Protect it and share only on a need-to-know basis', 'Discuss it freely within the office'],
       correctAnswer: 2,
       explanation: 'Confidential information must be protected and shared only with authorized individuals who need it for work.',
     },
     {
       id: '6',
       question: 'What constitutes bribery?',
-      options: [
-        'Accepting gifts during company-approved celebrations',
-        'Offering something of value to influence a business decision',
-        'Receiving a company bonus',
-        'Employee recognition awards',
-      ],
+      options: ['Accepting gifts during company-approved celebrations', 'Offering something of value to influence a business decision', 'Receiving a company bonus', 'Employee recognition awards'],
       correctAnswer: 1,
       explanation: 'Bribery involves offering, giving, receiving, or soliciting something of value to influence business decisions.',
     },
     {
       id: '7',
       question: 'Can reports made through EthicsShield be anonymous?',
-      options: [
-        'No, all reports must include full contact information',
-        'Yes, but only for certain types of complaints',
-        'Yes, the platform supports anonymous reporting',
-        'Only if approved by management',
-      ],
+      options: ['No, all reports must include full contact information', 'Yes, but only for certain types of complaints', 'Yes, the platform supports anonymous reporting', 'Only if approved by management'],
       correctAnswer: 2,
       explanation: 'EthicsShield allows anonymous reporting to protect whistleblowers and encourage reporting of concerns.',
     },
     {
       id: '8',
       question: 'What is retaliation in the workplace?',
-      options: [
-        'Negative consequences for reporting misconduct',
-        'Fair disciplinary action',
-        'Performance-based feedback',
-        'Job reassignment for business needs',
-      ],
+      options: ['Negative consequences for reporting misconduct', 'Fair disciplinary action', 'Performance-based feedback', 'Job reassignment for business needs'],
       correctAnswer: 0,
       explanation: 'Retaliation is any adverse action taken against someone for reporting misconduct or participating in an investigation.',
     },
     {
       id: '9',
       question: 'How often should you review the company ethics policy?',
-      options: [
-        'Only when hired',
-        'Never, it does not change',
-        'Annually or when updated',
-        'Only when reminded by HR',
-      ],
+      options: ['Only when hired', 'Never, it does not change', 'Annually or when updated', 'Only when reminded by HR'],
       correctAnswer: 2,
       explanation: 'Ethics policies should be reviewed annually and whenever updates are made to stay informed of current standards.',
     },
     {
       id: '10',
       question: 'What should you do if you receive a bribe offer?',
-      options: [
-        'Accept it but do not tell anyone',
-        'Refuse it and report the incident',
-        'Accept it and share with your team',
-        'Negotiate for a better offer',
-      ],
+      options: ['Accept it but do not tell anyone', 'Refuse it and report the incident', 'Accept it and share with your team', 'Negotiate for a better offer'],
       correctAnswer: 1,
       explanation: 'Any bribe offer must be refused and reported immediately to maintain ethical business practices.',
     },
@@ -329,8 +248,25 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
       timeTaken: 600 - timeRemaining,
       totalQuestions: questions.length,
       correctAnswers: correct,
+    }, {
+      onSuccess: (data) => {
+        console.log('[Quiz] Submission result:', data);
+        setSubmissionResult({
+          policyName: data.policyName,
+          nextPolicyId: data.nextPolicyId,
+          nextPolicyLabel: data.nextPolicyLabel,
+          allPoliciesPassed: data.allPoliciesPassed,
+          passed: data.passed,
+        });
+        if (onRefreshProgress) {
+          onRefreshProgress();
+        }
+      },
+      onError: (err) => {
+        console.error('[Quiz] Submission error:', err);
+      },
     });
-  }, [questions, selectedAnswers, timeRemaining, submitQuizMutation]);
+  }, [questions, selectedAnswers, timeRemaining, submitQuizMutation, trainingType, onRefreshProgress]);
 
   useEffect(() => {
     if (quizState === 'in-progress' && timeRemaining > 0) {
@@ -348,12 +284,22 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     return undefined;
   }, [quizState, timeRemaining, handleSubmitQuiz]);
 
+  useEffect(() => {
+    setQuizState('start');
+    setCurrentQuestionIndex(0);
+    setSelectedAnswers({});
+    setTimeRemaining(600);
+    setScore(0);
+    setSubmissionResult(null);
+  }, [trainingType]);
+
   const startQuiz = () => {
     setQuizState('in-progress');
     setCurrentQuestionIndex(0);
     setSelectedAnswers({});
     setTimeRemaining(600);
     setScore(0);
+    setSubmissionResult(null);
   };
 
   const handleSelectAnswer = (answerIndex: number) => {
@@ -380,11 +326,19 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
     setCurrentQuestionIndex(0);
   };
 
+  const handleContinueToNextPolicy = () => {
+    if (submissionResult?.nextPolicyId && onNavigateToPolicy) {
+      onNavigateToPolicy(submissionResult.nextPolicyId);
+    }
+  };
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  const policyLabel = POLICY_LABELS[trainingType] ?? trainingType;
 
   if (quizState === 'start') {
     return (
@@ -395,20 +349,10 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
         <View style={[styles.startCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
           <ClipboardList size={64} color={theme.colors.primary} />
           <Text style={[styles.startTitle, { color: theme.colors.foreground }]}>
-            {trainingType === 'posh' ? 'POSH Certification Quiz' :
-              trainingType === 'safety' ? 'Safety Certification Quiz' :
-              trainingType === 'code-of-conduct' ? 'Code of Conduct Certification Quiz' :
-              trainingType === 'whistle-blower' ? 'Whistle Blower Certification Quiz' :
-              trainingType === 'gifts-hospitality' ? 'Gifts and Hospitality Certification Quiz' :
-              'Ethics Certification Quiz'}
+            {policyLabel} Certification Quiz
           </Text>
           <Text style={[styles.startDescription, { color: theme.colors.mutedForeground }]}>
-            {trainingType === 'code-of-conduct' ? 'Test your understanding of company policies and ethical standards' :
-             trainingType === 'gifts-hospitality' ? 'Test your knowledge of appropriate gift-giving and hospitality practices' :
-             trainingType === 'whistle-blower' ? 'Test your understanding of whistle-blower protections and reporting procedures' :
-             trainingType === 'posh' ? 'Test your understanding of ethical practices and workplace conduct' :
-             trainingType === 'safety' ? 'Test your knowledge of workplace safety procedures and requirements' :
-              'Test your understanding of workplace ethics and compliance standards'}
+            Test your understanding of the {policyLabel}. You must score at least {passThreshold}% to pass and proceed to the next policy.
           </Text>
 
           <View style={styles.quizDetails}>
@@ -429,11 +373,7 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
           <View style={[styles.instructions, { backgroundColor: theme.colors.muted }]}>
             <Text style={[styles.instructionsTitle, { color: theme.colors.foreground }]}>Instructions:</Text>
             <Text style={[styles.instructionsText, { color: theme.colors.mutedForeground }]}>
-              • Read each question carefully{'\n'}
-              • Select the best answer{'\n'}
-              • You can navigate between questions{'\n'}
-              • Submit when you&apos;re ready or when time runs out{'\n'}
-              • Review your answers after submission
+              {'• Read each question carefully\n• Select the best answer\n• You can navigate between questions\n• Submit when you\'re ready or when time runs out\n• You need 80% or higher to pass\n• After passing, you will proceed to the next policy'}
             </Text>
           </View>
 
@@ -450,6 +390,11 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
 
   if (quizState === 'completed') {
     const passed = score >= passThreshold;
+    const resultPolicyName = submissionResult?.policyName ?? policyLabel;
+    const nextPolicyLabel = submissionResult?.nextPolicyLabel;
+    const nextPolicyId = submissionResult?.nextPolicyId;
+    const allDone = submissionResult?.allPoliciesPassed;
+
     return (
       <ScrollView
         style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -463,14 +408,16 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
           )}
           
           <Text style={[styles.resultTitle, { color: theme.colors.foreground }]}>
-            {passed ? 'Congratulations!' : 'Quiz Not Passed'}
+            {passed ? 'Policy Completed!' : 'Quiz Not Passed'}
           </Text>
           
-          <Text style={[styles.resultDescription, { color: theme.colors.mutedForeground }]}>
-            {passed
-              ? 'You have successfully passed the ethics certification quiz.'
-              : 'You did not meet the passing threshold. Please review the material and try again.'}
-          </Text>
+          <View style={[styles.completionMessage, { backgroundColor: passed ? theme.colors.success + '12' : theme.colors.destructive + '12' }]}>
+            <Text style={[styles.completionMessageText, { color: passed ? theme.colors.success : theme.colors.destructive }]}>
+              {passed
+                ? `Thanks for completion of ${resultPolicyName} policy and your ${score}% scored.`
+                : `You scored ${score}% on the ${resultPolicyName} quiz. You need at least ${passThreshold}% to pass. Please review the material and try again.`}
+            </Text>
+          </View>
 
           <View style={[styles.scoreCard, { backgroundColor: passed ? theme.colors.success + '20' : theme.colors.destructive + '20' }]}>
             <Text style={[styles.scoreLabel, { color: theme.colors.mutedForeground }]}>Your Score</Text>
@@ -481,6 +428,41 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
               {Object.keys(selectedAnswers).length} / {questions.length} questions answered
             </Text>
           </View>
+
+          {passed && nextPolicyId && nextPolicyLabel && !allDone && (
+            <View style={[styles.nextPolicyCard, { backgroundColor: theme.colors.primary + '10', borderColor: theme.colors.primary + '30' }]}>
+              <View style={styles.nextPolicyInfo}>
+                <ChevronRight size={20} color={theme.colors.primary} />
+                <View style={styles.nextPolicyText}>
+                  <Text style={[styles.nextPolicyTitle, { color: theme.colors.foreground }]}>
+                    Continue to Next Policy
+                  </Text>
+                  <Text style={[styles.nextPolicyName, { color: theme.colors.primary }]}>
+                    {nextPolicyLabel}
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                style={[styles.nextPolicyButton, { backgroundColor: theme.colors.primary }]}
+                onPress={handleContinueToNextPolicy}
+              >
+                <Text style={styles.nextPolicyButtonText}>Continue</Text>
+                <ChevronRight size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {passed && allDone && (
+            <View style={[styles.allDoneCard, { backgroundColor: '#10b981' + '15', borderColor: '#10b981' + '40' }]}>
+              <Award size={32} color="#10b981" />
+              <Text style={[styles.allDoneTitle, { color: '#10b981' }]}>
+                All Policies Completed!
+              </Text>
+              <Text style={[styles.allDoneText, { color: theme.colors.mutedForeground }]}>
+                Congratulations! You have completed all policies successfully. Your certificate is now available in the Certification tab.
+              </Text>
+            </View>
+          )}
 
           <View style={styles.actionButtons}>
             <TouchableOpacity
@@ -496,15 +478,6 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
                 onPress={startQuiz}
               >
                 <Text style={styles.retryButtonText}>Retry Quiz</Text>
-              </TouchableOpacity>
-            )}
-
-            {passed && (
-              <TouchableOpacity
-                style={[styles.certButton, { backgroundColor: theme.colors.primary }]}
-                onPress={() => {}}
-              >
-                <Text style={styles.certButtonText}>View Certificate</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -541,6 +514,13 @@ export default function QuizTab({ trainingType }: QuizTabProps) {
             <Clock size={16} color={timeRemaining < 60 ? theme.colors.destructive : theme.colors.primary} />
             <Text style={[styles.timerText, { color: timeRemaining < 60 ? theme.colors.destructive : theme.colors.foreground }]}>
               {formatTime(timeRemaining)}
+            </Text>
+          </View>
+        )}
+        {isReviewMode && (
+          <View style={[styles.reviewBadge, { backgroundColor: theme.colors.primary + '15' }]}>
+            <Text style={[styles.reviewBadgeText, { color: theme.colors.primary }]}>
+              Reviewing: {policyLabel} — Score: {score}%
             </Text>
           </View>
         )}
@@ -666,6 +646,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.base,
     textAlign: 'center',
     marginBottom: spacing.md,
+    lineHeight: 22,
   },
   quizDetails: {
     flexDirection: 'row',
@@ -748,6 +729,16 @@ const styles = StyleSheet.create({
   timerText: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.semibold as any,
+  },
+  reviewBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+  },
+  reviewBadgeText: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium as any,
   },
   questionContainer: {
     flex: 1,
@@ -850,10 +841,16 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold as any,
     textAlign: 'center',
   },
-  resultDescription: {
+  completionMessage: {
+    borderRadius: 10,
+    padding: spacing.md,
+    width: '100%',
+  },
+  completionMessageText: {
     fontSize: fontSize.base,
+    fontWeight: fontWeight.medium as any,
     textAlign: 'center',
-    marginBottom: spacing.md,
+    lineHeight: 24,
   },
   scoreCard: {
     borderRadius: 12,
@@ -871,6 +868,60 @@ const styles = StyleSheet.create({
   },
   scoreSubtext: {
     fontSize: fontSize.sm,
+  },
+  nextPolicyCard: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: spacing.lg,
+    width: '100%',
+    gap: spacing.md,
+  },
+  nextPolicyInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  nextPolicyText: {
+    flex: 1,
+    gap: 2,
+  },
+  nextPolicyTitle: {
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium as any,
+  },
+  nextPolicyName: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.bold as any,
+  },
+  nextPolicyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+  },
+  nextPolicyButtonText: {
+    color: '#FFFFFF',
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold as any,
+  },
+  allDoneCard: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: spacing.lg,
+    width: '100%',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  allDoneTitle: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.bold as any,
+  },
+  allDoneText: {
+    fontSize: fontSize.sm,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   actionButtons: {
     width: '100%',
@@ -891,16 +942,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   retryButtonText: {
-    color: '#FFFFFF',
-    fontSize: fontSize.base,
-    fontWeight: fontWeight.semibold as any,
-  },
-  certButton: {
-    paddingVertical: spacing.md,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  certButtonText: {
     color: '#FFFFFF',
     fontSize: fontSize.base,
     fontWeight: fontWeight.semibold as any,

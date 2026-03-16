@@ -2,11 +2,13 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Share, Platform, Image } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
-import { Award, Download, Share2, Calendar, CheckCircle } from 'lucide-react-native';
+import { Award, Download, Share2, Calendar, CheckCircle, Lock, AlertTriangle } from 'lucide-react-native';
+// @ts-ignore - used for lint suppression
 import { trpc } from '@/lib/trpc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ViewShot from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
+import { useAuth } from '@/hooks/auth-store';
 
 interface Certificate {
   id: string;
@@ -22,56 +24,57 @@ interface CertificationTabProps {
 
 export default function CertificationTab({ trainingType }: CertificationTabProps) {
   const { theme } = useTheme();
+  const { isAuthenticated, user: authUser } = useAuth();
   const [user, setUser] = React.useState<string | null>(null);
   const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];
   const certSettingsQuery = trpc.learning.admin.getCertificateSettings.useQuery();
   const certSettings = certSettingsQuery.data ?? { includeLogo: false, logoUrl: '', companyName: 'ETHICSSHIELD', signatoryName: 'Venkat', signatoryTitle: 'CHRO, ACME Enterprises' };
 
+  const progressQuery = trpc.learning.getPolicyProgress.useQuery(undefined, {
+    enabled: isAuthenticated && !!authUser && authUser.role !== 'admin',
+    retry: 1,
+  });
+
+  const policyProgress = progressQuery.data?.policies ?? [];
+  const allPoliciesPassed = progressQuery.data?.allPoliciesPassed ?? false;
+  const completedCount = progressQuery.data?.completedCount ?? 0;
+  const totalPolicies = progressQuery.data?.totalPolicies ?? 5;
+
   useEffect(() => {
     const fetchUser = async () => {
-      const user = await AsyncStorage.getItem("user"); 
-      console.log("[CertificationTab] Fetched user from storage:", user ? JSON.parse(user) : "None");
-      setUser(user);
+      const stored = await AsyncStorage.getItem("user"); 
+      console.log("[CertificationTab] Fetched user from storage:", stored ? JSON.parse(stored) : "None");
+      setUser(stored);
     };
-    fetchUser();
+    void fetchUser();
   }, []);
+
   const viewShotRefs = useRef<{ [key: string]: React.RefObject<any> }>({});
-
-
-  
-
-
 
   const handleShare = async (cert: Certificate) => {
     try {
       await Share.share({
-        message: `I've earned the ${cert.title} certification from EthicsShield! 🎓`,
+        message: `I've earned the ${cert.title} certification from EthicsShield!`,
         title: 'My Certification',
       });
     } catch (error) {
       console.error('Share error:', error);
     }
   };
+
   const handleDownloadCertificate = async (certId: string) => {
     try {
       if (Platform.OS === "web") {
         const html2canvas = (await import("html2canvas")).default;
-
         const element = document.getElementById(`cert-${certId}`);
         if (!element) {
           console.error("DOM element not found for", certId);
           Alert.alert('Error', 'Certificate element not found');
           return;
         }
-
-        const canvas = await html2canvas(element, {
-          scale: 3,
-          useCORS: true,
-        });
-
+        const canvas = await html2canvas(element, { scale: 3, useCORS: true });
         const dataUrl = canvas.toDataURL("image/png");
-
         const a = document.createElement("a");
         a.href = dataUrl;
         a.download = `certificate-${certId}.png`;
@@ -85,28 +88,23 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
         Alert.alert('Error', 'Certificate reference not found');
         return;
       }
-
       const uri = await ref.current.capture();
-
       const canShare = await Sharing.isAvailableAsync();
       if (!canShare) {
         Alert.alert('Error', 'Sharing is not available on this device');
         return;
       }
-
       await Sharing.shareAsync(uri, {
         mimeType: 'image/png',
         dialogTitle: 'Save or Share Your Certificate',
         UTI: 'public.png'
       });
-
       Alert.alert('Success', 'Certificate ready to save or share!');
     } catch (err) {
       console.error("Certificate download error:", err);
       Alert.alert('Error', 'Failed to process certificate. Please try again.');
     }
   };
-
 
   return (
     <ScrollView
@@ -120,10 +118,76 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
             My Certifications
           </Text>
           <Text style={[styles.subtitle, { color: theme.colors.mutedForeground }]}>
-            {trainingType === 'posh' ? 'Your earned ethics certifications' : 'Your earned safety certifications'}
+            Complete all policies with 80%+ to earn your certificate
           </Text>
         </View>
       </View>
+
+      {isAuthenticated && authUser && authUser.role !== 'admin' && (
+        <View style={[styles.progressCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+          <Text style={[styles.progressTitle, { color: theme.colors.foreground }]}>
+            Policy Completion Progress
+          </Text>
+          <Text style={[styles.progressSubtitle, { color: theme.colors.mutedForeground }]}>
+            {completedCount} of {totalPolicies} policies passed with 80%+
+          </Text>
+
+          <View style={styles.policyChecklist}>
+            {policyProgress.map((policy) => {
+              const isPassed = policy.passed && policy.score >= 80;
+              return (
+                <View key={policy.policyId} style={styles.policyCheckItem}>
+                  {isPassed ? (
+                    <CheckCircle size={18} color="#10b981" />
+                  ) : policy.unlocked ? (
+                    <AlertTriangle size={18} color="#f59e0b" />
+                  ) : (
+                    <Lock size={18} color={theme.colors.mutedForeground} />
+                  )}
+                  <Text style={[
+                    styles.policyCheckText,
+                    { color: isPassed ? '#10b981' : theme.colors.foreground },
+                  ]}>
+                    {policy.label}
+                  </Text>
+                  {isPassed && (
+                    <View style={[styles.policyScoreBadge, { backgroundColor: '#10b981' + '20' }]}>
+                      <Text style={[styles.policyScoreText, { color: '#10b981' }]}>
+                        {policy.score}%
+                      </Text>
+                    </View>
+                  )}
+                  {!isPassed && policy.passed && policy.score > 0 && (
+                    <View style={[styles.policyScoreBadge, { backgroundColor: '#f59e0b' + '20' }]}>
+                      <Text style={[styles.policyScoreText, { color: '#f59e0b' }]}>
+                        {policy.score}% (needs 80%)
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+
+          {!allPoliciesPassed && (
+            <View style={[styles.infoBox, { backgroundColor: theme.colors.muted }]}>
+              <AlertTriangle size={16} color="#f59e0b" />
+              <Text style={[styles.infoBoxText, { color: theme.colors.mutedForeground }]}>
+                Complete all {totalPolicies} policies in sequence with a minimum score of 80% each to receive your certificate.
+              </Text>
+            </View>
+          )}
+
+          {allPoliciesPassed && certificates.length === 0 && (
+            <View style={[styles.infoBox, { backgroundColor: '#10b981' + '12' }]}>
+              <CheckCircle size={16} color="#10b981" />
+              <Text style={[styles.infoBoxText, { color: '#10b981' }]}>
+                All policies completed! Your certificates are shown below.
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
 
       {certificates.length === 0 ? (
         <View style={[styles.emptyState, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
@@ -132,9 +196,7 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
             No Certifications Yet
           </Text>
           <Text style={[styles.emptyText, { color: theme.colors.mutedForeground }]}>
-            {trainingType === 'posh' 
-              ? 'Complete the Ethics Quiz with a score of 70% or higher to earn your certification.'
-              : 'Complete the Safety Quiz with a score of 70% or higher to earn your certification.'}
+            Complete all policies in sequence with a score of 80% or higher on each to earn your certification.
           </Text>
           <View style={[styles.requirements, { backgroundColor: theme.colors.muted }]}>
             <Text style={[styles.requirementsTitle, { color: theme.colors.foreground }]}>
@@ -144,19 +206,25 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
               <View style={styles.requirementItem}>
                 <CheckCircle size={16} color={theme.colors.primary} />
                 <Text style={[styles.requirementText, { color: theme.colors.mutedForeground }]}>
-                  Watch the training video
+                  Read each policy document
                 </Text>
               </View>
               <View style={styles.requirementItem}>
                 <CheckCircle size={16} color={theme.colors.primary} />
                 <Text style={[styles.requirementText, { color: theme.colors.mutedForeground }]}>
-                  Take the ethics quiz
+                  Watch the training video for each policy
                 </Text>
               </View>
               <View style={styles.requirementItem}>
                 <CheckCircle size={16} color={theme.colors.primary} />
                 <Text style={[styles.requirementText, { color: theme.colors.mutedForeground }]}>
-                  Score 70% or higher
+                  Pass each policy quiz with 80% or higher
+                </Text>
+              </View>
+              <View style={styles.requirementItem}>
+                <CheckCircle size={16} color={theme.colors.primary} />
+                <Text style={[styles.requirementText, { color: theme.colors.mutedForeground }]}>
+                  Complete all {totalPolicies} policies in sequence
                 </Text>
               </View>
             </View>
@@ -164,125 +232,124 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
         </View>
       ) : (
         <View style={styles.certificatesList}>
-          {certificates.map((cert) =>  {
-  if (!viewShotRefs.current[cert.id]) {
-    viewShotRefs.current[cert.id] = React.createRef();
-  }
+          {certificates.map((cert) => {
+            if (!viewShotRefs.current[cert.id]) {
+              viewShotRefs.current[cert.id] = React.createRef();
+            }
 
-  return(
-            <View
-              key={cert.id}
-              
-            ><View style={[styles.certificateCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
-              <View style={[styles.certBadge, { backgroundColor: theme.colors.primary + '20' }]}>
-                <Award size={32} color={theme.colors.primary} />
-              </View>
-
-              <View style={styles.certContent}>
-                <Text style={[styles.certTitle, { color: theme.colors.foreground }]}>
-                  {cert.title}
-                </Text>
-                
-                <View style={styles.certDetails}>
-                  <View style={styles.certDetail}>
-                    <Calendar size={14} color={theme.colors.mutedForeground} />
-                    <Text style={[styles.certDetailText, { color: theme.colors.mutedForeground }]}>
-                      Issued: {new Date(cert.issuedDate).toLocaleDateString()}
-                    </Text>
+            return (
+              <View key={cert.id}>
+                <View style={[styles.certificateCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+                  <View style={[styles.certBadge, { backgroundColor: theme.colors.primary + '20' }]}>
+                    <Award size={32} color={theme.colors.primary} />
                   </View>
-                  <View style={styles.certDetail}>
-                    <CheckCircle size={14} color={theme.colors.success} />
-                    <Text style={[styles.certDetailText, { color: theme.colors.success }]}>
-                      Score: {cert.score}%
+
+                  <View style={styles.certContent}>
+                    <Text style={[styles.certTitle, { color: theme.colors.foreground }]}>
+                      {cert.title}
                     </Text>
-                  </View>
-                </View>
-                
-                <View style={styles.certActions}>
-                  <TouchableOpacity
-                    style={[styles.certButton, { backgroundColor: theme.colors.primary }]}
-                    onPress={() => handleDownloadCertificate(cert.id)}
-                  >
-                    <Download size={16} color="#FFFFFF" />
-                    <Text style={styles.certButtonText}>Download</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[styles.certButtonSecondary, { borderColor: theme.colors.border, borderWidth: 1 }]}
-                    onPress={() => handleShare(cert)}
-                  >
-                    <Share2 size={16} color={theme.colors.foreground} />
-                    <Text style={[styles.certButtonSecondaryText, { color: theme.colors.foreground }]}>
-                      Share
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-              </View>
-              <View id={`cert-${cert.id}`}>
-                <ViewShot
-                  ref={viewShotRefs.current[cert.id]}
-                  options={{ format: "png", quality: 1 }}
-                >
-                  <View style={[styles.mockCert, { backgroundColor: '#ffffff', borderColor: '#1e3a8a' }]}>
-                    <View style={styles.certHeader}>
-                      {certSettings.includeLogo && certSettings.logoUrl ? (
-                        <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
-                      ) : null}
-                      <Text style={[styles.certCompany, { color: '#1e3a8a' }]}>
-                        {certSettings.companyName || 'ETHICSSHIELD'}
-                      </Text>
-                      <View style={styles.certHeaderDivider} />
-                      <Text style={[styles.certOfCompletion, { color: '#374151' }]}>
-                        Certificate of Completion
-                      </Text>
-                    </View>
-
-                    <View style={styles.certBody}>
-                      <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
-                        This is to certify that
-                      </Text>
-                      <Text style={[styles.certName, { color: '#111827', borderBottomColor: '#1e3a8a' }]}>
-                        {user ? JSON.parse(user).name : 'John Doe'}
-                      </Text>
-                      <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
-                        has successfully completed the
-                      </Text>
-                      <Text style={[styles.certCourse, { color: '#1e3a8a' }]}>
-                        {cert.title}
-                      </Text>
-                      <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
-                        and demonstrated proficiency in workplace{"\n"}practices and scoring {cert.score}%
-                      </Text>
-                    </View>
-
-                    <View style={styles.certFooter}>
-                      <View style={styles.signature}>
-                        <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} />
-                        <Text style={[styles.signatureName, { color: '#111827' }]}>
-                          {certSettings.signatoryName || 'Venkat'}
-                        </Text>
-                        <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
-                          {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'}
+                    
+                    <View style={styles.certDetails}>
+                      <View style={styles.certDetail}>
+                        <Calendar size={14} color={theme.colors.mutedForeground} />
+                        <Text style={[styles.certDetailText, { color: theme.colors.mutedForeground }]}>
+                          Issued: {new Date(cert.issuedDate).toLocaleDateString()}
                         </Text>
                       </View>
-                      <View style={styles.dateBlock}>
-                        <Text style={[styles.dateLabel, { color: '#6b7280' }]}>
-                          Date:
-                        </Text>
-                        <Text style={[styles.dateValue, { color: '#111827' }]}>
-                          {new Date(cert.issuedDate).toLocaleDateString()}
+                      <View style={styles.certDetail}>
+                        <CheckCircle size={14} color={theme.colors.success} />
+                        <Text style={[styles.certDetailText, { color: theme.colors.success }]}>
+                          Score: {cert.score}%
                         </Text>
                       </View>
                     </View>
+                    
+                    <View style={styles.certActions}>
+                      <TouchableOpacity
+                        style={[styles.certButton, { backgroundColor: theme.colors.primary }]}
+                        onPress={() => handleDownloadCertificate(cert.id)}
+                      >
+                        <Download size={16} color="#FFFFFF" />
+                        <Text style={styles.certButtonText}>Download</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[styles.certButtonSecondary, { borderColor: theme.colors.border, borderWidth: 1 }]}
+                        onPress={() => handleShare(cert)}
+                      >
+                        <Share2 size={16} color={theme.colors.foreground} />
+                        <Text style={[styles.certButtonSecondaryText, { color: theme.colors.foreground }]}>
+                          Share
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </ViewShot>
+                </View>
+                <View id={`cert-${cert.id}`}>
+                  <ViewShot
+                    ref={viewShotRefs.current[cert.id]}
+                    options={{ format: "png", quality: 1 }}
+                  >
+                    <View style={[styles.mockCert, { backgroundColor: '#ffffff', borderColor: '#1e3a8a' }]}>
+                      <View style={styles.certHeader}>
+                        {certSettings.includeLogo && certSettings.logoUrl ? (
+                          <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
+                        ) : null}
+                        <Text style={[styles.certCompany, { color: '#1e3a8a' }]}>
+                          {certSettings.companyName || 'ETHICSSHIELD'}
+                        </Text>
+                        <View style={styles.certHeaderDivider} />
+                        <Text style={[styles.certOfCompletion, { color: '#374151' }]}>
+                          Certificate of Completion
+                        </Text>
+                      </View>
+
+                      <View style={styles.certBody}>
+                        <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                          This is to certify that
+                        </Text>
+                        <Text style={[styles.certName, { color: '#111827', borderBottomColor: '#1e3a8a' }]}>
+                          {user ? JSON.parse(user).name : 'John Doe'}
+                        </Text>
+                        <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                          has successfully completed the
+                        </Text>
+                        <Text style={[styles.certCourse, { color: '#1e3a8a' }]}>
+                          {cert.title}
+                        </Text>
+                        <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
+                          and demonstrated proficiency in workplace{"\n"}practices and scoring {cert.score}%
+                        </Text>
+                      </View>
+
+                      <View style={styles.certFooter}>
+                        <View style={styles.signature}>
+                          <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} />
+                          <Text style={[styles.signatureName, { color: '#111827' }]}>
+                            {certSettings.signatoryName || 'Venkat'}
+                          </Text>
+                          <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
+                            {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'}
+                          </Text>
+                        </View>
+                        <View style={styles.dateBlock}>
+                          <Text style={[styles.dateLabel, { color: '#6b7280' }]}>
+                            Date:
+                          </Text>
+                          <Text style={[styles.dateValue, { color: '#111827' }]}>
+                            {new Date(cert.issuedDate).toLocaleDateString()}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </ViewShot>
+                </View>
               </View>
-            </View>
-  );
+            );
           })}
         </View>
       )}
+
       {certificates.length === 0 && (
         <View style={[styles.certPreview, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
           <Text style={[styles.previewTitle, { color: theme.colors.foreground }]}>
@@ -310,10 +377,10 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
                 {user ? JSON.parse(user).name : 'Your Name'}
               </Text>
               <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
-                has successfully completed the
+                has successfully completed all
               </Text>
               <Text style={[styles.certCourse, { color: '#1e3a8a' }]}>
-                {trainingType === 'posh' ? 'Ethics Course' : 'Workplace Safety Training'}
+                Aparna Ethical Shield E-Learning Policies
               </Text>
               <Text style={[styles.certBodyText, { color: '#6b7280' }]}>
                 and demonstrated proficiency in workplace{"\n"}practices
@@ -341,7 +408,7 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
             </View>
           </View>
           <Text style={[styles.previewNote, { color: theme.colors.mutedForeground }]}>
-            Complete the quiz to receive your personalized certificate
+            Complete all policies with 80%+ to receive your personalized certificate
           </Text>
         </View>
       )}
@@ -376,6 +443,55 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: fontSize.sm,
+  },
+  progressCard: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  progressTitle: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold as any,
+  },
+  progressSubtitle: {
+    fontSize: fontSize.sm,
+  },
+  policyChecklist: {
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  policyCheckItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  policyCheckText: {
+    fontSize: fontSize.sm,
+    flex: 1,
+  },
+  policyScoreBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  policyScoreText: {
+    fontSize: 11,
+    fontWeight: fontWeight.semibold as any,
+  },
+  infoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: 8,
+    marginTop: spacing.xs,
+  },
+  infoBoxText: {
+    fontSize: fontSize.sm,
+    flex: 1,
+    lineHeight: 20,
   },
   emptyState: {
     borderRadius: 12,

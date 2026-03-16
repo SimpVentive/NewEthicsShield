@@ -1,7 +1,8 @@
-import { protectedProcedure, publicProcedure, userProcedure } from "../../../create-context";
+import { userProcedure } from "../../../create-context";
 import { z } from "zod";
 import { getMySQL } from "@/backend/db/mysql-client";
 import { randomUUID } from "crypto";
+import { POLICY_SEQUENCE, POLICY_LABELS } from "../get-policy-progress/route";
 
 export const submitQuizProcedure = userProcedure
   .input(
@@ -18,11 +19,11 @@ export const submitQuizProcedure = userProcedure
     console.log("Submitting quiz for user:", ctx.user?.id, "Training Type:", input.trainingType);
     const mysql = getMySQL();
     const userId = ctx.user.id;
-    const passed = input.score >= 70;
+    const passed = input.score >= 80;
 
     const id = randomUUID();
 
-    const attemptId = await mysql.queryOne<{ id: string }>(
+    await mysql.queryOne<{ id: string }>(
       `INSERT INTO quiz_attempts
       (id, user_id, training_type, answers, score, time_taken, total_questions, correct_answers, passed)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -40,12 +41,19 @@ export const submitQuizProcedure = userProcedure
     );
 
 
+    const currentPolicyIndex = POLICY_SEQUENCE.indexOf(input.trainingType);
+    const currentPolicyLabel = POLICY_LABELS[input.trainingType] ?? input.trainingType;
+    const nextPolicyId = currentPolicyIndex >= 0 && currentPolicyIndex < POLICY_SEQUENCE.length - 1
+      ? POLICY_SEQUENCE[currentPolicyIndex + 1]
+      : null;
+    const nextPolicyLabel = nextPolicyId ? (POLICY_LABELS[nextPolicyId] ?? nextPolicyId) : null;
+
     if (passed) {
       const certificateNumber = `${input.trainingType.toUpperCase()}-${Date.now()}-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
       const expiresAt = new Date();
       expiresAt.setFullYear(expiresAt.getFullYear() + 1);
       const cid = randomUUID();
-      const certificateId = await mysql.queryOne<{ id: string }>(
+      await mysql.queryOne<{ id: string }>(
         `INSERT INTO training_certificates
          (id, certificate_number, user_id, training_type, quiz_attempt_id, score, expires_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -69,13 +77,26 @@ export const submitQuizProcedure = userProcedure
         [userId, input.trainingType]
       );
 
+      const allProgress = await mysql.query<{ training_type: string; quiz_passed: boolean }>(
+        `SELECT training_type, quiz_passed FROM user_training_progress WHERE user_id = ?`,
+        [userId]
+      );
+      const passedMap: Record<string, boolean> = {};
+      allProgress.forEach((p) => { passedMap[p.training_type] = !!p.quiz_passed; });
+      passedMap[input.trainingType] = true;
+      const allPoliciesPassed = POLICY_SEQUENCE.every((pid) => passedMap[pid] === true);
+
       return {
         success: true,
         passed: true,
         score: input.score,
         certificateId: cid,
         certificateNumber,
-        message: "Congratulations! You have passed the certification quiz. Your certificate is now available.",
+        policyName: currentPolicyLabel,
+        nextPolicyId,
+        nextPolicyLabel,
+        allPoliciesPassed,
+        message: `Thanks for completion of ${currentPolicyLabel} policy and your ${input.score}% scored.`,
       };
     }
 
@@ -92,6 +113,10 @@ export const submitQuizProcedure = userProcedure
       success: true,
       passed: false,
       score: input.score,
-      message: "You did not meet the passing threshold. Please review the material and try again.",
+      policyName: currentPolicyLabel,
+      nextPolicyId: null,
+      nextPolicyLabel: null,
+      allPoliciesPassed: false,
+      message: `You scored ${input.score}% on the ${currentPolicyLabel} quiz. You need at least 80% to pass. Please review the material and try again.`,
     };
   });

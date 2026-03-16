@@ -19,6 +19,7 @@ import { getQuizQuestionsProcedure } from "./routes/learning/get-quiz-questions/
 import { submitQuizProcedure } from "./routes/learning/submit-quiz/route";
 import { getCertificatesProcedure } from "./routes/learning/get-certificates/route";
 import { generateCertificateProcedure } from "./routes/learning/generate-certificate/route";
+import { getPolicyProgressProcedure } from "./routes/learning/get-policy-progress/route";
 import { updatePolicyProcedure } from "./routes/learning/admin/update-policy/route";
 import { updateVideoUrlProcedure } from "./routes/learning/admin/update-video/route";
 import { listVideosProcedure, createVideoProcedure, deleteVideoProcedure } from "./routes/learning/admin/manage-videos/route";
@@ -152,6 +153,7 @@ export const appRouter = createTRPCRouter({
     submitQuiz: submitQuizProcedure,
     getCertificates: getCertificatesProcedure,
     generateCertificate: generateCertificateProcedure,
+    getPolicyProgress: getPolicyProgressProcedure,
     admin: createTRPCRouter({
       updatePolicy: updatePolicyProcedure,
       updateVideoUrl: updateVideoUrlProcedure,
