@@ -179,13 +179,13 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   en: {
     welcome: {
-      title: 'Welcome to Aparna EthicsShield',
+      title: 'Welcome to EthicsShield',
       subtitle: 'Your Voice Matters in Maintaining Ethical Standards in This Organization',
     },
     important: {
       title: 'Important Message',
       message:
-        'Reporting unethical practices is a critical matter, and at Aparna, we take this very seriously. To ensure such issues are addressed at their root, it is essential that we have all relevant details.\n\nWhile it may not always be possible to have evidence in all instances, we kindly request you to provide as much information as possible to enable quick and appropriate action on the person(s) involved.',
+        'Reporting unethical practices is a critical matter, and at Our Organization, we take this very seriously. To ensure such issues are addressed at their root, it is essential that we have all relevant details.\n\nWhile it may not always be possible to have evidence in all instances, we kindly request you to provide as much information as possible to enable quick and appropriate action on the person(s) involved.',
       note: 'NOTE: Attachments',
       attachments:
         'You can attach relevant documents, images, or other evidence to support your report.',
@@ -322,7 +322,7 @@ export const translations: Record<Language, Translations> = {
       },
       contact: {
         title: 'Contact Information',
-        email: 'ethics@aparna.com',
+        email: 'admin@ethicsshield.in',
         phone: '+91 40 1234 5678',
         portal: 'Track your report status anytime',
       },
@@ -499,7 +499,7 @@ export const translations: Record<Language, Translations> = {
       },
       contact: {
         title: 'संपर्क जानकारी',
-        email: 'ethics@aparna.com',
+        email: 'admin@ethicsshield.in',
         phone: '+91 40 1234 5678',
         portal: 'अपनी रिपोर्ट स्थिति को किसी भी समय ट्रैक करें',
       },
@@ -676,7 +676,7 @@ export const translations: Record<Language, Translations> = {
       },
       contact: {
         title: 'సంప్రదింపు సమాచారం',
-        email: 'ethics@aparna.com',
+        email: 'admin@ethicsshield.in',
         phone: '+91 40 1234 5678',
         portal: 'మీ నివేదిక స్థితిని ఎప్పుడైనా ట్రాక్ చేయండి',
       },
