@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const trpc = createTRPCReact<AppRouter>();
 
-const PRODUCTION_API_URL = 'https://apinewtesting.ethicsshield.in';
+const PRODUCTION_API_URL = 'https://apitesting.ethicsshield.in';
 
 const getBaseUrl = () => {
   const configuredUrl = process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
