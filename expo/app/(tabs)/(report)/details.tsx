@@ -6,7 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint } from '@/contexts/ComplaintContext';
 import { useAuth } from '@/hooks/auth-store';
-import { Calendar, CheckSquare, Square } from 'lucide-react-native';
+import { Calendar, CheckSquare, Square, Mic } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -27,12 +27,16 @@ export default function ComplaintDetailsScreen() {
   const [time, setTime] = useState(formData.time);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
+  const PROJECT_LOCATIONS = ['Head Office', 'Project Alpha', 'Project Beta', 'Project Gamma', 'Site Factory', 'Other'];
+
   const [isAnonymous, setIsAnonymous] = useState(formData.isAnonymous);
   const [userName, setUserName] = useState(formData.userName);
   const [personInvolved, setPersonInvolved] = useState(formData.personInvolved);
   const [employeeId, setEmployeeId] = useState('');
   const [email, setEmail] = useState('');
   const [employeeName, setEmployeeName] = useState('');
+  const [projectLocation, setProjectLocation] = useState('');
+  const [isListening, setIsListening] = useState(false);
   const [severity, setSeverity] = useState<'low' | 'medium' | 'high' | null>(formData.severity);
 
   const breadcrumbSteps: BreadcrumbStep[] = [
@@ -45,7 +49,7 @@ export default function ComplaintDetailsScreen() {
 
   const handleContinue = () => {
     console.log('Report details:', { title, description, location, date, time, isAnonymous, userName, personInvolved, severity });
-    updateDetails(title, description, location, date, time, isAnonymous, userName, personInvolved);
+    updateDetails(title, description, location, projectLocation, date, time, isAnonymous, userName, personInvolved);
     if (formData.reportType === 'safety' && severity) {
       updateSeverity(severity);
     }
@@ -67,16 +71,15 @@ export default function ComplaintDetailsScreen() {
     }
   };
 
-  const setannnonymous = () => {
+  const setAnonymous = () => {
     setIsAnonymous(!isAnonymous);
     if (isAnonymous) {
-      if(user?.user_type === 'employee'){
+      if (user?.user_type === 'employee') {
         setEmployeeId(user.employee_number || '');
         setEmail(user.email || '');
         setEmployeeName(user.name || '');
         setUserName(user.name || '');
-      } else{
-        
+      } else {
         setUserName('');
         setEmployeeId('');
         setEmail('');
@@ -91,7 +94,7 @@ export default function ComplaintDetailsScreen() {
   };
 
   const isFormValid = (() => {
-    const basicValid = title.trim() !== '' && description.trim() !== '' && location.trim() !== '' && date !== '';
+    const basicValid = title.trim() !== '' && description.trim() !== '' && location.trim() !== '' && projectLocation.trim() !== '' && date !== '';
     if (formData.reportType === 'complaint') {
       if (isAnonymous) {
         return basicValid;
@@ -143,9 +146,40 @@ export default function ComplaintDetailsScreen() {
           </View>
 
           <View style={styles.field}>
-            <Text style={[styles.label, { color: theme.colors.foreground }]}>
-              {t.report.description} *
-            </Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                {t.report.description} *
+              </Text>
+              <Pressable
+                style={styles.voiceButton}
+                onPress={async () => {
+                  if (Platform.OS === 'web' && 'webkitSpeechRecognition' in window) {
+                    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+                    const recognition = new SpeechRecognition();
+                    recognition.lang = 'en-US';
+                    recognition.interimResults = false;
+                    recognition.continuous = false;
+                    setIsListening(true);
+                    recognition.onresult = (event: any) => {
+                      const spokenText = event.results[0][0].transcript;
+                      setDescription(prev => `${prev} ${spokenText}`.trim());
+                    };
+                    recognition.onerror = (event: any) => {
+                      console.error('Speech recognition error', event.error);
+                    };
+                    recognition.onend = () => {
+                      setIsListening(false);
+                    };
+                    recognition.start();
+                  } else {
+                    Alert.alert('Voice Input', 'Voice input is currently available only on Web in this build.');
+                  }
+                }}
+              >
+                <Mic size={20} color={isListening ? theme.colors.success : theme.colors.primary} />
+                <Text style={[styles.voiceText, { color: theme.colors.primary }]}>Voice</Text>
+              </Pressable>
+            </View>
             <TextInput
               style={[
                 styles.input,
@@ -186,6 +220,33 @@ export default function ComplaintDetailsScreen() {
               onChangeText={setLocation}
               testID="location-input"
             />
+          </View>
+
+          <View style={styles.field}>
+            <Text style={[styles.label, { color: theme.colors.foreground }]}>
+              Project Location *
+            </Text>
+            <Pressable
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                  color: theme.colors.foreground,
+                  justifyContent: 'center',
+                },
+              ]}
+              onPress={() => {
+                // simple dropdown behavior
+                const nextIndex = (PROJECT_LOCATIONS.indexOf(projectLocation) + 1) % PROJECT_LOCATIONS.length;
+                setProjectLocation(PROJECT_LOCATIONS[nextIndex]);
+              }}
+              testID="project-location-dropdown"
+            >
+              <Text style={[{ color: projectLocation ? theme.colors.foreground : theme.colors.mutedForeground }]}>
+                {projectLocation || 'Select project location'}
+              </Text>
+            </Pressable>
           </View>
 
           <View style={styles.field}>
@@ -380,7 +441,7 @@ export default function ComplaintDetailsScreen() {
           {formData.reportType === 'complaint' && (
             <View style={styles.field}>
               <Pressable
-                onPress={() => setannnonymous()}
+                onPress={() => setAnonymous()}
                 style={styles.checkboxContainer}
                 testID="anonymous-checkbox"
               >

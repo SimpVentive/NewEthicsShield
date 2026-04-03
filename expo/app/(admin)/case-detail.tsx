@@ -1575,7 +1575,7 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
         
         {isEditingStatus ? (
           <View style={styles.statusEditSection}>
-            <Text style={styles.statusLabel}>Select New Status</Text>
+            <Text style={styles.statusLabel}>Select Case Progress (Dropdown-style)</Text>
             <ScrollView style={styles.statusOptions} showsVerticalScrollIndicator={false}>
               {statusOptions.map((status) => (
                 <TouchableOpacity

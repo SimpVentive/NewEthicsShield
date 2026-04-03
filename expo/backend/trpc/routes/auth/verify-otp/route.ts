@@ -8,6 +8,7 @@ const verifyOTPSchema = z.object({
   sessionId: z.string(),
   otp: z.string().length(6, "OTP must be 6 digits"),
   role: z.string(),
+  employeeId: z.string().optional(),
 });
 
 export const verifyOTPProcedure = publicProcedure
@@ -79,9 +80,23 @@ export const verifyOTPProcedure = publicProcedure
     //const token = crypto.randomBytes(32).toString('hex');
     const userId = crypto.randomUUID();
     const user = await mysql.queryOne<any>(
-      `SELECT id, email, name, phone, role, two_factor_secret, employee_id FROM users WHERE phone = ? AND role  = ? AND is_active = TRUE`,
+      `SELECT id, email, name, phone, role, two_factor_secret, employee_id FROM users WHERE phone = ? AND role = ? AND is_active = TRUE`,
       [otpRecord.phone_number, otpRecord.user_role]
     );
+
+    if (!user) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'User not found. Please register first.',
+      });
+    }
+
+    if (input.employeeId && user.employee_id !== input.employeeId) {
+      throw new TRPCError({
+        code: 'UNAUTHORIZED',
+        message: 'Employee ID does not match.',
+      });
+    }
     // Generate login token
     const token = crypto.randomBytes(32).toString("hex");
 

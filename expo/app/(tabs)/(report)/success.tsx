@@ -323,29 +323,7 @@ const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
         </Card> */}
 
         <View style={styles.actions}>
-          <Button
-            variant="outline"
-            size="lg"
-            fullWidth
-            onPress={handleDownloadPDF}
-            disabled={downloadPDFMutation.isPending}
-            testID="download-pdf-button"
-          >
-            <Download size={20} color={theme.colors.primary} />
-            <Text style={[styles.actionButtonText, { color: theme.colors.primary }]}>
-              {t.success.downloadSummary}
-            </Text>
-          </Button>
 
-          <Button
-            variant="solid"
-            size="lg"
-            fullWidth
-            onPress={handleTrackStatus}
-            testID="track-status-button"
-          >
-            <Text style={styles.buttonText}>{t.success.trackStatus}</Text>
-          </Button>
 
           <Button
             variant="ghost"

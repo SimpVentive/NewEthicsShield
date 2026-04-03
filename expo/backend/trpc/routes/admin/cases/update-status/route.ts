@@ -2,6 +2,11 @@ import { protectedProcedure, publicProcedure } from "../../../../create-context"
 import { z } from "zod";
 import { getMySQL } from "../../../../../db/mysql-client";
 
+const sendSMSNotification = async (phoneNumber: string, message: string) => {
+  // Placeholder: integrate with actual SMS provider (Twilio, AWS SNS, etc.)
+  console.log(`[SMS] Sending to ${phoneNumber}: ${message}`);
+};
+
 export const updateCaseStatusProcedure = protectedProcedure
   .input(
     z.object({
@@ -29,6 +34,19 @@ export const updateCaseStatusProcedure = protectedProcedure
         'UPDATE complaints SET status = ?, updated_at = NOW() WHERE complaint_id = ?',
         [input.status, input.caseId]
       );
+
+      if (input.status === 'resolved') {
+        const involvedUser = await mysql.queryOne<any>(
+          'SELECT reporter_name, reporter_phone FROM complaints WHERE complaint_id = ?',
+          [input.caseId]
+        );
+        if (involvedUser?.reporter_phone) {
+          await sendSMSNotification(
+            involvedUser.reporter_phone,
+            `Your concern (${input.caseId}) has been resolved. Thanks for reporting.`
+          );
+        }
+      }
     }
 
     await mysql.query(

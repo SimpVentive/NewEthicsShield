@@ -61,6 +61,22 @@ export const complaintCategories: Category[] = [
     ],
   },
   {
+    id: 'posh-harassment',
+    name: 'POSH Harassment',
+    nameHi: 'POSH उत्पीड़न',
+    nameTe: 'POSH వేధింపు',
+    description: 'Report sexual harassment and POSH-related workplace misconduct',
+    descriptionHi: 'यौन उत्पीड़न और POSH से संबंधित कार्यस्थल दुराचार की रिपोर्ट करें',
+    descriptionTe: 'లైంగిక వేధింపు మరియు POSH సంభందిత కార్యస్థల అనుచిత ప్రవర్తన నివేదించండి',
+    icon: 'shield-alert',
+    color: '#d97706',
+    subCategories: [
+      { id: 'posh-sexual', name: 'Sexual Harassment', nameHi: 'यौन उत्पीड़न', nameTe: 'లైంగిక వేధింపు', description: 'Unwelcome sexual advances or conduct in the workplace.', descriptionHi: 'कार्यस्थल पर अवांछित यौन प्रस्ताव या व्यवहार।', descriptionTe: 'పని స్థలంలో ఆహ్వానించని లైంగిక అభ్యర్థనలు లేదా ప్రవర్తన.' },
+      { id: 'posh-physical', name: 'Physical Harassment', nameHi: 'शारीरिक उत्पीड़न', nameTe: 'శారీరక వేధింపు', description: 'Physical misconduct or assault in the workplace.', descriptionHi: 'कार्यस्थल में शारीरिक दुराचार या हमला।', descriptionTe: 'పని స్థలంలో శారీరక అనుచిత ప్రవర్తన లేదా దాడి.' },
+      { id: 'posh-verbal', name: 'Verbal Harassment', nameHi: 'मौखिक उत्पीड़न', nameTe: 'మౌఖిక వేధింపు', description: 'Offensive language, comments, or intimidation.', descriptionHi: 'अपमानजनक भाषा, टिप्पणी या डराना।', descriptionTe: 'అవమానకరమైన భాష, వ్యాఖ్యలు లేదా బెదిరింపు.' },
+    ],
+  },
+  {
     id: 'safety',
     name: 'Safety Violations',
     nameHi: 'सुरक्षा उल्लंघन',

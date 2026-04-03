@@ -2,10 +2,8 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Alert, ActivityIndicator } from 'react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
-import { FileText, Download, Clock } from 'lucide-react-native';
+import { FileText, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 
 interface PolicyTabProps {
   trainingType: string;
@@ -849,8 +847,6 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
 
 *This Code of Conduct is applicable to all employees of Aparna Constructions and Estates Private Limited.*`;
 
-  const [isDownloading, setIsDownloading] = useState<boolean>(false);
-
   const getPolicyTitle = useCallback(() => {
     switch (trainingType) {
       case 'posh': return 'Ethics Policy';
@@ -930,48 +926,6 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
     `;
   }, [getPolicyTitle, getPolicyContent, markdownToHtml]);
 
-  const downloadPolicy = useCallback(async () => {
-    if (isDownloading) return;
-    setIsDownloading(true);
-    console.log('Downloading policy as PDF...');
-    try {
-      const html = buildPdfHtml();
-      const fileName = `${getPolicyTitle().replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
-
-      if (Platform.OS === 'web') {
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-          printWindow.document.write(html);
-          printWindow.document.close();
-          printWindow.focus();
-          setTimeout(() => {
-            printWindow.print();
-          }, 500);
-        } else {
-          Alert.alert('Download', 'Please allow popups to download the PDF.');
-        }
-      } else {
-        const { uri } = await Print.printToFileAsync({ html, base64: false });
-        console.log('PDF generated at:', uri);
-        const isAvailable = await Sharing.isAvailableAsync();
-        if (isAvailable) {
-          await Sharing.shareAsync(uri, {
-            mimeType: 'application/pdf',
-            dialogTitle: `Download ${getPolicyTitle()}`,
-            UTI: 'com.adobe.pdf',
-          });
-        } else {
-          Alert.alert('Success', `PDF saved to: ${uri}`);
-        }
-      }
-    } catch (error) {
-      console.error('PDF download error:', error);
-      Alert.alert('Error', 'Failed to generate PDF. Please try again.');
-    } finally {
-      setIsDownloading(false);
-    }
-  }, [isDownloading, buildPdfHtml, getPolicyTitle]);
-
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -990,19 +944,7 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
               {trainingType === 'posh' ? 'Ethics Policy' : trainingType === 'safety' ? 'Safety Policy' : trainingType === 'gifts-hospitality' ? 'Gifts & Hospitality Policy' : trainingType === 'whistle-blower' ? 'Whistle Blower Policy' : 'Code of Conduct'}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[styles.downloadButton, { backgroundColor: isDownloading ? theme.colors.muted : theme.colors.primary }]}
-            onPress={downloadPolicy}
-            disabled={isDownloading}
-            activeOpacity={0.7}
-          >
-            {isDownloading ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Download size={16} color="#FFFFFF" />
-            )}
-            <Text style={styles.downloadText}>{isDownloading ? 'Generating...' : 'Download'}</Text>
-          </TouchableOpacity>
+          <View style={styles.downloadButtonPlaceholder} />
         </View>
 
         <View style={styles.versionInfo}>
@@ -1068,18 +1010,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize['2xl'],
     fontWeight: fontWeight.bold as any,
   },
-  downloadButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 8,
-  },
-  downloadText: {
-    color: '#FFFFFF',
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium as any,
+  downloadButtonPlaceholder: {
+    width: 0,
+    height: 0,
   },
   versionInfo: {
     flexDirection: 'row',

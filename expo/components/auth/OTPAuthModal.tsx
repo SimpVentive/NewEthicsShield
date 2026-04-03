@@ -41,6 +41,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
   const router = useRouter();
   const [step, setStep] = useState<'phone' | 'otp' | 'success'>('phone');
   const [countryCode, setCountryCode] = useState('+91');
+  const [employeeId, setEmployeeId] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
@@ -89,8 +90,12 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
     }
   }, [step, router]);
 
-  const validatePhone = () => {
+  const validateLogin = () => {
     const cleanPhone = phoneNumber.replace(/\D/g, '');
+    if (!employeeId.trim()) {
+      setError('Employee ID is required');
+      return false;
+    }
     if (!cleanPhone) {
       setError('Phone number is required');
       return false;
@@ -136,15 +141,16 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
   const handleSendOTP = async () => {
     setError('');
     
-    if (!validatePhone()) {
+    if (!validateLogin()) {
       return;
     }
 
     setIsLoading(true);
-    console.log('Sending OTP to:', countryCode + phoneNumber);
+    console.log('Sending OTP to:', countryCode + phoneNumber, 'EMP ID:', employeeId);
     createSendOTPMutation.mutate({
       countryCode,
       phoneNumber,
+      employeeId,
       role,
     });
   }
@@ -186,6 +192,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
       sessionId: sessionId,
       otp: code,
       role,
+      employeeId,
     });
     /*setTimeout(() => {
       setIsLoading(false);
@@ -340,6 +347,37 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
           <Text style={[styles.subHeaderText, { color: theme.colors.mutedForeground }]}>
             Enter your phone number to receive a one-time password
           </Text>
+        </View>
+
+        <View>
+          <Text
+            style={[
+              styles.label,
+              {
+                color: theme.colors.foreground,
+                fontWeight: fontWeight.medium as any,
+              },
+            ]}
+          >
+            Employee ID
+          </Text>
+          <TextInput
+            style={[
+              styles.phoneInput,
+              {
+                borderColor: error ? theme.colors.error : theme.colors.input,
+                backgroundColor: theme.colors.background,
+                color: theme.colors.foreground,
+                borderWidth: theme.isHighContrast ? 2 : 1,
+              },
+            ]}
+            value={employeeId}
+            onChangeText={setEmployeeId}
+            placeholder="Enter Employee ID"
+            placeholderTextColor={theme.colors.mutedForeground}
+            autoCapitalize="characters"
+            testID="employee-id-input"
+          />
         </View>
 
         <View>

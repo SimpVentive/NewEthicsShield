@@ -6,6 +6,7 @@ import crypto from 'crypto';
 const sendOTPSchema = z.object({
   countryCode: z.string(),
   phoneNumber: z.string().min(10, "Invalid phone number"),
+  employeeId: z.string().min(1, "Employee ID is required"),
   role: z.enum(["contractor", "customer", "ex-employee", "supplier", "vendor", "employee"]),
 });
 
@@ -17,7 +18,17 @@ export const sendOTPProcedure = publicProcedure
     console.log("[OTP] Sending OTP:", {
       phone: input.countryCode + input.phoneNumber,
       role: input.role,
+      employeeId: input.employeeId,
     });
+
+    const existingUser = await mysql.queryOne<any>(
+      'SELECT id FROM users WHERE employee_id = ? AND phone = ? AND role = ? AND is_active = TRUE',
+      [input.employeeId, input.phoneNumber, input.role]
+    );
+
+    if (!existingUser) {
+      throw new Error('No active user found with this Employee ID and phone number.');
+    }
 
     //const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otp = 123456; // For testing purposes
