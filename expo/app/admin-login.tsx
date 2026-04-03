@@ -52,7 +52,25 @@ export default function AdminLoginScreen() {
     },
     onError: (error) => {
       console.error('Admin login error:', error);
-      setError(error.message || 'Login failed. Please try again.');
+      
+      // Parse the error message to be user-friendly
+      let errorMessage = 'Login failed. Please try again.';
+      
+      if (error.message) {
+        if (error.message.includes('JSON') || error.message.includes('Unexpected character')) {
+          errorMessage = 'Server connection error. Please check your internet and try again.';
+        } else if (error.message.includes('UNAUTHORIZED')) {
+          errorMessage = 'Invalid credentials or insufficient permissions.';
+        } else if (error.message.includes('FORBIDDEN')) {
+          errorMessage = error.message;
+        } else if (error.message.includes('Network') || error.message.includes('fetch')) {
+          errorMessage = 'Network error. Please check your internet connection.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      setError(errorMessage);
     },
   });
 
@@ -113,7 +131,25 @@ export default function AdminLoginScreen() {
         },
         onError: (error) => {
           console.error('Admin 2FA verification error:', error);
-          setError(error.message || 'Invalid code. Please try again.');
+          
+          // Parse the error message to be user-friendly
+          let errorMessage = 'Invalid code. Please try again.';
+          
+          if (error.message) {
+            if (error.message.includes('JSON') || error.message.includes('Unexpected character')) {
+              errorMessage = 'Server connection error. Please try again.';
+            } else if (error.message.includes('expired') || error.message.includes('Invalid or expired')) {
+              errorMessage = 'Code has expired. Please login again.';
+            } else if (error.message.includes('not found') || error.message.includes('User not found')) {
+              errorMessage = 'Session expired. Please login again.';
+            } else if (error.message.includes('Network') || error.message.includes('fetch')) {
+              errorMessage = 'Network error. Please check your internet connection.';
+            } else {
+              errorMessage = error.message;
+            }
+          }
+          
+          setError(errorMessage);
         },
       }
     );

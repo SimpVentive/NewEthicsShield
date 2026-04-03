@@ -119,7 +119,27 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
       onError: (error) => {
         console.error('OTP verification failed:', error);
         setIsLoading(false);
-        setError(error.message || 'Invalid OTP. Please try again.');
+        
+        // Parse the error message to be user-friendly
+        let errorMessage = 'Invalid OTP. Please try again.';
+        
+        if (error.message) {
+          if (error.message.includes('JSON') || error.message.includes('Unexpected character')) {
+            errorMessage = 'Server connection error. Please try again.';
+          } else if (error.message.includes('expired') || error.message.includes('Expired')) {
+            errorMessage = 'OTP expired. Please request a new one.';
+          } else if (error.message.includes('used') || error.message.includes('already')) {
+            errorMessage = 'OTP already used. Please request a new one.';
+          } else if (error.message.includes('too many') || error.message.includes('Too many')) {
+            errorMessage = 'Too many failed attempts. Please request a new OTP.';
+          } else if (error.message.includes('Network') || error.message.includes('fetch')) {
+            errorMessage = 'Network error. Please check your internet connection.';
+          } else {
+            errorMessage = error.message;
+          }
+        }
+        
+        setError(errorMessage);
       },
     });
 
@@ -133,9 +153,25 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
         otpInputRefs.current[0]?.focus();
       },
       onError: (error) => {
-        console.error('Login failed:', error);
+        console.error('Send OTP failed:', error);
         setIsLoading(false);
-        setError('Invalid credentials. Please try again.');
+        
+        // Parse the error message to be user-friendly
+        let errorMessage = 'Invalid credentials. Please try again.';
+        
+        if (error.message) {
+          if (error.message.includes('JSON') || error.message.includes('Unexpected character')) {
+            errorMessage = 'Server connection error. Please check your internet and try again.';
+          } else if (error.message.includes('not found') || error.message.includes('No active user')) {
+            errorMessage = 'No user found with this Employee ID and phone number.';
+          } else if (error.message.includes('Network') || error.message.includes('fetch')) {
+            errorMessage = 'Network error. Please check your internet connection.';
+          } else {
+            errorMessage = error.message;
+          }
+        }
+        
+        setError(errorMessage);
       },
     });
   const handleSendOTP = async () => {

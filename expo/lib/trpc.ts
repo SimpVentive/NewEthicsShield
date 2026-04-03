@@ -52,7 +52,7 @@ export const trpcClient = trpc.createClient({
      },
 
 
-      // 🔥 Your advanced custom fetch logic (unchanged)
+      // 🔥 Enhanced fetch logic with proper error handling
       fetch: async (url, options) => {
         const startTime = Date.now();
         const controller = new AbortController();
@@ -68,6 +68,7 @@ export const trpcClient = trpc.createClient({
             headers: {
               ...options?.headers,
               "Content-Type": "application/json",
+              Accept: "application/json",
             },
           });
 
@@ -76,10 +77,50 @@ export const trpcClient = trpc.createClient({
           const duration = Date.now() - startTime;
           console.log(`[tRPC] ✓ Response: ${response.status} (${duration}ms)`);
 
+          // Check if response is successful or if it's an error response
+          if (!response.ok) {
+            console.error("[tRPC] ❌ HTTP Error:", response.status);
+            const contentType = response.headers.get('content-type');
+            
+            // If response is HTML (error page), log it
+            if (contentType?.includes('text/html')) {
+              console.error("[tRPC] ❌ Received HTML instead of JSON. Server may have encountered an error.");
+              console.error("[tRPC] Response status:", response.status);
+              
+              // Return a JSON error response instead
+              return new Response(
+                JSON.stringify({
+                  error: {
+                    code: 'SERVER_ERROR',
+                    message: `Server returned error: ${response.status}. Please try again.`,
+                  },
+                }),
+                {
+                  status: 500,
+                  headers: { 'Content-Type': 'application/json' },
+                }
+              );
+            }
+          }
+
           return response;
         } catch (error) {
           clearTimeout(timeoutId);
-          throw error;
+          console.error("[tRPC] ❌ Fetch error:", error);
+          
+          // Return a JSON error response for network errors
+          return new Response(
+            JSON.stringify({
+              error: {
+                code: 'NETWORK_ERROR',
+                message: error instanceof Error ? error.message : 'Network request failed',
+              },
+            }),
+            {
+              status: 500,
+              headers: { 'Content-Type': 'application/json' },
+            }
+          );
         }
       },
     }),
