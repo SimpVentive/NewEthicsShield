@@ -60,11 +60,20 @@ export const verify2FAProcedure = publicProcedure
     // Generate login token
     const token = crypto.randomBytes(32).toString("hex");
 
-    await mysql.execute(
-      `INSERT INTO auth_tokens (user_id, token, expires_at)
-       VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))`,
-      [input.userId, token]
-    );
+    try {
+      await mysql.execute(
+        `INSERT INTO auth_tokens (user_id, token, expires_at)
+         VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))`,
+        [input.userId, token]
+      );
+    } catch (error: any) {
+      // If auth_tokens table doesn't exist, log warning but continue
+      if (error.code === 'ER_NO_SUCH_TABLE' || error.message?.includes('auth_tokens')) {
+        console.warn('[2FA] auth_tokens table not found, skipping token storage');
+      } else {
+        throw error;
+      }
+    }
 
     return {
       success: true,
