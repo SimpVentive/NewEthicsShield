@@ -623,6 +623,19 @@ CREATE TABLE two_factor_codes (
     INDEX idx_code (code)
 );
 
+CREATE TABLE auth_tokens (
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    user_id CHAR(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+    token VARCHAR(255) UNIQUE NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_auth_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_auth_token (token),
+    INDEX idx_auth_user (user_id),
+    INDEX idx_auth_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE IF NOT EXISTS safety_reports (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
