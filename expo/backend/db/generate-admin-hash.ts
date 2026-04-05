@@ -1,44 +1,23 @@
 import bcrypt from 'bcryptjs';
 
 async function generateHash() {
-  const password = 'Admin@123';
-  const hash = await bcrypt.hash(password, 10);
+  const password = 'Employee@123';
+  const hash = await bcrypt.hash(password, 12);
   console.log('Password:', password);
   console.log('Bcrypt Hash:', hash);
   console.log('\n-- Copy the SQL below:');
   console.log(`
--- Add Admin Users for Testing
--- Password for all test users: Admin@123
+-- Test Employee Users for Authentication Testing
+-- Password for all test employees: Employee@123
 
 -- Admin User (General Admin)
 INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, is_active, two_factor_enabled)
 VALUES 
-('admin-001', 'ADMIN-001', 'admin@aparna.com', '${hash}', 'System Admin', '+91-9000000001', 'admin', 'internal', 'IT', 'System Administrator', TRUE, TRUE);
-
--- CEO User
-INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, is_active, two_factor_enabled)
-VALUES 
-('ceo-001', 'CEO-001', 'ceo@aparna.com', '${hash}', 'Rajesh Kumar', '+91-9000000002', 'ceo', 'internal', 'Executive', 'Chief Executive Officer', TRUE, TRUE);
-
--- CHRO User  
-INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, is_active, two_factor_enabled)
-VALUES 
-('chro-001', 'CHRO-001', 'chro@aparna.com', '${hash}', 'Meena Patel', '+91-9000000003', 'chro', 'internal', 'HR', 'Chief Human Resources Officer', TRUE, TRUE);
-
--- Legal User
-INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, is_active, two_factor_enabled)
-VALUES 
-('legal-001', 'LEGAL-001', 'legal@aparna.com', '${hash}', 'Advocate Sharma', '+91-9000000004', 'legal', 'internal', 'Legal', 'Legal Counsel', TRUE, TRUE);
-
--- Case Manager User
-INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, is_active, two_factor_enabled)
-VALUES 
-('case-manager-001', 'CASE-001', 'cases@aparna.com', '${hash}', 'Priya Reddy', '+91-9000000005', 'case_manager', 'internal', 'HR', 'Case Manager', TRUE, TRUE);
-
--- ICC Member User
-INSERT INTO users (id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, is_active, two_factor_enabled)
-VALUES 
-('icc-member-002', 'ICC-002', 'icc@aparna.com', '${hash}', 'Lakshmi Reddy', '+91-9000000006', 'icc_member', 'internal', 'HR', 'ICC Member', TRUE, TRUE);
+('emp-001', 'EMP-2021-001', 'john.doe@aparna.com', '${hash}', 'John Doe', '+91-9876543210', 'employee', 'internal', 'IT', 'Software Engineer', TRUE, FALSE),
+('emp-002', 'EMP-2021-002', 'jane.smith@aparna.com', '${hash}', 'Jane Smith', '+91-9876543211', 'employee', 'internal', 'HR', 'HR Specialist', TRUE, FALSE),
+('emp-003', 'EMP-2021-003', 'mike.johnson@aparna.com', '${hash}', 'Mike Johnson', '+91-9876543212', 'employee', 'internal', 'Finance', 'Accountant', TRUE, FALSE),
+('emp-004', 'EMP-2021-004', 'sarah.wilson@aparna.com', '${hash}', 'Sarah Wilson', '+91-9876543213', 'employee', 'internal', 'Marketing', 'Marketing Manager', TRUE, FALSE),
+('emp-005', 'EMP-2021-005', 'david.brown@aparna.com', '${hash}', 'David Brown', '+91-9876543214', 'employee', 'internal', 'Operations', 'Operations Manager', TRUE, FALSE);
   `);
 }
 
