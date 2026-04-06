@@ -23,12 +23,12 @@ EXPO_PUBLIC_TOOLKIT_URL=https://toolkit.rork.com
 
 # AWS Configuration
 AWS_REGION=ap-south-1
-AWS_BUCKET_NAME=ethicsshield-bucket
-AWS_ACCESS_KEY_ID=AKIAYPIZEQVR6KS72E66
-AWS_SECRET_ACCESS_KEY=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
+AWS_BUCKET_NAME=xxxx-bucket
+AWS_ACCESS_KEY_ID=xxxx
+AWS_SECRET_ACCESS_KEY=xxxx
 
 # SES Configuration
 SES_HOST=email-smtp.us-east-1.amazonaws.com
-SES_USER=AKIAYPIZEQVRWEU4KFFH
-SES_PASS=BFNkvEpZC3CSArG2CldcRqO0a1PeY2QL8dVtvKP+X74k
+SES_USER=xxxx
+SES_PASS=xxxx
 SMTP_FROM=info@c-complete.com
