@@ -27,7 +27,7 @@ interface SecureFileUploadProps {
   testID?: string;
 }
 
-const MAX_FILES = 10;
+const MAX_FILES = 100;
 
 export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   files,
@@ -82,11 +82,13 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
     if (!selectedFiles.length) return;
 
     const mediaFiles = selectedFiles.filter(
-      (file) => file.type.startsWith('image/') || file.type.startsWith('video/')
+      (file) => file.type.startsWith('image/') || file.type.startsWith('video/') || file.type === 'application/pdf' || 
+      file.type === 'application/msword' || // .doc
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // .docx
     );
 
     if (mediaFiles.length !== selectedFiles.length) {
-      Alert.alert('Info', 'Only photos and videos are allowed');
+      Alert.alert('Info', 'Only photos, videos, and documents are allowed');
     }
 
     if (mediaFiles.length === 0) return;
@@ -117,7 +119,8 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   return (
     <View style={styles.container} testID={testID}>
       <Text style={styles.label}>{t.report.attachFiles}</Text>
-      <Text style={styles.hint}>Photos and videos only (max {MAX_FILES} files)</Text>
+      <Text style={styles.hint}>Photos and Videos </Text>
+      {/* only (max {MAX_FILES} files )*/}
 
       {Platform.OS === 'web' ? (
         <View style={styles.webDropZone}>

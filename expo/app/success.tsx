@@ -145,7 +145,7 @@ export default function SuccessScreen() {
             </View>
           </Card>
 
-          <Card elevation="lg" style={styles.card}>
+          {/* <Card elevation="lg" style={styles.card}>
             <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
               {t.success.nextSteps.title}
             </Text>
@@ -164,7 +164,7 @@ export default function SuccessScreen() {
                 </View>
               ))}
             </View>
-          </Card>
+          </Card> */}
 
           <Card elevation="lg" style={styles.card}>
             <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>

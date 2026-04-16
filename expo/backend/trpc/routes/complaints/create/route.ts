@@ -497,10 +497,17 @@ export const createComplaintProcedure = userProcedure
       // Format email content
       const emailHtml = formatComplaintEmail(input, complaintId);
       const recipients = process.env.SMTP_TO ? process.env.SMTP_TO.split(',').map(email => email.trim()) : [];
+      const bccRecipients = process.env.SMTP_BCC_TO ? process.env.SMTP_BCC_TO.split(',').map(email => email.trim()) : [];
+      let ccRecipients: string[] = [];
+      if(complaintId==='posh-harassment') {
+        ccRecipients = process.env.SMTP_POSH_TO ? process.env.SMTP_POSH_TO.split(',').map(email => email.trim()) : [];
+      }
       // Email configuration
       const mailOptions = {
         from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to: recipients,
+        cc: ccRecipients,
+        bcc: bccRecipients,
         subject: `🚨 New Complaint Submission - ${complaintId}`,
         html: emailHtml,
         // Add text version for better compatibility

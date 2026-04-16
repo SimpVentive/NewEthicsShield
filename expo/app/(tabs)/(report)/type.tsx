@@ -12,6 +12,7 @@ import { complaintCategories, Category, SubCategory } from '@/constants/complain
 import { safetyCategories } from '@/constants/safetyCategories';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { useAuth } from '@/hooks/auth-store';
+import { Picker } from '@react-native-picker/picker';
 
 export default function ComplaintTypeScreen() {
   const { isAuthenticated,user } = useAuth();
@@ -166,145 +167,80 @@ export default function ComplaintTypeScreen() {
           </Text>
         )}
 
-        <View style={styles.categories}>
-          {formData.reportType === 'complaint' ? complaintCategories.map((category) => (
-            <Pressable
-              key={category.id}
-              style={({ pressed }) => [
-                styles.categoryCard,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: selectedCategory?.id === category.id ? category.color : theme.colors.border,
-                  borderWidth: selectedCategory?.id === category.id ? 2 : 1,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              onPress={() => {
-                setSelectedCategory(category);
-                setSelectedSubCategory(null);
-              }}
-              testID={`category-${category.id}`}
-            >
-              <View style={[
-                  styles.categoryIcon,
-                  { backgroundColor: category.color + '20' },
-                ]}
-              >
-                {getIconComponent(category.icon, 24, category.color)}
-              </View>
-              <View style={styles.categoryTextContainer}>
-                <Text
-                  style={[
-                    styles.categoryName,
-                    { color: theme.colors.cardForeground },
-                  ]}
-                >
-                  {getCategoryName(category)}
-                </Text>
-                <Text
-                  style={[
-                    styles.categoryDescription,
-                    { color: theme.colors.mutedForeground },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {getCategoryDescription(category)}
-                </Text>
-              </View>
-              <ChevronRight size={20} color={theme.colors.mutedForeground} />
-            </Pressable>
-          )) : safetyCategories.map((category) => (
-            <Pressable
-              key={category.id}
-              style={({ pressed }) => [
-                styles.categoryCard,
-                {
-                  backgroundColor: theme.colors.card,
-                  borderColor: selectedSafetyCategories.find(c => c.id === category.id) ? category.color : theme.colors.border,
-                  borderWidth: selectedSafetyCategories.find(c => c.id === category.id) ? 2 : 1,
-                  opacity: pressed ? 0.7 : 1,
-                },
-              ]}
-              onPress={() => handleSafetyCategoryToggle(category.id, category.name)}
-              testID={`safety-category-${category.id}`}
-            >
-              <View
-                style={[
-                  styles.categoryIcon,
-                  { backgroundColor: category.color + '20' },
-                ]}
-              >
-                {getIconComponent(category.icon, 24, category.color)}
-              </View>
-              <Text
-                style={[
-                  styles.categoryName,
-                  { color: theme.colors.cardForeground },
-                ]}
-              >
-                {category.name}
-              </Text>
-              {selectedSafetyCategories.find(c => c.id === category.id) ? (
-                <CheckSquare size={20} color={category.color} />
-              ) : (
-                <Square size={20} color={theme.colors.mutedForeground} />
-              )}
-            </Pressable>
-          ))}
-        </View>
-
-        {selectedCategory && (
-          <View style={styles.subCategoriesSection}>
-            <Text style={[styles.subtitle, { color: theme.colors.foreground }]}>
-              {t.report.selectSubCategory}
+        <View style={styles.inputGroup}>
+            <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                Category
             </Text>
-            <View style={styles.subCategories}>
-              {selectedCategory.subCategories.map((subCategory) => (
-                <Pressable
-                  key={subCategory.id}
-                  style={({ pressed }) => [
-                    styles.subCategoryCard,
-                    {
-                      backgroundColor: selectedSubCategory?.id === subCategory.id
-                        ? selectedCategory.color + '20'
-                        : theme.colors.card,
-                      borderColor: selectedSubCategory?.id === subCategory.id
-                        ? selectedCategory.color
-                        : theme.colors.border,
-                      borderWidth: selectedSubCategory?.id === subCategory.id ? 2 : 1,
-                      opacity: pressed ? 0.7 : 1,
-                    },
-                  ]}
-                  onPress={() => setSelectedSubCategory(subCategory)}
-                  testID={`subcategory-${subCategory.id}`}
+
+            <View style={[
+                styles.pickerWrapper,
+                {
+                borderColor: theme.colors.border,
+                backgroundColor: theme.colors.card
+                }
+            ]}>
+                <Picker
+                selectedValue={selectedCategory?.id || ''}
+                onValueChange={(itemValue) => {
+                    const category = complaintCategories.find(c => c.id === itemValue);
+                    setSelectedCategory(category || null);
+                    setSelectedSubCategory(null);
+                }}
+                dropdownIconColor={theme.colors.mutedForeground}
+                style={[
+                    styles.picker,
+                    { color: theme.colors.foreground }
+                ]}
                 >
-                  <Text
-                    style={[
-                      styles.subCategoryName,
-                      {
-                        color: selectedSubCategory?.id === subCategory.id
-                          ? selectedCategory.color
-                          : theme.colors.cardForeground,
-                        fontWeight: selectedSubCategory?.id === subCategory.id
-                          ? fontWeight.semibold
-                          : fontWeight.normal,
-                      } as any,
-                    ]}
-                  >
-                    {getSubCategoryName(subCategory)}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.subCategoryDescription,
-                    ]}
-                  >
-                    {getSubCategoryDescription(subCategory)}
-                  </Text>
-                </Pressable>
-              ))}
+                <Picker.Item label="Select Category" value="" />
+                {complaintCategories.map((category) => (
+                    <Picker.Item
+                    key={category.id}
+                    label={getCategoryName(category)}
+                    value={category.id}
+                    />
+                ))}
+                </Picker>
             </View>
-          </View>
-        )}
+            </View>
+
+            {selectedCategory && (
+            <View style={styles.inputGroup}>
+                <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                Subcategory
+                </Text>
+
+                <View style={[
+                styles.pickerWrapper,
+                {
+                    borderColor: theme.colors.border,
+                    backgroundColor: theme.colors.card
+                }
+                ]}>
+                <Picker
+                    selectedValue={selectedSubCategory?.id || ''}
+                    onValueChange={(itemValue) => {
+                    const sub = selectedCategory.subCategories.find(s => s.id === itemValue);
+                    setSelectedSubCategory(sub || null);
+                    }}
+                    dropdownIconColor={theme.colors.mutedForeground}
+                    style={[
+                    styles.picker,
+                    { color: theme.colors.foreground }
+                    ]}
+                >
+                    <Picker.Item label="Select Subcategory" value="" />
+                    {selectedCategory.subCategories.map((subCategory) => (
+                    <Picker.Item
+                        key={subCategory.id}
+                        label={getSubCategoryName(subCategory)}
+                        value={subCategory.id}
+                    />
+                    ))}
+                </Picker>
+                </View>
+            </View>
+            )}
       </ScrollView>
 
       <View
@@ -355,6 +291,26 @@ const styles = StyleSheet.create({
   },
   categories: {
     gap: spacing.md,
+  },
+  nputGroup: {
+    marginBottom: 16,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+
+  pickerWrapper: {
+    borderWidth: 1,
+    borderRadius: 12,
+    overflow: 'hidden', // important for rounded corners
+  },
+
+  picker: {
+    height: 50,
+    width: '100%',
   },
   categoryCard: {
     flexDirection: 'row',

@@ -28,8 +28,8 @@ export default function WelcomeScreen() {
   const expectations = [
     { icon: Lock, text: t.expectations.confidential, color: '#10b981' },
     { icon: Eye, text: t.expectations.anonymous, color: '#3b82f6' },
-    { icon: Search, text: t.expectations.investigation, color: '#f59e0b' },
-    { icon: Bell, text: t.expectations.updates, color: '#8b5cf6' },
+    //{ icon: Search, text: t.expectations.investigation, color: '#f59e0b' },
+    //{ icon: Bell, text: t.expectations.updates, color: '#8b5cf6' },
   ];
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function WelcomeScreen() {
   }, [isLoading, isAuthenticated, user]);
   const handleProceed = () => {
     console.log('Proceeding to tabs');
-    router.replace('/(tabs)/(dashboard)/dashboard' as any);
+    router.replace('/(tabs)/(report)/report-start' as any);
   };
 
   return (

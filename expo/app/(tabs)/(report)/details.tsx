@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { Picker } from '@react-native-picker/picker';
 import { set } from 'zod';
 
 export default function ComplaintDetailsScreen() {
@@ -226,6 +227,47 @@ export default function ComplaintDetailsScreen() {
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
               Project Location *
             </Text>
+
+            <View
+              style={[
+                styles.pickerWrapper,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Picker
+                selectedValue={projectLocation || ''}
+                onValueChange={(value) => setProjectLocation(value)}
+                dropdownIconColor={theme.colors.mutedForeground}
+                style={[
+                  styles.picker,
+                  { color: theme.colors.foreground }
+                ]}
+                testID="project-location-dropdown"
+              >
+                <Picker.Item
+                  label="Select project location"
+                  value=""
+                  color="#9CA3AF" // placeholder color
+                />
+
+                {PROJECT_LOCATIONS.map((location, index) => (
+                  <Picker.Item
+                    key={index}
+                    label={location}
+                    value={location}
+                  />
+                ))}
+              </Picker>
+            </View>
+          </View>
+
+          {/* <View style={styles.field}>
+            <Text style={[styles.label, { color: theme.colors.foreground }]}>
+              Project Location *
+            </Text>
             <Pressable
               style={[
                 styles.input,
@@ -247,7 +289,7 @@ export default function ComplaintDetailsScreen() {
                 {projectLocation || 'Select project location'}
               </Text>
             </Pressable>
-          </View>
+          </View> */}
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
@@ -438,7 +480,7 @@ export default function ComplaintDetailsScreen() {
             </View>
           )}
 
-          {formData.reportType === 'complaint' && (
+          {/* {formData.reportType === 'complaint' && (
             <View style={styles.field}>
               <Pressable
                 onPress={() => setAnonymous()}
@@ -454,6 +496,56 @@ export default function ComplaintDetailsScreen() {
                   {t.report.postedAnonymously} (Recommended)
                 </Text>
               </Pressable>
+            </View>
+          )} */}
+
+          {formData.reportType === 'complaint' && (
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                {t.report.postedAnonymously}
+              </Text>
+
+              <View style={styles.radioGroup}>
+                
+                {/* YES */}
+                <Pressable
+                  style={styles.radioContainer}
+                  onPress={() => setAnonymous(true)}
+                  testID="anonymous-yes"
+                >
+                  <View style={[
+                    styles.radioOuter,
+                    { borderColor: isAnonymous ? theme.colors.primary : theme.colors.mutedForeground }
+                  ]}>
+                    {isAnonymous && (
+                      <View style={[styles.radioInner, { backgroundColor: theme.colors.primary }]} />
+                    )}
+                  </View>
+                  <Text style={[styles.radioLabel, { color: theme.colors.foreground }]}>
+                    Yes (Recommended)
+                  </Text>
+                </Pressable>
+
+                {/* NO */}
+                <Pressable
+                  style={styles.radioContainer}
+                  onPress={() => setAnonymous(false)}
+                  testID="anonymous-no"
+                >
+                  <View style={[
+                    styles.radioOuter,
+                    { borderColor: !isAnonymous ? theme.colors.primary : theme.colors.mutedForeground }
+                  ]}>
+                    {!isAnonymous && (
+                      <View style={[styles.radioInner, { backgroundColor: theme.colors.primary }]} />
+                    )}
+                  </View>
+                  <Text style={[styles.radioLabel, { color: theme.colors.foreground }]}>
+                    No
+                  </Text>
+                </Pressable>
+
+              </View>
             </View>
           )}
 
@@ -650,6 +742,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  pickerWrapper: {
+    borderWidth: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  picker: {
+    height: 50,
+    width: '100%',
+  },
   dateText: {
     fontSize: fontSize.base,
   },
@@ -663,6 +764,36 @@ const styles = StyleSheet.create({
     fontSize: fontSize.base,
     fontWeight: fontWeight.medium as any,
   },
+  radioGroup: {
+  flexDirection: 'row',
+  gap: 20,
+  marginTop: 8,
+},
+
+radioContainer: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 8,
+},
+
+radioOuter: {
+  width: 20,
+  height: 20,
+  borderRadius: 10,
+  borderWidth: 2,
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+
+radioInner: {
+  width: 10,
+  height: 10,
+  borderRadius: 5,
+},
+
+radioLabel: {
+  fontSize: 14,
+},
   warningBox: {
     padding: spacing.md,
     borderRadius: borderRadius.lg,

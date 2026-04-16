@@ -46,19 +46,20 @@ export default function TabsLayout() {
         },
       }}
     >
-      <Tabs.Screen
-        name="(dashboard)"
-        options={{
-          title: t.tabs.dashboard,
-          tabBarIcon: ({ color }) => <LayoutDashboard size={iconSize} color={color} />,
-        }}
-      />
 
       <Tabs.Screen
         name="(report)"
         options={{
           title: t.tabs.report,
           tabBarIcon: ({ color }) => <FileText size={iconSize} color={color} />,
+        }}
+      />
+      
+      <Tabs.Screen
+        name="(dashboard)"
+        options={{
+          title: t.tabs.dashboard,
+          tabBarIcon: ({ color }) => <LayoutDashboard size={iconSize} color={color} />,
         }}
       />
 

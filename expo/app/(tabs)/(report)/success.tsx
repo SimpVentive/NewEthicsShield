@@ -179,7 +179,7 @@ const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
           </View>
         </Card>
 
-        <Card elevation="lg" style={styles.card}>
+        {/* <Card elevation="lg" style={styles.card}>
           <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
             {t.success.nextSteps.title}
           </Text>
@@ -198,7 +198,7 @@ const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
               </View>
             ))}
           </View>
-        </Card>
+        </Card> */}
 
         <Card elevation="lg" style={styles.card}>
           <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
