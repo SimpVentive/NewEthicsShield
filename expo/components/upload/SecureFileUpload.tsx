@@ -119,7 +119,7 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   return (
     <View style={styles.container} testID={testID}>
       <Text style={styles.label}>{t.report.attachFiles}</Text>
-      <Text style={styles.hint}>Photos and Videos </Text>
+      <Text style={styles.hint}>Photos and Videos and Pdf</Text>
       {/* only (max {MAX_FILES} files )*/}
 
       {Platform.OS === 'web' ? (
@@ -130,7 +130,7 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
             ref={inputRef}
             type="file"
             multiple
-            accept="image/*,video/*"
+            accept="image/*,video/*,application/pdf"
             onChange={handleWebFileUpload}
             style={{ display: 'none' }}
           />

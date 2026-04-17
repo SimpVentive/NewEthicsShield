@@ -19,13 +19,18 @@ export const sendOTPProcedure = publicProcedure
     console.log("[OTP] Sending OTP:", {
       phone: input.countryCode + input.phoneNumber,
       role: input.role,
-      employeeId: input.employeeId,
+      //employeeId: input.employeeId,
     });
 
     try {
-      const existingUser = await mysql.queryOne<any>(
+      /*const existingUser = await mysql.queryOne<any>(
         'SELECT id FROM users WHERE employee_id = ? AND phone = ? AND role = ? AND is_active = TRUE',
         [input.employeeId, input.phoneNumber, input.role]
+      );*/
+
+      const existingUser = await mysql.queryOne<any>(
+        'SELECT id FROM users WHERE employee_id = ? AND phone = ? AND role = ? AND is_active = TRUE',
+        [input.phoneNumber, input.role]
       );
 
       if (!existingUser) {

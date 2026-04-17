@@ -7,7 +7,9 @@ import crypto from 'crypto';
 const employeeLoginSchema = z.object({
   loginMethod: z.enum(["employeeId", "mobile"]),
   identifier: z.string().min(1, "Identifier is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  //password: z.string().min(6, "Password must be at least 6 characters"),
+  employeeId: z.string().min(1, "Employee ID is required"),
+  mobile: z.string().min(10, "Invalid phone number"),
   rememberMe: z.boolean().optional(),
 });
 
@@ -19,13 +21,25 @@ export const employeeLoginProcedure = publicProcedure
     console.log("[Auth] Employee login attempt:", {
       loginMethod: input.loginMethod,
       identifier: input.identifier,
+      employeeId: input.employeeId,
+      mobile: input.mobile,
       rememberMe: input.rememberMe,
     });
 
     try {
       let user: any = null;
 
-      if (input.loginMethod === "employeeId") {
+     
+        user = await mysql.queryOne(
+          `SELECT id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, 
+                  is_active, failed_login_attempts, account_locked_until, two_factor_enabled
+           FROM users 
+           WHERE employee_id = ? AND phone = ? AND is_active = TRUE`,
+          [input.employeeId, input.mobile]
+        );
+      
+
+      /* if (input.loginMethod === "employeeId") {
         user = await mysql.queryOne(
           `SELECT id, employee_id, email, password_hash, name, phone, role, user_type, department, designation, 
                   is_active, failed_login_attempts, account_locked_until, two_factor_enabled
@@ -41,7 +55,7 @@ export const employeeLoginProcedure = publicProcedure
            WHERE phone = ? AND is_active = TRUE`,
           [input.identifier]
         );
-      }
+      } */
 
       if (!user) {
         console.log("[Auth] User not found for identifier:", input.identifier);

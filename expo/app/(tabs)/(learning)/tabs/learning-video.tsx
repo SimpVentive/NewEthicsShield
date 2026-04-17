@@ -4,6 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { Video, ExternalLink, CheckCircle, Play } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/hooks/auth-store';
 
 interface LearningVideoTabProps {
   trainingType: string;
@@ -11,6 +12,7 @@ interface LearningVideoTabProps {
 
 export default function LearningVideoTab({ trainingType }: LearningVideoTabProps) {
   const { theme } = useTheme();
+  const { isAuthenticated, user: authUser } = useAuth();
   const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set());
 
   const learningQuery = trpc.learning.getLearningContent.useQuery({ trainingType });
@@ -65,11 +67,13 @@ export default function LearningVideoTab({ trainingType }: LearningVideoTabProps
       style={[styles.container, { backgroundColor: theme.colors.background }]}
       contentContainerStyle={styles.content}
     >
-      <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
-        <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
-          Please Login to access quiz and certification.
-        </Text>
-      </View>
+      {isAuthenticated ? null : (
+        <View style={[styles.notice, { backgroundColor: theme.colors.muted }]}>
+          <Text style={[styles.noticeText, { color: theme.colors.mutedForeground }]}>
+            Please Login to access quiz and certification.
+          </Text>
+        </View>
+      )}
       <View style={[styles.header, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <View style={styles.headerContent}>
           <Video size={28} color={theme.colors.primary} />

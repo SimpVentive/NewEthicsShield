@@ -4,6 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { FileText, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import { useAuth } from '@/hooks/auth-store';
 
 interface PolicyTabProps {
   trainingType: string;
@@ -11,6 +12,7 @@ interface PolicyTabProps {
 
 export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
+  const { isAuthenticated, user: authUser } = useAuth();
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
   const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType, version: selectedVersion });
@@ -931,11 +933,13 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
       style={[styles.container, { backgroundColor: theme.colors.background }]}
       contentContainerStyle={styles.content}
     >
-      <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
-        <Text style={[styles.footerText, { color: theme.colors.mutedForeground }]}>
-          Please Login to access quiz and certification.
-        </Text>
-      </View>
+      {isAuthenticated ? null : (
+        <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
+          <Text style={[styles.footerText, { color: theme.colors.mutedForeground }]}>
+            Please Login to access quiz and certification.
+          </Text>
+        </View>
+      )}
       <View style={[styles.header, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <View style={styles.headerTop}>
           <View style={styles.titleRow}>

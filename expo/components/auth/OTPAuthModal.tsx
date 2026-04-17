@@ -92,10 +92,10 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
 
   const validateLogin = () => {
     const cleanPhone = phoneNumber.replace(/\D/g, '');
-    if (!employeeId.trim()) {
+    /*if (!employeeId.trim()) {
       setError('Employee ID is required');
       return false;
-    }
+    }*/
     if (!cleanPhone) {
       setError('Phone number is required');
       return false;
@@ -186,7 +186,6 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
     createSendOTPMutation.mutate({
       countryCode,
       phoneNumber,
-      employeeId,
       role,
     });
   }
@@ -385,7 +384,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
           </Text>
         </View>
 
-        <View>
+        {/* <View>
           <Text
             style={[
               styles.label,
@@ -414,7 +413,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
             autoCapitalize="characters"
             testID="employee-id-input"
           />
-        </View>
+        </View> */}
 
         <View>
           <Text

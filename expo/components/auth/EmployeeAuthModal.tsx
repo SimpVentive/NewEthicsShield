@@ -37,22 +37,22 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
   const [forgotPasswordVisible, setForgotPasswordVisible] = useState(false);
 
   const validateForm = () => {
-    if (loginMethod === 'employeeId' && !employeeId.trim()) {
+    if (!employeeId.trim()) {
       setError('Employee ID is required');
       return false;
     }
-    if (loginMethod === 'mobile' && !mobile.trim()) {
+    if (!mobile.trim()) {
       setError('Mobile number is required');
       return false;
     }
-    if (!password.trim()) {
+    /*if (!password.trim()) {
       setError('Password is required');
       return false;
     }
     if (password.length < 6) {
       setError('Password must be at least 6 characters');
       return false;
-    }
+    }*/
     return true;
   };
 
@@ -109,6 +109,8 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
     createLoginMutation.mutate({
       loginMethod,
       identifier: loginMethod === 'employeeId' ? employeeId : mobile,
+      employeeId,
+      mobile,
       password,
       rememberMe,
     }); 
@@ -235,7 +237,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
         size="md"
       >
         <View style={styles.modalContent}>
-          <View style={styles.toggleContainer}>
+          {/* <View style={styles.toggleContainer}>
             <Pressable
               style={[
                 styles.toggleButton,
@@ -286,9 +288,9 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
                 Mobile Number
               </Text>
             </Pressable>
-          </View>
+          </View> */}
 
-          {loginMethod === 'employeeId' ? (
+          
             <Input
               label="Employee ID"
               value={employeeId}
@@ -297,18 +299,18 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
               autoCapitalize="none"
               testID="employee-id-input"
             />
-          ) : (
+          
             <Input
               label="Mobile Number"
               value={mobile}
               onChangeText={setMobile}
-              placeholder="+1 (555) 000-0000"
+              placeholder="00000-00000"
               keyboardType="phone-pad"
               testID="mobile-input"
             />
-          )}
+          
 
-          <View>
+          {/* <View>
             <Input
               label="Password"
               value={password}
@@ -329,7 +331,7 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
                 <Eye size={20} color={theme.colors.mutedForeground} />
               )}
             </Pressable>
-          </View>
+          </View> */}
 
           <View style={styles.optionsRow}>
             <Pressable
@@ -360,11 +362,11 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
               </Text>
             </Pressable>
 
-            <Pressable onPress={handleForgotPassword} testID="forgot-password-link">
+            {/* <Pressable onPress={handleForgotPassword} testID="forgot-password-link">
               <Text style={[styles.linkText, { color: theme.colors.primary }]}>
                 Forgot Password?
               </Text>
-            </Pressable>
+            </Pressable> */}
           </View>
 
           <Button
