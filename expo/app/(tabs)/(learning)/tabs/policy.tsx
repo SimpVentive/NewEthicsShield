@@ -970,11 +970,13 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
             : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))}
         </Text>
       </View>
+      {isAuthenticated ? null : (
       <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
         <Text style={[styles.footerText, { color: theme.colors.mutedForeground }]}>
           Please Login to access quiz and certification.
         </Text>
       </View>
+      )}
       <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
         <Text style={[styles.footerText, { color: theme.colors.mutedForeground }]}>
           By continuing to use EthicsShield, you acknowledge that you have read and understand this policy.
