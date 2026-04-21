@@ -155,6 +155,9 @@ const s3 = new S3Client({
     accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
   },
+  // 🔥 ADD BOTH OF THESE
+  requestChecksumCalculation: "WHEN_REQUIRED",
+  responseChecksumValidation: "WHEN_REQUIRED",
 });
 
 app.post('/api/s3-presign', async (c) => {
@@ -170,13 +173,15 @@ app.post('/api/s3-presign', async (c) => {
     Bucket: process.env.AWS_BUCKET_NAME!,
     Key: key,
     ContentType: fileType,
+    // 🔥 ADD THIS LINE
+    ChecksumAlgorithm: undefined,
   });
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
 
   return c.json({
     uploadUrl,
-    fileUrl: `https://${process.env.AWS_BUCKET_NAME}.s3.amazonaws.com/${key}`,
+    fileUrl: `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`,
   });
 });
 

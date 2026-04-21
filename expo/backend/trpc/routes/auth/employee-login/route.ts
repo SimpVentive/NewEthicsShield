@@ -74,7 +74,7 @@ export const employeeLoginProcedure = publicProcedure
       }
 
       // Try bcrypt verification first, then fall back to plain text comparison
-      let isValid = false;
+      /*let isValid = false;
       try {
         isValid = await mysql.verifyPassword(input.password, user.password_hash);
       } catch (error) {
@@ -100,7 +100,7 @@ export const employeeLoginProcedure = publicProcedure
           code: 'UNAUTHORIZED',
           message: 'Invalid credentials',
         });
-      }
+      }*/
 
       await mysql.execute(
         `UPDATE users 

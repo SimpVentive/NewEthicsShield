@@ -166,7 +166,7 @@ export default function SuccessScreen() {
             </View>
           </Card> */}
 
-          <Card elevation="lg" style={styles.card}>
+          {/* <Card elevation="lg" style={styles.card}>
             <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
               {t.success.timeline.title}
             </Text>
@@ -190,9 +190,9 @@ export default function SuccessScreen() {
                 </Text>
               </View>
             </View>
-          </Card>
+          </Card> */}
 
-          <Card elevation="lg" style={styles.card}>
+          {/* <Card elevation="lg" style={styles.card}>
             <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
               {t.success.contact.title}
             </Text>
@@ -203,7 +203,7 @@ export default function SuccessScreen() {
                   {t.success.contact.email}
                 </Text>
               </View>
-              {/* <View style={styles.contactRow}>
+              <View style={styles.contactRow}>
                 <Phone size={20} color={theme.colors.primary} />
                 <Text style={[styles.contactText, { color: theme.colors.foreground }]}>
                   {t.success.contact.phone}
@@ -214,9 +214,9 @@ export default function SuccessScreen() {
                 <Text style={[styles.contactText, { color: theme.colors.primary }]}>
                   {t.success.contact.portal}
                 </Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity>
             </View>
-          </Card>
+          </Card> */}
 
           {/* <Card elevation="lg" style={styles.card}>
             <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
@@ -315,7 +315,7 @@ export default function SuccessScreen() {
           </Card> */}
 
           <View style={styles.actions}>
-            <Button
+            {/* <Button
               variant="outline"
               size="lg"
               fullWidth
@@ -337,7 +337,7 @@ export default function SuccessScreen() {
               testID="track-status-button"
             >
               <Text style={styles.buttonText}>{t.success.trackStatus}</Text>
-            </Button>
+            </Button> */}
 
             <Button
               variant="ghost"

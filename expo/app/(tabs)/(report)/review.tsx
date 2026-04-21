@@ -34,8 +34,12 @@ export default function ReviewSubmitScreen() {
       console.log('Report created successfully:', data);
       setIsSubmitting(false);
       resetForm();
-      router.push({
+      /*router.push({
         pathname: '/success' as any,
+        params: { complaintId: data.complaintId },
+      });*/
+      router.replace({
+        pathname: '/success',
         params: { complaintId: data.complaintId },
       });
     },
@@ -64,11 +68,20 @@ export default function ReviewSubmitScreen() {
       // ✅ Use the actual File object from file.file
       const blob = file.file ?? file; 
 
-      await fetch(uploadUrl, {
+      /*await fetch(uploadUrl, {
         method: "PUT",
-        headers: { "Content-Type": file.type || "application/octet-stream" },
+        //headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: blob,
+      });*/
+      const resUpload = await fetch(uploadUrl, {
+        method: "PUT",
         body: blob,
       });
+
+      /*if (!resUpload.ok) {
+        const text = await resUpload.text();
+        console.error("S3 FULL ERROR:", text);
+      }*/
     } else {
       // ✅ Native (ImagePicker): fetch uri → blob
       const response = await fetch(file.uri);
