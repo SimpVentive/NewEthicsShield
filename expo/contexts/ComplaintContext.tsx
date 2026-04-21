@@ -24,7 +24,7 @@ export interface ComplaintFormData {
   title: string;
   description: string;
   location: string;
-  projectLocation: string;
+  projectlocation: string;
   date: string;
   time: string;
   people: ComplaintPerson[];
@@ -46,7 +46,7 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     title: '',
     description: '',
     location: '',
-    projectLocation: '',
+    projectlocation: '',
     date: '',
     time: '',
     people: [],
@@ -87,13 +87,13 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     }));
   }, []);
 
-  const updateDetails = useCallback((title: string, description: string, location: string, projectLocation: string, date: string, time: string, isAnonymous: boolean, userName: string, personInvolved: string) => {
+  const updateDetails = useCallback((title: string, description: string, location: string, projectlocation: string, date: string, time: string, isAnonymous: boolean, userName: string, personInvolved: string) => {
     setFormData(prev => ({
       ...prev,
       title,
       description,
       location,
-      projectLocation,
+      projectlocation,
       date,
       time,
       isAnonymous,

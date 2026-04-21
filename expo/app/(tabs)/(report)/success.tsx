@@ -200,7 +200,7 @@ const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
           </View>
         </Card> */}
 
-        <Card elevation="lg" style={styles.card}>
+        {/* <Card elevation="lg" style={styles.card}>
           <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>
             {t.success.timeline.title}
           </Text>
@@ -211,7 +211,7 @@ const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
                 {t.success.timeline.acknowledgment}
               </Text>
             </View>
-            {/* <View style={styles.timelineRow}>
+            <View style={styles.timelineRow}>
               <View style={[styles.timelineDot, { backgroundColor: '#f59e0b' }]} />
               <Text style={[styles.timelineText, { color: theme.colors.foreground }]}>
                 {t.success.timeline.investigation}
@@ -222,9 +222,9 @@ const downloadPDFMutation = trpc.complaints.generatePDF.useMutation({
               <Text style={[styles.timelineText, { color: theme.colors.foreground }]}>
                 {t.success.timeline.updates}
               </Text>
-            </View> */}
+            </View> 
           </View>
-        </Card>
+        </Card> */}
 
         {/* <Card elevation="lg" style={styles.card}>
           <Text style={[styles.cardTitle, { color: theme.colors.foreground }]}>

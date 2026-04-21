@@ -179,7 +179,7 @@ export default function LandingScreen() {
               <Text style={styles.actionButtonTitle}>Raise a{'\n'}Complaint</Text>
             </Pressable>
 
-            <Pressable
+            {/* <Pressable
               style={({ pressed }) => [
                 styles.actionButton,
                 styles.awarenessButton,
@@ -192,7 +192,7 @@ export default function LandingScreen() {
                 <GraduationCap size={28} color="#ffffff" strokeWidth={2} />
               </View>
               <Text style={styles.actionButtonTitle}>Awareness</Text>
-            </Pressable>
+            </Pressable> */}
           </View>
         </View>
 

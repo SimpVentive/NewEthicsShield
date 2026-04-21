@@ -29,7 +29,7 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
   const certificatesQuery = trpc.learning.getCertificates.useQuery({ trainingType });
   const certificates: Certificate[] = certificatesQuery.data?.certificates || [];
   const certSettingsQuery = trpc.learning.admin.getCertificateSettings.useQuery();
-  const certSettings = certSettingsQuery.data ?? { includeLogo: false, logoUrl: '', companyName: 'ETHICSSHIELD', signatoryName: 'Venkat', signatoryTitle: 'CHRO, ACME Enterprises' };
+  const certSettings = certSettingsQuery.data ?? { includeLogo: false, logoUrl: '', includeWpLogo: false, logoWpUrl: '', includeComLogo: false, logoComUrl: '', companyName: 'ETHICSSHIELD', signatoryName: 'Venkat', signatoryTitle: 'CHRO, ACME Enterprises' };
 
   const progressQuery = trpc.learning.getPolicyProgress.useQuery(undefined, {
     enabled: isAuthenticated && !!authUser && authUser.role !== 'admin',
@@ -292,9 +292,17 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
                   >
                     <View style={[styles.mockCert, { backgroundColor: '#ffffff', borderColor: '#1e3a8a' }]}>
                       <View style={styles.certHeader}>
+                         <View style={styles.logoRow}>
+                        {certSettings.includeWpLogo && certSettings.logoWpUrl ? (
+                          <Image source={{ uri: certSettings.logoWpUrl }} style={styles.certLogo} resizeMode="contain" />
+                        ) : null}
                         {certSettings.includeLogo && certSettings.logoUrl ? (
                           <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
                         ) : null}
+                        {certSettings.includeComLogo && certSettings.logoComUrl ? (
+                          <Image source={{ uri: certSettings.logoComUrl }} style={styles.certLogo} resizeMode="contain" />
+                        ) : null}
+                        </View>
                         <Text style={[styles.certCompany, { color: '#1e3a8a' }]}>
                           {certSettings.companyName || 'ETHICSSHIELD'}
                         </Text>
@@ -323,13 +331,13 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
                       </View>
 
                       <View style={styles.certFooter}>
-                        <View style={styles.signature}>
-                          <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} />
-                          <Text style={[styles.signatureName, { color: '#111827' }]}>
-                            {certSettings.signatoryName || 'Venkat'}
+                         <View style={styles.signature}>
+                          <View style={[styles.signatureLine, { borderTopColor: '#fff' }]} />
+                          <Text style={[styles.signatureName, { color: '#fff' }]}>
+                            {/* {certSettings.signatoryName || 'Venkat'} */}-
                           </Text>
-                          <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
-                            {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'}
+                          <Text style={[styles.signatureTitle, { color: '#fff' }]}>
+                            {/* {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'} */}-
                           </Text>
                         </View>
                         <View style={styles.dateBlock}>
@@ -389,13 +397,14 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
 
             <View style={styles.certFooter}>
               <View style={styles.signature}>
-                <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} />
-                <Text style={[styles.signatureName, { color: '#111827' }]}>
-                  {certSettings.signatoryName || 'Venkat'}
+                &nbsp;
+                {/* <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} /> */}
+                <Text style={[styles.signatureName, { color: '#ffffff' }]}>
+                  {/* {certSettings.signatoryName || 'Venkat'} */}
                 </Text>
-                <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
+                {/* <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
                   {certSettings.signatoryTitle || 'CHRO, ACME Enterprises'}
-                </Text>
+                </Text> */}
               </View>
               <View style={styles.dateBlock}>
                 <Text style={[styles.dateLabel, { color: '#6b7280' }]}>
@@ -554,6 +563,18 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.sm,
   },
+  logoRow: {
+  flexDirection: 'row',
+  justifyContent: 'space-between', // left, center, right
+  alignItems: 'center',
+  width: '100%',
+  marginBottom: 10,
+},
+
+certLogo: {
+  width: 60,
+  height: 60,
+},
   certTitle: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.semibold as any,

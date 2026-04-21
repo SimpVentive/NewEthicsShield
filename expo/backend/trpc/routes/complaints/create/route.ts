@@ -499,7 +499,7 @@ export const createComplaintProcedure = userProcedure
       const recipients = process.env.SMTP_TO ? process.env.SMTP_TO.split(',').map(email => email.trim()) : [];
       const bccRecipients = process.env.SMTP_BCC_TO ? process.env.SMTP_BCC_TO.split(',').map(email => email.trim()) : [];
       let ccRecipients: string[] = [];
-      if(complaintId==='posh-harassment') {
+      if(input.categoryId==='posh-harassment') {
         ccRecipients = process.env.SMTP_POSH_TO ? process.env.SMTP_POSH_TO.split(',').map(email => email.trim()) : [];
       }
       // Email configuration

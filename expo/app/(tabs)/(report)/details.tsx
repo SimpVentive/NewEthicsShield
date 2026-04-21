@@ -24,6 +24,7 @@ export default function ComplaintDetailsScreen() {
   const [title, setTitle] = useState(formData.title);
   const [description, setDescription] = useState(formData.description);
   const [location, setLocation] = useState(formData.location);
+  const [projectlocation, setProjectlocation] = useState(formData.projectlocation);
   const [date, setDate] = useState(formData.date);
   const [time, setTime] = useState(formData.time);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -36,7 +37,7 @@ export default function ComplaintDetailsScreen() {
   const [employeeId, setEmployeeId] = useState('');
   const [email, setEmail] = useState('');
   const [employeeName, setEmployeeName] = useState('');
-  const [projectLocation, setProjectLocation] = useState('');
+  //const [projectLocation, setProjectLocation] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [severity, setSeverity] = useState<'low' | 'medium' | 'high' | null>(formData.severity);
 
@@ -49,8 +50,8 @@ export default function ComplaintDetailsScreen() {
   ];
 
   const handleContinue = () => {
-    console.log('Report details:', { title, description, location, date, time, isAnonymous, userName, personInvolved, severity });
-    updateDetails(title, description, location, projectLocation, date, time, isAnonymous, userName, personInvolved);
+    console.log('Report details:', { title, description, location, projectlocation, date, time, isAnonymous, userName, personInvolved, severity });
+    updateDetails(title, description, location, projectlocation, date, time, isAnonymous, userName, personInvolved);
     if (formData.reportType === 'safety' && severity) {
       updateSeverity(severity);
     }
@@ -95,7 +96,7 @@ export default function ComplaintDetailsScreen() {
   };
 
   const isFormValid = (() => {
-    const basicValid = title.trim() !== '' && description.trim() !== '' && location.trim() !== '' && projectLocation.trim() !== '' && date !== '';
+    const basicValid = title.trim() !== '' && description.trim() !== '' && location.trim() !== '' && projectlocation.trim() !== '' && date !== '';
     if (formData.reportType === 'complaint') {
       if (isAnonymous) {
         return basicValid;
@@ -225,6 +226,27 @@ export default function ComplaintDetailsScreen() {
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
+              {t.report.projectlocation} *
+            </Text>
+            <TextInput
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.colors.card,
+                  borderColor: theme.colors.border,
+                  color: theme.colors.foreground,
+                },
+              ]}
+              placeholder={t.report.projectlocation}
+              placeholderTextColor={theme.colors.mutedForeground}
+              value={projectlocation}
+              onChangeText={setProjectlocation}
+              testID="projectlocation-input"
+            />
+          </View>
+
+          {/* <View style={styles.field}>
+            <Text style={[styles.label, { color: theme.colors.foreground }]}>
               Project Location *
             </Text>
 
@@ -262,7 +284,7 @@ export default function ComplaintDetailsScreen() {
                 ))}
               </Picker>
             </View>
-          </View>
+          </View> */}
 
           {/* <View style={styles.field}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>

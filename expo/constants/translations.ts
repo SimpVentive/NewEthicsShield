@@ -50,6 +50,7 @@ export interface Translations {
     description: string;
     descriptionPlaceholder: string;
     location: string;
+    projectlocation: string;
     locationPlaceholder: string;
     date: string;
     postedAnonymously: string;
@@ -229,6 +230,7 @@ export const translations: Record<Language, Translations> = {
       description: 'Description',
       descriptionPlaceholder: 'Provide detailed information about what happened...',
       location: 'Location',
+      projectlocation: 'Project Location',
       locationPlaceholder: 'Where did this occur?',
       date: 'Date',
       postedAnonymously: 'Posted Anonymously',
@@ -406,6 +408,7 @@ export const translations: Record<Language, Translations> = {
       description: 'विवरण',
       descriptionPlaceholder: 'जो हुआ उसके बारे में विस्तृत जानकारी प्रदान करें...',
       location: 'स्थान',
+      projectlocation: 'परियोजना स्थान',
       locationPlaceholder: 'यह कहाँ हुआ?',
       date: 'तारीख',
       postedAnonymously: 'गुमनाम रूप से पोस्ट किया गया',
@@ -583,6 +586,7 @@ export const translations: Record<Language, Translations> = {
       description: 'వివరణ',
       descriptionPlaceholder: 'ఏం జరిగింది అనే విషయంపై వివరమైన సమాచారం అందించండి...',
       location: 'స్థానం',
+      projectlocation: 'ప్రాజెక్ట్ స్థానం',
       locationPlaceholder: 'ఇది ఎక్కడ జరిగింది?',
       date: 'తేదీ',
       postedAnonymously: 'అనామకంగా పోస్ట్ చేయబడింది',

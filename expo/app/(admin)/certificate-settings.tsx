@@ -19,8 +19,14 @@ import { trpc } from '@/lib/trpc';
 
 export default function CertificateSettingsScreen() {
   const [includeLogo, setIncludeLogo] = useState<boolean>(false);
+  const [includeWpLogo, setIncludeWpLogo] = useState<boolean>(false);
+  const [includeComLogo, setIncludeComLogo] = useState<boolean>(false);
+  const [wplogoUrl, setWpLogoUrl] = useState<string>('');
+  const [wplogoPreview, setWpLogoPreview] = useState<string>('');
   const [logoUrl, setLogoUrl] = useState<string>('');
   const [logoPreview, setLogoPreview] = useState<string>('');
+  const [comlogoUrl, setComLogoUrl] = useState<string>('');
+  const [comlogoPreview, setComLogoPreview] = useState<string>('');
   const [companyName, setCompanyName] = useState<string>('ETHICSSHIELD');
   const [signatoryName, setSignatoryName] = useState<string>('Venkat');
   const [signatoryTitle, setSignatoryTitle] = useState<string>('CHRO, ACME Enterprises');
@@ -41,13 +47,67 @@ export default function CertificateSettingsScreen() {
   useEffect(() => {
     if (settingsQuery.data) {
       setIncludeLogo(settingsQuery.data.includeLogo);
+      setIncludeWpLogo(settingsQuery.data.includeWpLogo);
+      setIncludeComLogo(settingsQuery.data.includeComLogo);
       setLogoUrl(settingsQuery.data.logoUrl);
       setLogoPreview(settingsQuery.data.logoUrl);
+      setWpLogoUrl(settingsQuery.data.logoWpUrl);
+      setWpLogoPreview(settingsQuery.data.logoWpUrl);
+      setComLogoUrl(settingsQuery.data.logoComUrl);
+      setComLogoPreview(settingsQuery.data.logoComUrl);
       setCompanyName(settingsQuery.data.companyName);
       setSignatoryName(settingsQuery.data.signatoryName);
       setSignatoryTitle(settingsQuery.data.signatoryTitle);
     }
   }, [settingsQuery.data]);
+
+  const handlePickWpLogo = async () => {
+    try {
+      if (Platform.OS === 'web') {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = async (e: any) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const dataUrl = ev.target?.result as string;
+              setWpLogoPreview(dataUrl);
+              setWpLogoUrl(dataUrl);
+              console.log('[CertificateSettings] Logo selected (web)');
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+        input.click();
+        return;
+      }
+
+      const permResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permResult.granted) {
+        Alert.alert('Permission Required', 'Please allow access to your photo library to upload a logo.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        setWpLogoPreview(asset.uri);
+        setWpLogoUrl(asset.uri);
+        console.log('[CertificateSettings] Logo selected (native):', asset.uri);
+      }
+    } catch (err) {
+      console.error('[CertificateSettings] Logo pick error:', err);
+      Alert.alert('Error', 'Failed to pick image');
+    }
+  };
 
   const handlePickLogo = async () => {
     try {
@@ -97,23 +157,91 @@ export default function CertificateSettingsScreen() {
     }
   };
 
+  const handlePickComLogo = async () => {
+    try {
+      if (Platform.OS === 'web') {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = async (e: any) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              const dataUrl = ev.target?.result as string;
+              setComLogoPreview(dataUrl);
+              setComLogoUrl(dataUrl);
+              console.log('[CertificateSettings] Logo selected (web)');
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+        input.click();
+        return;
+      }
+
+      const permResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permResult.granted) {
+        Alert.alert('Permission Required', 'Please allow access to your photo library to upload a logo.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        setComLogoPreview(asset.uri);
+        setComLogoUrl(asset.uri);
+        console.log('[CertificateSettings] Logo selected (native):', asset.uri);
+      }
+    } catch (err) {
+      console.error('[CertificateSettings] Logo pick error:', err);
+      Alert.alert('Error', 'Failed to pick image');
+    }
+  };
+
+  const handleRemoveWpLogo = () => {
+    setWpLogoPreview('');
+    setWpLogoUrl('');
+    console.log('[CertificateSettings] Logo removed');
+  };
+
   const handleRemoveLogo = () => {
     setLogoPreview('');
     setLogoUrl('');
     console.log('[CertificateSettings] Logo removed');
   };
 
+  const handleRemoveComLogo = () => {
+    setComLogoPreview('');
+    setComLogoUrl('');
+    console.log('[CertificateSettings] Logo removed');
+  };
+
   const handleSave = () => {
     console.log('[CertificateSettings] Saving settings:', {
       includeLogo,
+      includeWpLogo,
+      includeComLogo,
       logoUrl,
+      wplogoUrl,
+      comlogoUrl,
       companyName,
       signatoryName,
       signatoryTitle,
     });
     updateMutation.mutate({
       includeLogo,
+      includeWpLogo,
+      includeComLogo,
       logoUrl,
+      wplogoUrl,
+      comlogoUrl,
       companyName,
       signatoryName,
       signatoryTitle,
@@ -145,9 +273,70 @@ export default function CertificateSettingsScreen() {
             </Text>
           </View>
         </View>
-
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Company Logo</Text>
+          <Text style={styles.sectionTitle}>Great Place Logo</Text>
+          <View style={styles.card}>
+            <View style={styles.switchRow}>
+              <View style={styles.switchLabel}>
+                <ImageIcon size={20} color="#374151" />
+                <Text style={styles.switchText}>Include logo on certificate</Text>
+              </View>
+              <Switch
+                value={includeWpLogo}
+                onValueChange={setIncludeWpLogo}
+                trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
+                thumbColor={includeWpLogo ? '#1e3a8a' : '#9ca3af'}
+              />
+            </View>
+
+            {includeWpLogo && (
+              <View style={styles.logoSection}>
+                {wplogoPreview ? (
+                  <View style={styles.logoPreviewContainer}>
+                    <Image source={{ uri: wplogoPreview }} style={styles.logoImage} resizeMode="contain" />
+                    <View style={styles.logoActions}>
+                      <TouchableOpacity style={styles.logoActionBtn} onPress={handlePickWpLogo}>
+                        <Upload size={16} color="#1e3a8a" />
+                        <Text style={styles.logoActionText}>Change</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.logoActionBtn, styles.logoRemoveBtn]}
+                        onPress={handleRemoveWpLogo}
+                      >
+                        <Trash2 size={16} color="#ef4444" />
+                        <Text style={[styles.logoActionText, { color: '#ef4444' }]}>Remove</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <TouchableOpacity style={styles.uploadArea} onPress={handlePickWpLogo}>
+                    <Upload size={32} color="#9ca3af" />
+                    <Text style={styles.uploadText}>Tap to upload company logo</Text>
+                    <Text style={styles.uploadHint}>PNG or JPG, recommended 200x200px</Text>
+                  </TouchableOpacity>
+                )}
+
+                <Text style={styles.inputLabel}>Or enter logo URL</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="https://example.com/logo.png"
+                  placeholderTextColor="#9ca3af"
+                  value={wplogoUrl}
+                  onChangeText={(text) => {
+                    setWpLogoUrl(text);
+                    if (text.startsWith('http')) {
+                      setWpLogoPreview(text);
+                    }
+                  }}
+                  autoCapitalize="none"
+                  keyboardType="url"
+                />
+              </View>
+            )}
+          </View>
+        </View>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>App Logo</Text>
           <View style={styles.card}>
             <View style={styles.switchRow}>
               <View style={styles.switchLabel}>
@@ -199,6 +388,68 @@ export default function CertificateSettingsScreen() {
                     setLogoUrl(text);
                     if (text.startsWith('http')) {
                       setLogoPreview(text);
+                    }
+                  }}
+                  autoCapitalize="none"
+                  keyboardType="url"
+                />
+              </View>
+            )}
+          </View>
+        </View>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Company Logo</Text>
+          <View style={styles.card}>
+            <View style={styles.switchRow}>
+              <View style={styles.switchLabel}>
+                <ImageIcon size={20} color="#374151" />
+                <Text style={styles.switchText}>Include logo on certificate</Text>
+              </View>
+              <Switch
+                value={includeComLogo}
+                onValueChange={setIncludeComLogo}
+                trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
+                thumbColor={includeComLogo ? '#1e3a8a' : '#9ca3af'}
+              />
+            </View>
+
+            {includeComLogo && (
+              <View style={styles.logoSection}>
+                {comlogoPreview ? (
+                  <View style={styles.logoPreviewContainer}>
+                    <Image source={{ uri: comlogoPreview }} style={styles.logoImage} resizeMode="contain" />
+                    <View style={styles.logoActions}>
+                      <TouchableOpacity style={styles.logoActionBtn} onPress={handlePickComLogo}>
+                        <Upload size={16} color="#1e3a8a" />
+                        <Text style={styles.logoActionText}>Change</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.logoActionBtn, styles.logoRemoveBtn]}
+                        onPress={handleRemoveComLogo}
+                      >
+                        <Trash2 size={16} color="#ef4444" />
+                        <Text style={[styles.logoActionText, { color: '#ef4444' }]}>Remove</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : (
+                  <TouchableOpacity style={styles.uploadArea} onPress={handlePickComLogo}>
+                    <Upload size={32} color="#9ca3af" />
+                    <Text style={styles.uploadText}>Tap to upload company logo</Text>
+                    <Text style={styles.uploadHint}>PNG or JPG, recommended 200x200px</Text>
+                  </TouchableOpacity>
+                )}
+
+                <Text style={styles.inputLabel}>Or enter logo URL</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="https://example.com/logo.png"
+                  placeholderTextColor="#9ca3af"
+                  value={comlogoUrl}
+                  onChangeText={(text) => {
+                    setComLogoUrl(text);
+                    if (text.startsWith('http')) {
+                      setComLogoPreview(text);
                     }
                   }}
                   autoCapitalize="none"
@@ -262,9 +513,17 @@ export default function CertificateSettingsScreen() {
           <View style={styles.previewCard}>
             <View style={styles.mockCert}>
               <View style={styles.certHeader}>
+                <View style={styles.logoRow}>
+                {includeWpLogo && wplogoPreview ? (
+                  <Image source={{ uri: wplogoPreview }} style={styles.certLogo} resizeMode="contain" />
+                ) : null}
                 {includeLogo && logoPreview ? (
                   <Image source={{ uri: logoPreview }} style={styles.certLogo} resizeMode="contain" />
                 ) : null}
+                {includeComLogo && comlogoPreview ? (
+                  <Image source={{ uri: comlogoPreview }} style={styles.certLogo} resizeMode="contain" />
+                ) : null}
+                </View>
                 <Text style={styles.certCompany}>{companyName || 'ETHICSSHIELD'}</Text>
                 <View style={styles.certDivider} />
                 <Text style={styles.certOfCompletion}>Certificate of Completion</Text>
@@ -528,6 +787,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
     marginBottom: 8,
+  },
+  logoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between', // left, center, right
+    alignItems: 'center',
+    width: '100%',
+    marginBottom: 10,
   },
   certLogo: {
     width: 64,
