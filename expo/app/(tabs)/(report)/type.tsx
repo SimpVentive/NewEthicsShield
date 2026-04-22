@@ -168,30 +168,29 @@ export default function ComplaintTypeScreen() {
         )}
 
         <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                Category
-            </Text>
-
-            <View style={[
-                styles.pickerWrapper,
-                {
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.card
-                }
-            ]}>
-                <Picker
-                selectedValue={selectedCategory?.id || ''}
-                onValueChange={(itemValue) => {
-                    const category = complaintCategories.find(c => c.id === itemValue);
-                    setSelectedCategory(category || null);
-                    setSelectedSubCategory(null);
-                }}
-                dropdownIconColor={theme.colors.mutedForeground}
-                style={[
-                    styles.picker,
-                    { color: theme.colors.foreground }
-                ]}
-                >
+          <Text style={[styles.label, { color: theme.colors.foreground }]}>
+            Category
+          </Text>
+          <View style={[
+            styles.pickerWrapper,
+            {
+              borderColor: theme.colors.border,
+              backgroundColor: theme.colors.card
+            }
+          ]}>
+            <Picker
+              selectedValue={selectedCategory?.id || ''}
+              onValueChange={(itemValue) => {
+                const category = complaintCategories.find(c => c.id === itemValue);
+                setSelectedCategory(category || null);
+                setSelectedSubCategory(null);
+              }}
+              dropdownIconColor={theme.colors.mutedForeground}
+              style={[
+                styles.picker,
+                { color: theme.colors.foreground }
+              ]}
+              >
                 <Picker.Item label="Select Category" value="" />
                 {complaintCategories.map((category) => (
                     <Picker.Item
@@ -200,47 +199,45 @@ export default function ComplaintTypeScreen() {
                     value={category.id}
                     />
                 ))}
-                </Picker>
+            </Picker>
+          </View>
+        </View>
+        {selectedCategory && (
+          <View style={styles.inputGroup}>
+            <Text style={[styles.label, { color: theme.colors.foreground }]}>
+              Subcategory
+            </Text>
+            <View style={[
+              styles.pickerWrapper,
+              {
+                borderColor: theme.colors.border,
+                backgroundColor: theme.colors.card
+              }
+            ]}>
+              <Picker
+                selectedValue={selectedSubCategory?.id || ''}
+                onValueChange={(itemValue) => {
+                  const sub = selectedCategory.subCategories.find(s => s.id === itemValue);
+                  setSelectedSubCategory(sub || null);
+                }}
+                dropdownIconColor={theme.colors.mutedForeground}
+                style={[
+                  styles.picker,
+                  { color: theme.colors.foreground }
+                ]}
+              >
+                <Picker.Item label="Select Subcategory" value="" />
+                {selectedCategory.subCategories.map((subCategory) => (
+                  <Picker.Item
+                    key={subCategory.id}
+                    label={getSubCategoryName(subCategory)}
+                    value={subCategory.id}
+                  />
+                ))}
+              </Picker>
             </View>
-            </View>
-
-            {selectedCategory && (
-            <View style={styles.inputGroup}>
-                <Text style={[styles.label, { color: theme.colors.foreground }]}>
-                Subcategory
-                </Text>
-
-                <View style={[
-                styles.pickerWrapper,
-                {
-                    borderColor: theme.colors.border,
-                    backgroundColor: theme.colors.card
-                }
-                ]}>
-                <Picker
-                    selectedValue={selectedSubCategory?.id || ''}
-                    onValueChange={(itemValue) => {
-                    const sub = selectedCategory.subCategories.find(s => s.id === itemValue);
-                    setSelectedSubCategory(sub || null);
-                    }}
-                    dropdownIconColor={theme.colors.mutedForeground}
-                    style={[
-                    styles.picker,
-                    { color: theme.colors.foreground }
-                    ]}
-                >
-                    <Picker.Item label="Select Subcategory" value="" />
-                    {selectedCategory.subCategories.map((subCategory) => (
-                    <Picker.Item
-                        key={subCategory.id}
-                        label={getSubCategoryName(subCategory)}
-                        value={subCategory.id}
-                    />
-                    ))}
-                </Picker>
-                </View>
-            </View>
-            )}
+          </View>
+        )}
       </ScrollView>
 
       <View
@@ -295,7 +292,10 @@ const styles = StyleSheet.create({
   nputGroup: {
     marginBottom: 16,
   },
-
+  inputGroup: {
+    marginBottom: 16,   // space between fields
+    width: '100%',      // full width
+  },
   label: {
     fontSize: 14,
     fontWeight: '600',

@@ -178,7 +178,20 @@ export default function LandingScreen() {
               </View>
               <Text style={styles.actionButtonTitle}>Raise a{'\n'}Complaint</Text>
             </Pressable>
-
+            <Pressable
+              style={({ pressed }) => [
+                styles.actionButton,
+                styles.awarenessButton,
+                pressed && styles.buttonPressed,
+              ]}
+              onPress={handleRaiseComplaint}
+              testID="awareness-button"
+            >
+              <View style={styles.actionButtonIcon}>
+                <GraduationCap size={28} color="#ffffff" strokeWidth={2} />
+              </View>
+              <Text style={styles.actionButtonTitle}>Awareness</Text>
+            </Pressable>
             {/* <Pressable
               style={({ pressed }) => [
                 styles.actionButton,

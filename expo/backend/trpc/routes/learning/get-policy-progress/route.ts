@@ -3,7 +3,7 @@ import { getMySQL } from "@/backend/db/mysql-client";
 
 const POLICY_SEQUENCE = [
   'posh',
-  'safety',
+  //'safety',
   'code-of-conduct',
   'gifts-hospitality',
   'whistle-blower',
@@ -11,7 +11,7 @@ const POLICY_SEQUENCE = [
 
 const POLICY_LABELS: Record<string, string> = {
   'posh': 'POSH Policy',
-  'safety': 'Safety Policy',
+  //'safety': 'Safety Policy',
   'code-of-conduct': 'Code of Conduct',
   'gifts-hospitality': 'Gifts & Hospitality',
   'whistle-blower': 'Whistle Blower',

@@ -26,7 +26,7 @@ const ICON_MAP: Record<string, any> = {
 
 const DEFAULT_POLICY_TYPES = [
   { id: 'posh', label: 'POSH Policy', color: '#ef4444', icon: 'ShieldAlert' },
-  { id: 'safety', label: 'Safety Policy', color: '#f59e0b', icon: 'HardHat' },
+  /*{ id: 'safety', label: 'Safety Policy', color: '#f59e0b', icon: 'HardHat' },*/
   { id: 'code-of-conduct', label: 'Code of Conduct', color: '#3b82f6', icon: 'BookOpen' },
   { id: 'gifts-hospitality', label: 'Gifts & Hospitality', color: '#8b5cf6', icon: 'Gift' },
   { id: 'whistle-blower', label: 'Whistle Blower', color: '#10b981', icon: 'Megaphone' },
@@ -48,7 +48,7 @@ export default function LearningScreen() {
 
   const policyProgress = progressQuery.data?.policies ?? [];
   const completedCount = progressQuery.data?.completedCount ?? 0;
-  const totalPolicies = progressQuery.data?.totalPolicies ?? 5;
+  const totalPolicies = progressQuery.data?.totalPolicies ?? 4;
   const allPoliciesPassed = progressQuery.data?.allPoliciesPassed ?? false;
 
   const progressMap = useMemo(() => {
