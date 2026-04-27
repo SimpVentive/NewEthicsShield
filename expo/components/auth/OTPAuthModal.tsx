@@ -25,6 +25,7 @@ type OTPAuthModalProps = {
   onClose: () => void;
   role: RoleType;
   roleTitle: string;
+  action: 'complaint' | 'awareness' | null;
 };
 
 const COUNTRY_CODES = [
@@ -35,7 +36,7 @@ const COUNTRY_CODES = [
   { code: '+81', country: 'JP' },
 ];
 
-export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModalProps) {
+export function OTPAuthModal({ visible, onClose, role, roleTitle, action }: OTPAuthModalProps) {
   const { theme } = useTheme();
   const { roleData } = useAuth();
   const router = useRouter();
@@ -82,7 +83,12 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle }: OTPAuthModal
         }),
       ]).start();
       handleClose();
-      router.push('/welcome' as any);
+      //router.push('/welcome' as any);
+      /*if (action === 'awareness') {
+          router.push('/learning' as any);
+      } else {
+          router.push('/welcome' as any);
+      }*/
       /*setTimeout(() => {
         handleClose();
         router.push('/welcome' as any);

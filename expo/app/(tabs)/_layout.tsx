@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/auth-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabsLayout() {
-  const { logout } = useAuth();
+  const { logout,loginIntent  } = useAuth();
   const router = useRouter();
   const { t } = useLanguage();
   const windowWidth = Dimensions.get('window').width;
@@ -46,7 +46,6 @@ export default function TabsLayout() {
         },
       }}
     >
-
       <Tabs.Screen
         name="(report)"
         options={{
@@ -62,7 +61,6 @@ export default function TabsLayout() {
           tabBarIcon: ({ color }) => <LayoutDashboard size={iconSize} color={color} />,
         }}
       />
-
       <Tabs.Screen
         name="(learning)"
         options={{
@@ -70,14 +68,6 @@ export default function TabsLayout() {
           tabBarIcon: ({ color }) => <BookOpen size={iconSize} color={color} />,
         }}
       />
-
-      {/* <Tabs.Screen
-        name="(certification)"
-        options={{
-          title: t.tabs.certification,
-          tabBarIcon: ({ color }) => <Award size={iconSize} color={color} />,
-        }}
-      /> */}
 
       <Tabs.Screen
         name="logout"

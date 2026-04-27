@@ -66,24 +66,31 @@ const trustBadges = [
 
 export default function LandingScreen() {
   
-  const { isAuthenticated,user,isLoading } = useAuth();
+  const { isAuthenticated,user,isLoading,setLoginIntent,loginIntent  } = useAuth();
   const { theme } = useTheme();
   const router = useRouter();
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [employeeModalVisible, setEmployeeModalVisible] = useState(false);
   const [otpModalVisible, setOtpModalVisible] = useState(false);
   const [showRoleSelection, setShowRoleSelection] = useState(false);
+  const [selectedAction, setSelectedAction] = useState<'complaint' | 'awareness' | null>(null);
   useEffect(() => {
-      if (isLoading) return; // wait for Auth to initialize
-  
-      if (isAuthenticated && user?.role == 'admin') {
-        router.replace('/admin-dashboard' as any);
+    if (isLoading) return;
+
+    if (isAuthenticated && user?.role === 'admin') {
+      router.replace('/admin-dashboard');
+      return;
+    }
+    console.log(loginIntent);
+    if (isAuthenticated && user?.role === 'user') {
+      if (loginIntent === 'awareness' || selectedAction === 'awareness') {
+        router.replace('/(tabs)/(learning)/learning'); // ✅ FIXED
+      } else {
+        router.replace('/welcome');
       }
-      if (isAuthenticated && user?.role == 'user') {
-        router.replace('/welcome' as any);
-      }
-  }, [isLoading, isAuthenticated, user, router]);
-  const handleRaiseComplaint = () => {
+    }
+  }, [isLoading, isAuthenticated, user, loginIntent]);
+  /*const handleRaiseComplaint = () => {
     console.log('Raise complaint clicked');
     setShowRoleSelection(true);
   };
@@ -91,6 +98,18 @@ export default function LandingScreen() {
   const handleAwareness = () => {
     console.log('Awareness clicked');
     router.push('/(tabs)/(learning)/learning' as any);
+  };*/
+
+  const handleRaiseComplaint = () => {
+    setSelectedAction('complaint');
+    setLoginIntent('complaint');
+    setShowRoleSelection(true);
+  };
+
+  const handleAwareness = () => {
+    setSelectedAction('awareness');
+    setLoginIntent('awareness');
+    setShowRoleSelection(true);
   };
 
   const handleRoleSelect = (role: UserRole) => {
@@ -184,7 +203,7 @@ export default function LandingScreen() {
                 styles.awarenessButton,
                 pressed && styles.buttonPressed,
               ]}
-              onPress={handleRaiseComplaint}
+              onPress={handleAwareness}
               testID="awareness-button"
             >
               <View style={styles.actionButtonIcon}>
@@ -302,6 +321,7 @@ export default function LandingScreen() {
         <EmployeeAuthModal
           visible={employeeModalVisible}
           onClose={handleEmployeeClose}
+          action={selectedAction}
         />
         {selectedRole && selectedRole !== 'employee' && (
           <OTPAuthModal
@@ -309,6 +329,7 @@ export default function LandingScreen() {
             onClose={handleOtpClose}
             role={selectedRole}
             roleTitle={roleConfig[selectedRole].title}
+            action={selectedAction}
           />
         )}
       

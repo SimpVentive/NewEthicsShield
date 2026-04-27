@@ -16,9 +16,10 @@ type LoginMethod = 'employeeId' | 'mobile';
 type EmployeeAuthModalProps = {
   visible: boolean;
   onClose: () => void;
+  action: 'complaint' | 'awareness' | null;
 };
 
-export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) {
+export function EmployeeAuthModal({ visible, onClose, action }: EmployeeAuthModalProps) {
   const { theme } = useTheme();
   const router = useRouter();
   const [loginMethod, setLoginMethod] = useState<LoginMethod>('employeeId');
@@ -72,7 +73,14 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
           await AsyncStorage.setItem('token', data.token);
         }
         onClose();
-        router.push('/welcome' as any);
+        console.log("action "+action);
+        //router.push('/welcome' as any);
+        /*if (action === 'awareness') {
+          console.log("action "+action);
+          router.replace('/(tabs)/(learning)/learning' as any);
+        } else {
+          router.push('/welcome' as any);
+        }*/
       }
     },
     onError: (error) => {
@@ -143,7 +151,14 @@ export function EmployeeAuthModal({ visible, onClose }: EmployeeAuthModalProps) 
         }
         console.log('2FA verification successful');
         onClose();
-        router.push('/welcome' as any);
+        console.log("action "+action);
+        //router.push('/welcome' as any);
+        /*if (action === "awareness") {
+          console.log("action "+action);
+          router.replace('/(tabs)/(learning)/learning' as any);
+        } else {
+          router.push('/welcome' as any);
+        }*/
       }
     } catch (err: any) {
       console.error('2FA verification failed:', err);
