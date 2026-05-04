@@ -5,6 +5,8 @@ import { fontSize, fontWeight, spacing } from '@/theme';
 import { FileText, Clock } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/auth-store';
+import * as ScreenCapture from 'expo-screen-capture';
+import { useEffect } from 'react';
 
 interface PolicyTabProps {
   trainingType: string;
@@ -16,7 +18,141 @@ export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const [selectedVersion, setSelectedVersion] = useState<string>('current');
 
   const policyQuery = trpc.learning.getPolicy.useQuery({ trainingType, version: selectedVersion });
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      ScreenCapture.preventScreenCaptureAsync();
 
+      const sub = ScreenCapture.addScreenshotListener(() => {
+        alert('Screenshot not allowed');
+      });
+
+      return () => {
+        ScreenCapture.allowScreenCaptureAsync();
+        sub.remove();
+      };
+    }
+  }, []);
+  const [isHidden, setIsHidden] = useState(false);
+useEffect(() => {
+  if (Platform.OS === 'web') {
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+
+    document.addEventListener('contextmenu', handleContextMenu);
+
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }
+}, []);
+useEffect(() => {
+  if (Platform.OS === 'web') {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Disable Ctrl+C, Ctrl+U, Ctrl+S, Ctrl+P, Ctrl+Shift+I
+      if (
+        e.ctrlKey &&
+        ['c', 'u', 's', 'p'].includes(e.key.toLowerCase())
+      ) {
+        e.preventDefault();
+      }
+
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i') {
+        e.preventDefault(); // DevTools
+      }
+
+      if (e.key === 'F12') {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }
+}, []);
+useEffect(() => {
+  if (Platform.OS === 'web') {
+    const preventSelection = (e: Event) => e.preventDefault();
+
+    document.addEventListener('selectstart', preventSelection);
+    document.addEventListener('mousedown', preventSelection);
+
+    return () => {
+      document.removeEventListener('selectstart', preventSelection);
+      document.removeEventListener('mousedown', preventSelection);
+    };
+  }
+}, []);
+useEffect(() => {
+  if (Platform.OS === 'web') {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      console.log(e.key);
+      if (e.key === 'PrintScreen') {
+        alert('Screenshots are not allowed');
+
+        // Optional: blur content temporarily
+        document.body.style.filter = 'blur(10px)';
+        setTimeout(() => {
+          document.body.style.filter = 'none';
+        }, 2000);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }
+}, []);
+useEffect(() => {
+  if (Platform.OS === 'web') {
+    const handleVisibility = () => {
+      document.body.style.filter = document.hidden
+        ? 'blur(12px)'
+        : 'none';
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }
+}, []);
+useEffect(() => {
+  if (Platform.OS === 'web') {
+    const handleVisibility = () => {
+      if (document.hidden) {
+        document.body.style.filter = 'blur(12px)';
+      } else {
+        document.body.style.filter = 'none';
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }
+}, []);
+  useEffect(() => {
+  if (Platform.OS === 'web') {
+    const handleVisibility = () => {
+      setIsHidden(document.hidden);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }
+}, []);
   const safetyPolicyContent = `# Workplace Safety Policy
 
 ## Purpose
@@ -929,8 +1065,53 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
   }, [getPolicyTitle, getPolicyContent, markdownToHtml]);
 
   return (
+    <><View style={{
+  position: 'absolute',
+  top: '15%',
+  left: '5%',
+  opacity: 0.1,
+  transform: [{ rotate: '-25deg' }],
+  zIndex: 999
+}}>
+  <Text style={{ fontSize: 28 }}>
+    {authUser?.email}
+  </Text>
+  <Text>
+    {new Date().toLocaleString()}
+  </Text>
+</View>
+<View style={{
+  position: 'absolute',
+  bottom: '50%',
+  right: '40%',
+  opacity: 0.1,
+  transform: [{ rotate: '-25deg' }],
+  zIndex: 999
+}}>
+  <Text style={{ fontSize: 28 }}>
+    {authUser?.email}
+  </Text>
+  <Text>
+    {new Date().toLocaleString()}
+  </Text>
+</View>
+<View style={{
+  position: 'absolute',
+  bottom: '15%',
+  right: '5%',
+  opacity: 0.1,
+  transform: [{ rotate: '-25deg' }],
+  zIndex: 999
+}}>
+  <Text style={{ fontSize: 28 }}>
+    {authUser?.email}
+  </Text>
+  <Text>
+    {new Date().toLocaleString()}
+  </Text>
+</View>
     <ScrollView
-      style={[styles.container, { backgroundColor: theme.colors.background }]}
+      style={[styles.container, { backgroundColor: theme.colors.background },{ opacity: isHidden ? 0.2 : 1 }]}
       contentContainerStyle={styles.content}
     >
       {isAuthenticated ? null : (
@@ -940,6 +1121,7 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
           </Text>
         </View>
       )}
+      
       <View style={[styles.header, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
         <View style={styles.headerTop}>
           <View style={styles.titleRow}>
@@ -959,7 +1141,7 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
         </View>
       </View>
 
-      <View style={[styles.policyContent, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+      <View style={[styles.policyContent, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]} >
         <Text style={[styles.markdown, { color: theme.colors.foreground }]}>
           {trainingType === 'code-of-conduct' 
             ? codeOfConductContent 
@@ -983,6 +1165,7 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
         </Text>
       </View>
     </ScrollView>
+    </>
   );
 }
 

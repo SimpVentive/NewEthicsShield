@@ -207,7 +207,7 @@ export const translations: Record<Language, Translations> = {
     },
     tabs: {
       dashboard: 'Dashboard',
-      report: 'Report',
+      report: 'Complaint',
       learning: 'Learning',
       certification: 'Certification',
       logout: 'Logout',

@@ -76,19 +76,45 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
 
     onFilesChange([...files, ...newFiles]);
   };
-
+  const ACCEPT_TYPES = `
+  image/*,
+  video/*,
+  application/pdf,
+  .csv,
+  .xls,
+  .xlsx,
+  .doc,
+  .docx,
+  .ppt,
+  .pptx,
+  .txt,
+  `;
   const handleWebFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files || []);
     if (!selectedFiles.length) return;
 
-    const mediaFiles = selectedFiles.filter(
-      (file) => file.type.startsWith('image/') || file.type.startsWith('video/') || file.type === 'application/pdf' || 
-      file.type === 'application/msword' || // .doc
-      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' // .docx
-    );
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'text/plain', // ✅ txt
+      'text/csv',
+    ];
+
+    const mediaFiles = selectedFiles.filter((file) => {
+      return (
+        file.type.startsWith('image/') ||
+        file.type.startsWith('video/') ||
+        allowedTypes.includes(file.type)
+      );
+    });
 
     if (mediaFiles.length !== selectedFiles.length) {
-      Alert.alert('Info', 'Only photos, videos, and documents are allowed');
+      Alert.alert('Info', 'Only images, videos, PDF, Word, Excel, PPT, CSV, TXT files are allowed');
     }
 
     if (mediaFiles.length === 0) return;
@@ -119,7 +145,7 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   return (
     <View style={styles.container} testID={testID}>
       <Text style={styles.label}>{t.report.attachFiles}</Text>
-      <Text style={styles.hint}>Photos and Videos and Pdf</Text>
+      <Text style={styles.hint}>Photos, Videos, Pdf, Doc etc</Text>
       {/* only (max {MAX_FILES} files )*/}
 
       {Platform.OS === 'web' ? (
@@ -130,7 +156,7 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
             ref={inputRef}
             type="file"
             multiple
-            accept="image/*,video/*,application/pdf"
+            accept={ACCEPT_TYPES}
             onChange={handleWebFileUpload}
             style={{ display: 'none' }}
           />

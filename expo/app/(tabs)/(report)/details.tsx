@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, TextInput, Pressable, Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { ScrollView, StyleSheet, Text, View, TextInput, Pressable, Alert,Platform } from 'react-native';
+import SpeechRecognition from 'expo-speech-recognition';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -155,26 +156,147 @@ export default function ComplaintDetailsScreen() {
               <Pressable
                 style={styles.voiceButton}
                 onPress={async () => {
-                  if (Platform.OS === 'web' && 'webkitSpeechRecognition' in window) {
-                    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-                    const recognition = new SpeechRecognition();
-                    recognition.lang = 'en-US';
-                    recognition.interimResults = false;
-                    recognition.continuous = false;
-                    setIsListening(true);
-                    recognition.onresult = (event: any) => {
-                      const spokenText = event.results[0][0].transcript;
-                      setDescription(prev => `${prev} ${spokenText}`.trim());
-                    };
-                    recognition.onerror = (event: any) => {
-                      console.error('Speech recognition error', event.error);
-                    };
-                    recognition.onend = () => {
-                      setIsListening(false);
-                    };
-                    recognition.start();
-                  } else {
-                    Alert.alert('Voice Input', 'Voice input is currently available only on Web in this build.');
+
+                  try {
+
+                    // ================= WEB =================
+                    if (Platform.OS === 'web') {
+
+                      const SpeechRecognitionAPI =
+                        (window as any).SpeechRecognition ||
+                        (window as any).webkitSpeechRecognition;
+
+                      if (!SpeechRecognitionAPI) {
+
+                        Alert.alert(
+                          'Unsupported',
+                          'Speech recognition not supported'
+                        );
+
+                        return;
+                      }
+
+                      const recognition =
+                        new SpeechRecognitionAPI();
+
+                      recognition.lang = 'en-US';
+                      recognition.interimResults = false;
+                      recognition.continuous = false;
+
+                      setIsListening(true);
+
+                      recognition.onresult = (event: any) => {
+
+                        const spokenText =
+                          event.results[0][0].transcript;
+
+                        setDescription(prev =>
+                          `${prev} ${spokenText}`.trim()
+                        );
+                      };
+
+                      recognition.onerror = () => {
+                        setIsListening(false);
+                      };
+
+                      recognition.onend = () => {
+                        setIsListening(false);
+                      };
+
+                      recognition.start();
+
+                      return;
+                    }
+
+                    // ================= MOBILE =================
+
+const SpeechRecognition =
+  await import('expo-speech-recognition');
+
+const {
+  ExpoSpeechRecognitionModule
+} = SpeechRecognition;
+
+// Request permission
+const permission =
+  await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+
+console.log(permission);
+
+setIsListening(true);
+
+// Result listener
+const resultListener =
+  ExpoSpeechRecognitionModule.addListener(
+    'result',
+    (event: any) => {
+
+      //console.log('RESULT:', event);
+
+      const spokenText =
+        event.results?.[0]?.transcript ||
+        event.transcript ||
+        '';
+
+      if (spokenText) {
+
+        setDescription(prev =>
+          `${prev} ${spokenText}`.trim()
+        );
+      }
+    }
+  );
+
+// Error listener
+const errorListener =
+  ExpoSpeechRecognitionModule.addListener(
+    'error',
+    (event: any) => {
+
+      //console.log('ERROR:', event);
+
+      Alert.alert(
+        'Speech Error',
+        JSON.stringify(event)
+      );
+
+      setIsListening(false);
+    }
+  );
+
+// End listener
+const endListener =
+  ExpoSpeechRecognitionModule.addListener(
+    'end',
+    () => {
+
+      //console.log('Speech ended');
+
+      setIsListening(false);
+
+      resultListener.remove();
+      errorListener.remove();
+      endListener.remove();
+    }
+  );
+
+// Start recognition
+ExpoSpeechRecognitionModule.start({
+  lang: 'en-IN',
+  interimResults: true,
+  continuous: false
+});
+
+                  } catch (error) {
+
+                    console.log(error);
+
+                    Alert.alert(
+                      'Speech Error',
+                      JSON.stringify(error)
+                    );
+
+                    setIsListening(false);
                   }
                 }}
               >

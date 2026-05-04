@@ -395,7 +395,7 @@ export function EmployeeAuthModal({ visible, onClose, action }: EmployeeAuthModa
             <Text>Login</Text>
           </Button>
 
-          {(Platform.OS === 'ios' || Platform.OS === 'android') && (
+          {/* {(Platform.OS === 'ios' || Platform.OS === 'android') && (
             <View style={styles.divider}>
               <View
                 style={[styles.dividerLine, { backgroundColor: theme.colors.border }]}
@@ -424,7 +424,7 @@ export function EmployeeAuthModal({ visible, onClose, action }: EmployeeAuthModa
                 </Text>
               </View>
             </Button>
-          )}
+          )} */}
         </View>
       </Modal>
 

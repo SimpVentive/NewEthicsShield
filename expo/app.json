@@ -53,6 +53,13 @@
           "photosPermission": "Allow $(PRODUCT_NAME) to access your photos and videos to upload evidence.",
           "cameraPermission": "Allow $(PRODUCT_NAME) to take photos and videos for evidence."
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow app to access microphone.",
+          "speechRecognitionPermission": "Allow app to recognize speech."
+        }
       ]
     ],
     "experiments": {

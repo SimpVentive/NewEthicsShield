@@ -52,7 +52,7 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
 
   const viewShotRefs = useRef<{ [key: string]: React.RefObject<any> }>({});
 
-  const handleShare = async (cert: Certificate) => {
+  /* const handleShare = async (cert: Certificate) => {
     try {
       await Share.share({
         message: `I've earned the ${cert.title} certification from EthicsShield!`,
@@ -60,6 +60,88 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
       });
     } catch (error) {
       console.error('Share error:', error);
+    }
+  }; */
+
+  const handleShare = async (cert: Certificate) => {
+    try {
+      // WEB
+      if (Platform.OS === "web") {
+        const html2canvas = (await import("html2canvas")).default;
+
+        const element = document.getElementById(`cert-${cert.id}`);
+
+        if (!element) {
+          Alert.alert("Error", "Certificate element not found");
+          return;
+        }
+
+        const canvas = await html2canvas(element, {
+          scale: 3,
+          useCORS: true,
+        });
+
+        const dataUrl = canvas.toDataURL("image/png");
+
+        // Web Share API with image support
+        const response = await fetch(dataUrl);
+        const blob = await response.blob();
+
+        const file = new File(
+          [blob],
+          `certificate-${cert.id}.png`,
+          { type: "image/png" }
+        );
+
+        if (
+          navigator.share &&
+          navigator.canShare &&
+          navigator.canShare({ files: [file] })
+        ) {
+          await navigator.share({
+            title: "My Certification",
+            text: `I've earned the ${cert.title} certification from EthicsShield!`,
+            files: [file],
+          });
+        } else {
+          // fallback download
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = `certificate-${cert.id}.png`;
+          a.click();
+        }
+
+        return;
+      }
+
+      // MOBILE
+      const ref = viewShotRefs.current[cert.id];
+
+      if (!ref?.current) {
+        Alert.alert("Error", "Certificate reference not found");
+        return;
+      }
+
+      // capture certificate image
+      const uri = await ref.current.capture();
+
+      const canShare = await Sharing.isAvailableAsync();
+
+      if (!canShare) {
+        Alert.alert("Error", "Sharing is not available on this device");
+        return;
+      }
+
+      // share image directly
+      await Sharing.shareAsync(uri, {
+        mimeType: "image/png",
+        dialogTitle: `I've earned the ${cert.title} certification!`,
+        UTI: "public.png",
+      });
+
+    } catch (error) {
+      console.error("Share error:", error);
+      Alert.alert("Error", "Failed to share certificate");
     }
   };
 
@@ -294,7 +376,7 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
                       <View style={styles.certHeader}>
                          <View style={styles.logoRow}>
                         {certSettings.includeWpLogo && certSettings.logoWpUrl ? (
-                          <Image source={{ uri: certSettings.logoWpUrl }} style={styles.certLogo} resizeMode="contain" />
+                          <Image source={{ uri: certSettings.logoWpUrl }} style={styles.certLogo2} resizeMode="contain" />
                         ) : null}
                         {certSettings.includeLogo && certSettings.logoUrl ? (
                           <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
@@ -397,9 +479,9 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
 
             <View style={styles.certFooter}>
               <View style={styles.signature}>
-                &nbsp;
                 {/* <View style={[styles.signatureLine, { borderTopColor: '#374151' }]} /> */}
                 <Text style={[styles.signatureName, { color: '#ffffff' }]}>
+                  {'  '}
                   {/* {certSettings.signatoryName || 'Venkat'} */}
                 </Text>
                 {/* <Text style={[styles.signatureTitle, { color: '#6b7280' }]}>
@@ -570,10 +652,14 @@ const styles = StyleSheet.create({
   width: '100%',
   marginBottom: 10,
 },
-
+certLogo2: {
+  width: 117,
+  height: 200,
+},
 certLogo: {
-  width: 60,
-  height: 60,
+  width: 100,
+  height: 100,
+  marginBottom: 8,
 },
   certTitle: {
     fontSize: fontSize.lg,
@@ -654,11 +740,6 @@ certLogo: {
     height: 2,
     backgroundColor: '#1e3a8a',
     marginVertical: 6,
-  },
-  certLogo: {
-    width: 80,
-    height: 80,
-    marginBottom: 8,
   },
   certCompany: {
     fontSize: 22,
