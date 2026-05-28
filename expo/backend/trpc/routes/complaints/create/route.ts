@@ -206,7 +206,8 @@ export const createComplaintProcedure = userProcedure
     });
 
     const reportType = input.reportType || 'complaint';
-    const complaintId = `${reportType === 'safety' ? 'SAFE' : 'COMP'}-${Date.now()}`;
+    //const complaintId = `${reportType === 'safety' ? 'SAFE' : 'COMP'}-${Date.now()}`;
+    const complaintId = `${input.categoryId.substring(0, 2).toUpperCase()}${input.subCategoryId.substring(0, 2).toUpperCase()}-${Date.now()}`;
     const trackingId = `TRACK-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
 
     try {
