@@ -60,7 +60,17 @@ export const SecureFileUpload: React.FC<SecureFileUploadProps> = ({
   // 📄 Pick Documents (PDF, DOC, etc.)
   const pickDocument = async () => {
     const result = await DocumentPicker.getDocumentAsync({
-      type: ['application/pdf', 'application/msword'],
+      type: [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'text/csv',
+        'text/plain',
+      ],
       multiple: true,
       copyToCacheDirectory: true,
     });

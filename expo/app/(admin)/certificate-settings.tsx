@@ -84,12 +84,6 @@ export default function CertificateSettingsScreen() {
         return;
       }
 
-      const permResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permResult.granted) {
-        Alert.alert('Permission Required', 'Please allow access to your photo library to upload a logo.');
-        return;
-      }
-
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
@@ -132,12 +126,6 @@ export default function CertificateSettingsScreen() {
         return;
       }
 
-      const permResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permResult.granted) {
-        Alert.alert('Permission Required', 'Please allow access to your photo library to upload a logo.');
-        return;
-      }
-
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
@@ -177,12 +165,6 @@ export default function CertificateSettingsScreen() {
           }
         };
         input.click();
-        return;
-      }
-
-      const permResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permResult.granted) {
-        Alert.alert('Permission Required', 'Please allow access to your photo library to upload a logo.');
         return;
       }
 
