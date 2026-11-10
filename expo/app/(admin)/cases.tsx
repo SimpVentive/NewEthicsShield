@@ -15,7 +15,7 @@ import {
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
 
-type StatusFilter = 'submitted' | 'acknowledged' | 'under_inquiry' | 'inquiry_completed' | 'resolved' | 'closed' | undefined;
+type StatusFilter = 'submitted' |'pending'| 'acknowledged' | 'under_inquiry' | 'inquiry_completed' | 'resolved' | 'closed' | undefined;
 type PriorityFilter = 'low' | 'medium' | 'high' | 'critical' | undefined;
 type SLAFilter = 'within_sla' | 'approaching_deadline' | 'overdue' | undefined;
 
@@ -91,6 +91,7 @@ export default function CaseManagement() {
   const statusOptions: { label: string; value: StatusFilter }[] = [
     { label: 'All', value: undefined },
     { label: 'Submitted', value: 'submitted' },
+    { label: 'Pending', value: 'pending' },
     { label: 'Acknowledged', value: 'acknowledged' },
     { label: 'Under Investigation', value: 'under_inquiry' },
     { label: 'Completed', value: 'inquiry_completed' },
