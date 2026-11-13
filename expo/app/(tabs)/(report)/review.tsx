@@ -97,6 +97,11 @@ export default function ReviewSubmitScreen() {
     return fileUrl;
   }
   const handleSubmit = async () => {
+    // Safety net: the Evidence step blocks this too, but review can be reached directly
+    if (formData.reportType === 'complaint' && formData.files.length === 0 && !formData.noEvidenceVerbal) {
+      Alert.alert('Evidence required', 'Please attach at least one file on the Evidence step. If the incident was verbal harassment, tick "No files: this is verbal harassment" there.');
+      return;
+    }
     console.log('=== STARTING COMPLAINT SUBMISSION ===');
     console.log('Form Data:', JSON.stringify(formData, null, 2));
     console.log('User:', user);
