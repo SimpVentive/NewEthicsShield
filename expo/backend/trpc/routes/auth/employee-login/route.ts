@@ -19,7 +19,7 @@ function generateOTP(): string {
 
 // Convert an Indian mobile number into MSG91 format.
 // Example: 9985417887 -> 919985417887
-function normalizeMobile(mobile: string): string {
+function normalizeMobile(mobile: string): string | null {
   const digits = mobile.replace(/\D/g, "");
 
   if (digits.length === 10) {
@@ -30,10 +30,7 @@ function normalizeMobile(mobile: string): string {
     return digits;
   }
 
-  throw new TRPCError({
-    code: "BAD_REQUEST",
-    message: "Enter a valid 10-digit Indian mobile number.",
-  });
+  return null;
 }
 
 // Send OTP using MSG91 Flow API.
@@ -104,6 +101,15 @@ export const employeeLoginProcedure = publicProcedure
     const mysql = getMySQL();
 
     try {
+      const normalizedMobile = normalizeMobile(input.mobile);
+
+      if (!normalizedMobile) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Enter a valid 10-digit Indian mobile number.",
+        });
+      }
+
       const user = await mysql.queryOne(
         `SELECT
            id,
@@ -122,12 +128,15 @@ export const employeeLoginProcedure = publicProcedure
            two_factor_enabled
          FROM users
          WHERE employee_id = ?
-           AND phone = ?
            AND is_active = TRUE`,
-        [input.employeeId, input.mobile]
+        [input.employeeId.trim()]
       );
 
-      if (!user) {
+      if (
+        !user ||
+        !user.phone ||
+        normalizeMobile(user.phone) !== normalizedMobile
+      ) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Invalid credentials.",
@@ -159,7 +168,6 @@ export const employeeLoginProcedure = publicProcedure
       );
 
       if (user.two_factor_enabled) {
-        const mobile = normalizeMobile(user.phone);
         const otp = generateOTP();
 		//const otp = 123456; 
         // Save the OTP with a database-managed 15-minute expiry.
@@ -172,7 +180,7 @@ export const employeeLoginProcedure = publicProcedure
 
         try {
           // Send OTP only after the employee has been validated.
-          await sendOTPViaMSG91(mobile, otp);
+          await sendOTPViaMSG91(normalizedMobile, otp);
         } catch (error) {
           // Remove the unsent OTP if the SMS request fails.
           await mysql.execute(

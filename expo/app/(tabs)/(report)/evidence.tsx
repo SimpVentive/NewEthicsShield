@@ -10,16 +10,21 @@ import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import SecureFileUpload, { SecureFile } from '@/components/upload/SecureFileUpload';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import * as ImagePicker from 'expo-image-picker';
-import { Camera, Image as ImageIcon, X } from 'lucide-react-native';
+import { AlertCircle, Camera, CheckSquare, Image as ImageIcon, Square, X } from 'lucide-react-native';
 
 export default function EvidenceScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
-  const { updateFiles, formData } = useComplaint();
+  const { updateFiles, updateNoEvidenceVerbal, formData } = useComplaint();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [files, setFiles] = useState<SecureFile[]>(formData.files);
   const [capturedPhotos, setCapturedPhotos] = useState<string[]>([]);
+  const [verbalNoEvidence, setVerbalNoEvidence] = useState(formData.noEvidenceVerbal);
+  const [showEvidenceError, setShowEvidenceError] = useState(false);
+  // Complaints (safety and anonymous included) need evidence, unless the reporter ticks the verbal box
+  const evidenceRequired = formData.reportType === 'complaint';
+  const evidenceMissing = evidenceRequired && files.length === 0 && !verbalNoEvidence;
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -72,6 +77,12 @@ export default function EvidenceScreen() {
   };
 
   const handlePickFromGallery = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Please allow photo library access in settings.');
+      return;
+    }
+
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images', 'videos'],
@@ -103,7 +114,12 @@ export default function EvidenceScreen() {
   };
 
   const handleContinue = () => {
+    if (evidenceMissing) {
+      setShowEvidenceError(true);
+      return;
+    }
     updateFiles(files);
+    updateNoEvidenceVerbal(verbalNoEvidence);
     router.push('/review');
   };
 
@@ -214,6 +230,32 @@ export default function EvidenceScreen() {
           onFilesChange={handleFilesChange}
           testID="evidence-upload"
         />
+
+        {evidenceRequired && showEvidenceError && evidenceMissing && (
+          <View style={[styles.messageBox, { borderColor: theme.colors.destructive, backgroundColor: theme.colors.destructive + '10' }]} testID="evidence-message">
+            <AlertCircle size={20} color={theme.colors.destructive} />
+            <Text style={[styles.messageText, { color: theme.colors.destructive }]}>
+              Evidence is required. Please attach at least one file. In case of verbal harassment, tick "No files: this is verbal harassment" below and state the details as close to what transpired as possible in the description.
+            </Text>
+          </View>
+        )}
+
+        {evidenceRequired && (
+          <Pressable
+            onPress={() => setVerbalNoEvidence(prev => !prev)}
+            style={styles.checkRow}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: verbalNoEvidence }}
+            testID="verbal-no-evidence"
+          >
+            {verbalNoEvidence
+              ? <CheckSquare size={22} color={theme.colors.primary} />
+              : <Square size={22} color={theme.colors.mutedForeground} />}
+            <Text style={[styles.checkText, { color: theme.colors.foreground }]}>
+              No files: this is verbal harassment
+            </Text>
+          </Pressable>
+        )}
       </ScrollView>
 
       <View
@@ -242,6 +284,29 @@ export default function EvidenceScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  messageBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginTop: spacing.md,
+  },
+  messageText: {
+    flex: 1,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+  },
+  checkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  checkText: {
+    fontSize: fontSize.base,
+  },
   scroll: { flex: 1 },
   scrollContent: {
     paddingHorizontal: spacing.lg,

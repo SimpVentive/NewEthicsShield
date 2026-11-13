@@ -29,6 +29,7 @@ export interface ComplaintFormData {
   time: string;
   people: ComplaintPerson[];
   files: SecureFile[];
+  noEvidenceVerbal: boolean;
   isAnonymous: boolean;
   userName: string;
   personInvolved: string;
@@ -51,6 +52,7 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     time: '',
     people: [],
     files: [],
+    noEvidenceVerbal: false,
     isAnonymous: true,
     userName: '',
     personInvolved: '',
@@ -116,6 +118,13 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     }));
   }, []);
 
+  const updateNoEvidenceVerbal = useCallback((noEvidenceVerbal: boolean) => {
+    setFormData(prev => ({
+      ...prev,
+      noEvidenceVerbal,
+    }));
+  }, []);
+
   const resetForm = useCallback(() => {
     setFormData({
       reportType: 'complaint',
@@ -128,10 +137,12 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
       title: '',
       description: '',
       location: '',
+      projectlocation: '',
       date: '',
       time: '',
       people: [],
       files: [],
+      noEvidenceVerbal: false,
       isAnonymous: true,
       userName: '',
       personInvolved: '',
@@ -147,6 +158,7 @@ export const [ComplaintProvider, useComplaint] = createContextHook(() => {
     updateDetails,
     updatePeople,
     updateFiles,
+    updateNoEvidenceVerbal,
     resetForm,
-  }), [formData, setReportType, updateCategory, updateSafetyCategories, updateSeverity, updateDetails, updatePeople, updateFiles, resetForm]);
+  }), [formData, setReportType, updateCategory, updateSafetyCategories, updateSeverity, updateDetails, updatePeople, updateFiles, updateNoEvidenceVerbal, resetForm]);
 });
