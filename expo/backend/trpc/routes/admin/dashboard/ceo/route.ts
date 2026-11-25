@@ -140,7 +140,7 @@ export const ceoDashboardProcedure = protectedProcedure
         },
         departmentCases: departmentCases.length > 0
           ? departmentCases
-          : [{ department: 'No Data', count: 0 }],
+          : [{ department: '[]', count: 0 }],
         caseTrends: caseTrends.length > 0
           ? caseTrends
           : [

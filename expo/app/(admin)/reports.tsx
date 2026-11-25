@@ -42,6 +42,30 @@ export default function ReportsAnalytics() {
     { label: 'All Time', value: 'all' },
   ];
 
+  const parseDepartmentValue = (value: unknown) => {
+    if (!value) return [] as any[];
+
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return [] as any[];
+      if (trimmed.toLowerCase() === 'no data') return [] as any[];
+
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && typeof parsed === 'object') return [parsed];
+        return [] as any[];
+      } catch {
+        return [{ name: trimmed }];
+      }
+    }
+
+    if (Array.isArray(value)) return value as any[];
+    if (typeof value === 'object') return [value as any];
+
+    return [] as any[];
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <Stack.Screen
@@ -208,42 +232,42 @@ export default function ReportsAnalytics() {
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Top Categories</Text>
-            {ceoData?.departmentCases
-              ?.slice(0, 5)
-              ?.map((category: any, index: number) => {
-                const dept = JSON.parse(category.department || "[]");
-                return (
-                  <View key={index} style={styles.categoryCard}>
-                    <View style={styles.categoryInfo}>
-                      <Text style={styles.categoryName}>
-                        {dept?.[0]?.name ?? "No Department"}
-                      </Text>
+            {(ceoData?.departmentCases ?? []).slice(0, 5).map((category: any, index: number) => {
+              const dept = parseDepartmentValue(category.department);
+              const departmentName = dept?.[0]?.name || category.department || 'No Department';
 
-                      <Text style={styles.categoryCount}>
-                        {category.count} cases
-                      </Text>
-                    </View>
+              return (
+                <View key={index} style={styles.categoryCard}>
+                  <View style={styles.categoryInfo}>
+                    <Text style={styles.categoryName}>
+                      {departmentName}
+                    </Text>
 
-                    <View style={styles.categoryBar}>
-                      <View
-                        style={[
-                          styles.categoryBarFill,
-                          {
-                            width: `${
-                              Math.min(
-                                (Number(category.count) /
-                                  Math.max(ceoData?.metrics.totalCases || 1, 1)) *
-                                  100,
-                                100
-                              )
-                            }%`,
-                          },
-                        ]}
-                      />
-                    </View>
+                    <Text style={styles.categoryCount}>
+                      {category.count} cases
+                    </Text>
                   </View>
-                );
-              })}
+
+                  <View style={styles.categoryBar}>
+                    <View
+                      style={[
+                        styles.categoryBarFill,
+                        {
+                          width: `${
+                            Math.min(
+                              (Number(category.count) /
+                                Math.max(ceoData?.metrics.totalCases || 1, 1)) *
+                                100,
+                              100
+                            )
+                          }%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+              );
+            })}
           </View>
         </ScrollView>
       )}

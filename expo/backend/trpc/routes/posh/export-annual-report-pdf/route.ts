@@ -26,6 +26,143 @@ export const exportAnnualReportPDFProcedure = protectedProcedure
     const doc = new PDFDocument({ margin: 50, size: 'A4' });
     const chunks: Buffer[] = [];
 
+    const splitText = (text: string, width: number) => {
+      const raw = String(text ?? '').trim() || '—';
+      const words = raw.split(/\s+/);
+      const lines: string[] = [];
+      let current = '';
+
+      const flushCurrent = () => {
+        if (current) {
+          lines.push(current);
+          current = '';
+        }
+      };
+
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+
+        if (doc.widthOfString(candidate) <= width) {
+          current = candidate;
+        } else {
+          flushCurrent();
+
+          if (doc.widthOfString(word) <= width) {
+            current = word;
+          } else {
+            let broken = '';
+            for (const char of word) {
+              const trial = broken + char;
+              if (doc.widthOfString(trial) <= width || broken === '') {
+                broken = trial;
+              } else {
+                lines.push(broken);
+                broken = char;
+              }
+            }
+            current = broken;
+          }
+        }
+      }
+
+      flushCurrent();
+      return lines.length ? lines : ['—'];
+    };
+
+    const ensurePageSpace = (requiredHeight: number) => {
+      if (doc.y + requiredHeight > 720) {
+        doc.addPage();
+      }
+    };
+
+    const drawKeyValueTable = (rows: Array<[string, string]>, leftWidth = 400, rightWidth = 95) => {
+      rows.forEach(([left, right]) => {
+        const leftLines = splitText(left, leftWidth - 12);
+        const rightLines = splitText(right, rightWidth - 12);
+        const rowHeight = Math.max(24, leftLines.length * 12, rightLines.length * 12) + 14;
+
+        ensurePageSpace(rowHeight + 10);
+        const y = doc.y;
+
+        doc.rect(50, y, leftWidth, rowHeight).stroke();
+        doc.rect(50 + leftWidth, y, rightWidth, rowHeight).stroke();
+
+        doc.text(leftLines.join('\n'), 56, y + 8, {
+          width: leftWidth - 12,
+          align: 'left',
+          lineGap: 2,
+        });
+
+        doc.text(rightLines.join('\n'), 56 + leftWidth, y + 8, {
+          width: rightWidth - 12,
+          align: 'center',
+          lineGap: 2,
+        });
+
+        doc.y = y + rowHeight + 2;
+      });
+    };
+
+    const drawGridTable = (
+      headers: string[],
+      rows: string[][],
+      widths: number[],
+      headerFont = 'Helvetica-Bold',
+      bodyFont = 'Helvetica'
+    ) => {
+      const totalWidth = widths.reduce((sum, width) => sum + width, 0);
+      const startX = 50;
+
+      const getRowHeight = (values: string[]) => {
+        const lineCounts = values.map((value, index) => {
+          const text = String(value ?? '—').trim() || '—';
+          return splitText(text, widths[index] - 12).length;
+        });
+        return Math.max(20, ...lineCounts) * 12 + 16;
+      };
+
+      const headerHeight = getRowHeight(headers);
+      ensurePageSpace(headerHeight + 8);
+      let y = doc.y;
+
+      doc.font(headerFont);
+      widths.forEach((width, index) => {
+        const x = startX + widths.slice(0, index).reduce((sum, current) => sum + current, 0);
+        const cellValue = headers[index] ?? '';
+        doc.rect(x, y, width, headerHeight).stroke();
+        doc.text(cellValue, x + 6, y + 8, {
+          width: width - 12,
+          align: index === widths.length - 1 ? 'center' : 'left',
+          lineGap: 2,
+        });
+      });
+
+      y += headerHeight;
+      doc.font(bodyFont);
+
+      rows.forEach((row) => {
+        const rowHeight = getRowHeight(row);
+        ensurePageSpace(rowHeight + 8);
+
+        widths.forEach((width, index) => {
+          const x = startX + widths.slice(0, index).reduce((sum, current) => sum + current, 0);
+          const cellValue = row[index] ?? '';
+          const lines = splitText(cellValue, width - 12);
+          doc.rect(x, y, width, rowHeight).stroke();
+          doc.text(lines.join('\n'), x + 6, y + 8, {
+            width: width - 12,
+            align: index === widths.length - 1 ? 'center' : 'left',
+            lineGap: 2,
+          });
+        });
+
+        y += rowHeight;
+      });
+
+      doc.y = y + 8;
+      return totalWidth;
+    };
+
     doc.on('data', (chunk) => chunks.push(chunk));
 
     doc.fontSize(11).font('Helvetica-Bold');
@@ -48,14 +185,14 @@ export const exportAnnualReportPDFProcedure = protectedProcedure
     doc.text('Disclosure prescribed under the Act');
     doc.moveDown();
 
-    const tableData = [
+    const disclosureRows = [
       [
-        `No. of Complaints of sexual harassment received during the period January 1, ${input.year} to December 31, ${input.year}`,
+        `No. of complaints of sexual harassment received during the period January 1, ${input.year} to December 31, ${input.year}`,
         reportData.totalComplaints.toString(),
       ],
       ['No. of complaints disposed off', reportData.disposedComplaints.toString()],
       ['No. of cases pending for more than 90 days', reportData.casesPending90Days.toString()],
-      ['Nature of Action taken by the Employer', reportData.natureOfAction],
+      ['Nature of action taken by the employer', reportData.natureOfAction],
       [
         'No. of workshops or awareness programs against sexual harassment carried out',
         reportData.workshopsCount.toString(),
@@ -63,128 +200,68 @@ export const exportAnnualReportPDFProcedure = protectedProcedure
     ];
 
     doc.fontSize(10).font('Helvetica');
-    let y = doc.y;
-
-    tableData.forEach((row) => {
-      doc.rect(50, y, 400, 30).stroke();
-      doc.rect(450, y, 95, 30).stroke();
-
-      doc.text(row[0], 55, y + 8, { width: 390, height: 20 });
-      doc.text(row[1], 455, y + 8, { width: 85, align: 'center' });
-
-      y += 30;
+    disclosureRows.forEach(([left, right]) => {
+      doc.text(`${left}: ${right}`, {
+        width: 500,
+        indent: 0,
+        lineGap: 4,
+      });
+      doc.moveDown(0.35);
     });
 
-    doc.y = y + 10;
-
-    doc.moveDown();
+    doc.moveDown(1);
     doc.fontSize(12).font('Helvetica-Bold');
     doc.text('Details of Complaints Received');
-    doc.moveDown();
+    doc.moveDown(0.4);
 
     if (reportData.complaintsDetails.length > 0) {
-      doc.fontSize(10).font('Helvetica');
-      y = doc.y;
-
-      doc.rect(50, y, 150, 25).stroke();
-      doc.rect(200, y, 150, 25).stroke();
-      doc.rect(350, y, 195, 25).stroke();
-      doc.font('Helvetica-Bold');
-      doc.text('Date of Complaints', 55, y + 8, { width: 140 });
-      doc.text('Date of Final Report', 205, y + 8, { width: 140 });
-      doc.text('Action Recommended', 355, y + 8, { width: 185 });
-      y += 25;
-
-      doc.font('Helvetica');
-      reportData.complaintsDetails.forEach((complaint) => {
-        doc.rect(50, y, 150, 25).stroke();
-        doc.rect(200, y, 150, 25).stroke();
-        doc.rect(350, y, 195, 25).stroke();
-        doc.text(complaint.dateOfComplaint, 55, y + 8, { width: 140 });
-        doc.text(complaint.dateOfFinalReport || 'Pending', 205, y + 8, { width: 140 });
-        doc.text(complaint.actionRecommended || 'Pending', 355, y + 8, { width: 185 });
-        y += 25;
+      reportData.complaintsDetails.forEach((complaint, index) => {
+        doc.fontSize(10).font('Helvetica');
+        doc.text(`${index + 1}. Date of Complaint: ${complaint.dateOfComplaint}`);
+        doc.text(`   Date of Final Report: ${complaint.dateOfFinalReport || 'Pending'}`);
+        doc.text(`   Action Recommended: ${complaint.actionRecommended || 'Pending'}`);
+        doc.moveDown(0.35);
       });
-
-      doc.y = y + 10;
     } else {
       doc.fontSize(10).font('Helvetica');
       doc.text('Not Applicable');
     }
 
-    doc.moveDown(2);
+    doc.moveDown(1);
     doc.fontSize(12).font('Helvetica-Bold');
     doc.text('Details of Workshops');
-    doc.moveDown();
+    doc.moveDown(0.4);
 
     if (reportData.workshopsDetails.length > 0) {
-      doc.fontSize(10).font('Helvetica');
-      y = doc.y;
-
-      doc.rect(50, y, 50, 25).stroke();
-      doc.rect(100, y, 100, 25).stroke();
-      doc.rect(200, y, 200, 25).stroke();
-      doc.rect(400, y, 145, 25).stroke();
-      doc.font('Helvetica-Bold');
-      doc.text('Sl. No', 55, y + 8, { width: 40 });
-      doc.text('Date', 105, y + 8, { width: 90 });
-      doc.text('Descriptions', 205, y + 8, { width: 190 });
-      doc.text('No. of Employee covered', 405, y + 8, { width: 135 });
-      y += 25;
-
-      doc.font('Helvetica');
       reportData.workshopsDetails.forEach((workshop, index) => {
-        doc.rect(50, y, 50, 25).stroke();
-        doc.rect(100, y, 100, 25).stroke();
-        doc.rect(200, y, 200, 25).stroke();
-        doc.rect(400, y, 145, 25).stroke();
-        doc.text((index + 1).toString(), 55, y + 8, { width: 40 });
-        doc.text(workshop.date, 105, y + 8, { width: 90 });
-        doc.text(workshop.description, 205, y + 8, { width: 190 });
-        doc.text(workshop.employeesCovered.toString(), 405, y + 8, { width: 135, align: 'center' });
-        y += 25;
+        doc.fontSize(10).font('Helvetica');
+        doc.text(`${index + 1}. Date: ${workshop.date}`);
+        doc.text(`   Description: ${workshop.description}`);
+        doc.text(`   Employees covered: ${workshop.employeesCovered}`);
+        doc.moveDown(0.35);
       });
-
-      doc.y = y + 10;
     } else {
       doc.fontSize(10).font('Helvetica');
       doc.text('No workshops conducted');
     }
 
-    doc.addPage();
-    doc.fontSize(12).font('Helvetica-Bold');
-    doc.text('Details of Internal Complaints Committee');
-    doc.moveDown();
+    if (reportData.committeeMembers.length > 0) {
+      doc.addPage();
+      doc.fontSize(12).font('Helvetica-Bold');
+      doc.text('Details of Internal Complaints Committee');
+      doc.moveDown(0.5);
 
-    doc.fontSize(10).font('Helvetica');
-    y = doc.y;
+      reportData.committeeMembers.forEach((member, index) => {
+        doc.fontSize(10).font('Helvetica');
+        doc.text(`${index + 1}. Name: ${member.name}`);
+        doc.text(`   Designation: ${member.designation}`);
+        doc.text(`   Contact Details: ${member.contactDetails}`);
+        doc.text(`   Type: ${member.memberType}`);
+        doc.moveDown(0.35);
+      });
+    }
 
-    doc.rect(50, y, 150, 25).stroke();
-    doc.rect(200, y, 120, 25).stroke();
-    doc.rect(320, y, 120, 25).stroke();
-    doc.rect(440, y, 105, 25).stroke();
-    doc.font('Helvetica-Bold');
-    doc.text('Name', 55, y + 8, { width: 140 });
-    doc.text('Designation', 205, y + 8, { width: 110 });
-    doc.text('Contact Details', 325, y + 8, { width: 110 });
-    doc.text('Internal / External', 445, y + 8, { width: 95 });
-    y += 25;
-
-    doc.font('Helvetica');
-    reportData.committeeMembers.forEach((member) => {
-      doc.rect(50, y, 150, 25).stroke();
-      doc.rect(200, y, 120, 25).stroke();
-      doc.rect(320, y, 120, 25).stroke();
-      doc.rect(440, y, 105, 25).stroke();
-      doc.text(member.name, 55, y + 8, { width: 140 });
-      doc.text(member.designation, 205, y + 8, { width: 110 });
-      doc.text(member.contactDetails, 325, y + 8, { width: 110 });
-      doc.text(member.memberType, 445, y + 8, { width: 95 });
-      y += 25;
-    });
-
-    doc.y = y + 20;
-
+    doc.moveDown(1);
     doc.fontSize(10).font('Helvetica');
     doc.text(
       'The report has been prepared in compliance of Section 21 (1) of Sexual Harassment of Woman at Workplace (Prevention, Prohibition and Redressal) Act, 2013.'

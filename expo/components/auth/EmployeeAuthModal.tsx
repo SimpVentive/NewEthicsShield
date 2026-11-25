@@ -119,7 +119,6 @@ export function EmployeeAuthModal({ visible, onClose, action }: EmployeeAuthModa
       identifier: loginMethod === 'employeeId' ? employeeId : mobile,
       employeeId,
       mobile,
-      password,
       rememberMe,
     }); 
     /*setTimeout(() => {
