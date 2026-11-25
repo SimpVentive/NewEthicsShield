@@ -72,7 +72,8 @@ export const getPolicyProgressProcedure = userProcedure
       } else {
         const prevPolicy = POLICY_SEQUENCE[index - 1];
         const prevProgress = progressMap[prevPolicy];
-        unlocked = prevProgress?.passed === true && (prevProgress?.score ?? 0) >= 80;
+        // "passed" is only set when the score met that policy's admin-set pass %
+        unlocked = prevProgress?.passed === true;
       }
 
       return {
@@ -86,12 +87,12 @@ export const getPolicyProgressProcedure = userProcedure
       };
     });
 
-    const allPassed = policyProgress.every((p) => p.passed && p.score >= 80);
+    const allPassed = policyProgress.every((p) => p.passed);
 
-    const currentPolicyIndex = policyProgress.findIndex((p) => !p.passed || p.score < 80);
+    const currentPolicyIndex = policyProgress.findIndex((p) => !p.passed);
     const currentPolicy = currentPolicyIndex >= 0 ? POLICY_SEQUENCE[currentPolicyIndex] : null;
 
-    const completedCount = policyProgress.filter((p) => p.passed && p.score >= 80).length;
+    const completedCount = policyProgress.filter((p) => p.passed).length;
 
     console.log("[PolicyProgress] Result:", {
       allPassed,

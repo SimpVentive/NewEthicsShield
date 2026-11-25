@@ -15,13 +15,16 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.rork.ethicsshield_design_system",
+      "bundleIdentifier": "in.ethicsshield.app",
+      "buildNumber": "4",
       "usesIcloudStorage": true,
+      "usesNonExemptEncryption": false,
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
         "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera",
         "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to access your microphone",
-        "NSPhotoLibraryAddUsageDescription": "Allow $(PRODUCT_NAME) to save photos."
+        "NSPhotoLibraryAddUsageDescription": "Allow $(PRODUCT_NAME) to save photos.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -76,7 +79,7 @@
         "origin": "https://rork.com/"
       },
       "eas": {
-        "projectId": "ade79265-4541-46e7-ab4e-64903dbff301"
+        "projectId": "c0623d6b-468c-4429-b9a2-9047f6edbcda"
       }
     }
   }

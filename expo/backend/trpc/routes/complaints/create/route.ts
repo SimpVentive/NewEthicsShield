@@ -446,12 +446,12 @@ export const createComplaintProcedure = userProcedure
           `INSERT INTO complaints (
             id, complaint_id, tracking_id, organization_id,
             user_id, reporter_name, is_anonymous,
-            title, description, incident_location,
-            incident_date, 
+            filing_mode, title, description, incident_location,
+            incident_date, harassment_type, respondent_name,
             categories,
             people_involved,
             evidence_files, status
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             ccid,
             complaintId,
@@ -460,14 +460,17 @@ export const createComplaintProcedure = userProcedure
             input.userId || null,
             input.userName || 'Anonymous',
             input.isAnonymous,
+            'online',
             input.title,
             input.description,
             input.location || '',
             input.date || new Date().toISOString().split('T')[0],
+            'other_unwelcome_physical_verbal_nonverbal_conduct',
+            'Not specified',
             categoriesJson,
             peopleJson,
             evidenceJson,
-            'pending'
+            'submitted'
           ]
         );
         // Insert evidence

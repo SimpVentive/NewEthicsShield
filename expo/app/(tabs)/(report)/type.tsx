@@ -12,7 +12,85 @@ import { complaintCategories, Category, SubCategory } from '@/constants/complain
 import { safetyCategories } from '@/constants/safetyCategories';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { useAuth } from '@/hooks/auth-store';
-import { Picker } from '@react-native-picker/picker';
+
+// Tap-to-open option list. Replaces the native Picker, which on iOS renders a
+// tall scroll wheel that gets clipped inside a fixed-height box.
+type SelectOption = { value: string; label: string };
+
+function SelectField({
+  value,
+  options,
+  placeholder,
+  onChange,
+  textColor,
+  borderColor,
+  cardColor,
+  testID,
+}: {
+  value: string;
+  options: SelectOption[];
+  placeholder: string;
+  onChange: (value: string) => void;
+  textColor: string;
+  borderColor: string;
+  cardColor: string;
+  testID?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const selectedLabel = options.find((o) => o.value === value)?.label;
+
+  return (
+    <View style={[styles.selectBox, { borderColor, backgroundColor: cardColor }]}>
+      <Pressable
+        onPress={() => setOpen((prev) => !prev)}
+        style={styles.selectHeader}
+        testID={testID}
+        accessibilityRole="button"
+      >
+        <Text style={[styles.selectText, { color: textColor }, !selectedLabel && styles.selectPlaceholder]}>
+          {selectedLabel ?? placeholder}
+        </Text>
+        <ChevronRight
+          size={18}
+          color={textColor}
+          style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}
+        />
+      </Pressable>
+
+      {open && (
+        <View style={[styles.selectList, { borderTopColor: borderColor }]}>
+          {options.map((option) => {
+            const selected = option.value === value;
+            return (
+              <Pressable
+                key={option.value || 'none'}
+                onPress={() => {
+                  onChange(option.value);
+                  setOpen(false);
+                }}
+                style={[
+                  styles.selectOption,
+                  { borderBottomColor: borderColor },
+                  selected && { backgroundColor: cardColor },
+                ]}
+                accessibilityRole="button"
+              >
+                <Text
+                  style={[
+                    styles.selectOptionText,
+                    { color: textColor, fontWeight: selected ? '700' : '400' },
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+}
 
 export default function ComplaintTypeScreen() {
   const { isAuthenticated,user } = useAuth();
@@ -171,71 +249,45 @@ export default function ComplaintTypeScreen() {
           <Text style={[styles.label, { color: theme.colors.foreground }]}>
             Category
           </Text>
-          <View style={[
-            styles.pickerWrapper,
-            {
-              borderColor: theme.colors.border,
-              backgroundColor: theme.colors.card
-            }
-          ]}>
-            <Picker
-              selectedValue={selectedCategory?.id || ''}
-              onValueChange={(itemValue) => {
-                const category = complaintCategories.find(c => c.id === itemValue);
-                setSelectedCategory(category || null);
-                setSelectedSubCategory(null);
-              }}
-              dropdownIconColor={theme.colors.mutedForeground}
-              style={[
-                styles.picker,
-                { color: theme.colors.foreground }
-              ]}
-              >
-                <Picker.Item label="Select Category" value="" />
-                {complaintCategories.map((category) => (
-                    <Picker.Item
-                    key={category.id}
-                    label={getCategoryName(category)}
-                    value={category.id}
-                    />
-                ))}
-            </Picker>
-          </View>
+          <SelectField
+            testID="category-select"
+            value={selectedCategory?.id || ''}
+            placeholder="Select Category"
+            options={complaintCategories.map((category) => ({
+              value: category.id,
+              label: getCategoryName(category),
+            }))}
+            onChange={(itemValue) => {
+              const category = complaintCategories.find(c => c.id === itemValue);
+              setSelectedCategory(category || null);
+              setSelectedSubCategory(null);
+            }}
+            textColor={theme.colors.foreground}
+            borderColor={theme.colors.border}
+            cardColor={theme.colors.card}
+          />
         </View>
         {selectedCategory && (
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: theme.colors.foreground }]}>
               Subcategory
             </Text>
-            <View style={[
-              styles.pickerWrapper,
-              {
-                borderColor: theme.colors.border,
-                backgroundColor: theme.colors.card
-              }
-            ]}>
-              <Picker
-                selectedValue={selectedSubCategory?.id || ''}
-                onValueChange={(itemValue) => {
-                  const sub = selectedCategory.subCategories.find(s => s.id === itemValue);
-                  setSelectedSubCategory(sub || null);
-                }}
-                dropdownIconColor={theme.colors.mutedForeground}
-                style={[
-                  styles.picker,
-                  { color: theme.colors.foreground }
-                ]}
-              >
-                <Picker.Item label="Select Subcategory" value="" />
-                {selectedCategory.subCategories.map((subCategory) => (
-                  <Picker.Item
-                    key={subCategory.id}
-                    label={getSubCategoryName(subCategory)}
-                    value={subCategory.id}
-                  />
-                ))}
-              </Picker>
-            </View>
+            <SelectField
+              testID="subcategory-select"
+              value={selectedSubCategory?.id || ''}
+              placeholder="Select Subcategory"
+              options={selectedCategory.subCategories.map((subCategory) => ({
+                value: subCategory.id,
+                label: getSubCategoryName(subCategory),
+              }))}
+              onChange={(itemValue) => {
+                const sub = selectedCategory.subCategories.find(s => s.id === itemValue);
+                setSelectedSubCategory(sub || null);
+              }}
+              textColor={theme.colors.foreground}
+              borderColor={theme.colors.border}
+              cardColor={theme.colors.card}
+            />
           </View>
         )}
       </ScrollView>
@@ -300,6 +352,40 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 6,
+  },
+
+  selectBox: {
+    borderWidth: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  selectHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 50,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  selectText: {
+    flex: 1,
+    fontSize: fontSize.base,
+    marginRight: spacing.sm,
+  },
+  selectPlaceholder: {
+    fontWeight: '500',
+  },
+  selectList: {
+    maxHeight: 280,
+    borderTopWidth: 1,
+  },
+  selectOption: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  selectOptionText: {
+    fontSize: fontSize.base,
   },
 
   pickerWrapper: {

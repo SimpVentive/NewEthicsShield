@@ -20,6 +20,7 @@ export default function ReviewSubmitScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const utils = trpc.useUtils();
 
   const breadcrumbSteps: BreadcrumbStep[] = [
     { id: 'type', label: t.report.step1, icon: 'file' },
@@ -33,6 +34,8 @@ export default function ReviewSubmitScreen() {
     onSuccess: (data) => {
       console.log('Report created successfully:', data);
       setIsSubmitting(false);
+      // Refresh the dashboard list so the new complaint shows up straight away
+      utils.complaints.list.invalidate();
       resetForm();
       /*router.push({
         pathname: '/success' as any,
