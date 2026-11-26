@@ -25,6 +25,7 @@ const createComplaintSchema = z.object({
       role: z.string(),
       department: z.string().optional(),
       location: z.string().optional(),
+      employeeId: z.string().regex(/^[1-9]\d{0,3}$/, 'Employee ID must be a number from 1 to 9999').optional(),
     })
   ),
   evidence: z.array(
@@ -36,6 +37,14 @@ const createComplaintSchema = z.object({
     })
   ).optional(),
 });
+
+// Reporters type only the number (20). It is stored as EMP + 4 digits (EMP0020).
+function toStoredPeople<T extends { employeeId?: string }>(people: T[]) {
+  return people.map((p) => ({
+    ...p,
+    employeeId: p.employeeId ? `EMP${p.employeeId.padStart(4, '0')}` : undefined,
+  }));
+}
 
 const createTransporter = () => {
   return nodemailer.createTransport({
@@ -226,7 +235,7 @@ export const createComplaintProcedure = userProcedure
           : null;
         
         const peopleJson = input.people && input.people.length > 0
-          ? JSON.stringify(input.people)
+          ? JSON.stringify(toStoredPeople(input.people))
           : null;
 
         await mysql.execute(
@@ -423,7 +432,7 @@ export const createComplaintProcedure = userProcedure
           : null;
         
         const peopleJson = input.people && input.people.length > 0
-          ? JSON.stringify(input.people)
+          ? JSON.stringify(toStoredPeople(input.people))
           : null;
         console.log('[Create Report] POSH complaint prepared data:', 
             complaintId,

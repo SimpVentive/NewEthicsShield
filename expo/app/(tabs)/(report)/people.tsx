@@ -6,6 +6,7 @@ import { Plus, X } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useComplaint, ComplaintPerson } from '@/contexts/ComplaintContext';
+import { useAuth } from '@/hooks/auth-store';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs, BreadcrumbStep } from '@/components/ui/Breadcrumbs';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
@@ -16,12 +17,15 @@ export default function PeopleInvolvedScreen() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const { updatePeople, formData } = useComplaint();
+  const { user } = useAuth();
+  // Employee reporters must give the employee number of each person they report
+  const reporterIsEmployee = user?.user_type === 'employee';
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [people, setPeople] = useState<ComplaintPerson[]>(
     formData.people.length > 0
       ? formData.people
-      : [{ id: '1', name: '', department: '', designation: '', location: '' }]
+      : [{ id: '1', name: '', department: '', designation: '', location: '', employeeId: '' }]
   );
 
   const breadcrumbSteps: BreadcrumbStep[] = [
@@ -33,7 +37,7 @@ export default function PeopleInvolvedScreen() {
   ];
 
   const handleAddPerson = () => {
-    setPeople([...people, { id: Date.now().toString(), name: '', department: '', designation: '', location: '' }]);
+    setPeople([...people, { id: Date.now().toString(), name: '', department: '', designation: '', location: '', employeeId: '' }]);
   };
 
   const handleRemovePerson = (id: string) => {
@@ -52,7 +56,14 @@ export default function PeopleInvolvedScreen() {
     router.push('/evidence' as any);
   };
 
-  const isFormValid = people.every(p => p.name.trim() !== '' && p.location.trim() !== '');
+  // Digits only, 1 to 9999. The backend stores it as EMP + 4 digits (20 becomes EMP0020).
+  const isEmployeeIdValid = (value: string | undefined) => /^[1-9]\d{0,3}$/.test((value ?? '').trim());
+
+  const isFormValid = people.every(p =>
+    p.name.trim() !== '' &&
+    p.location.trim() !== '' &&
+    (!reporterIsEmployee || isEmployeeIdValid(p.employeeId))
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -123,6 +134,34 @@ export default function PeopleInvolvedScreen() {
                   autoCapitalize="words"
                 />
               </View>
+
+              {reporterIsEmployee && (
+                <View style={styles.field}>
+                  <Text style={[styles.label, { color: theme.colors.foreground }]}>
+                    {t.report.employeeId} *
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: theme.colors.background,
+                        borderColor: theme.colors.border,
+                        color: theme.colors.foreground,
+                      },
+                    ]}
+                    placeholder="Enter employee number"
+                    placeholderTextColor={theme.colors.mutedForeground}
+                    value={person.employeeId}
+                    onChangeText={(value) => handleUpdatePerson(person.id, 'employeeId', value.replace(/\D/g, ''))}
+                    keyboardType="number-pad"
+                    maxLength={4}
+                    testID={`employee-id-input-${person.id}`}
+                  />
+                  {person.employeeId !== '' && !isEmployeeIdValid(person.employeeId) && (
+                    <Text style={styles.errorText}>Enter a number from 1 to 9999</Text>
+                  )}
+                </View>
+              )}
 
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.foreground }]}>
@@ -235,6 +274,11 @@ export default function PeopleInvolvedScreen() {
 }
 
 const styles = StyleSheet.create({
+  errorText: {
+    color: '#ef4444',
+    fontSize: fontSize.sm,
+    marginTop: spacing.sm,
+  },
   container: {
     flex: 1,
   },

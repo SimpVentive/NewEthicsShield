@@ -135,6 +135,7 @@ export default function ReviewSubmitScreen() {
             role: p.designation || 'Not specified',
             department: p.department || '',
             location: p.location || '',
+            employeeId: p.employeeId || '',
           })),
           evidence: evidenceUrls,
         });
@@ -159,6 +160,7 @@ export default function ReviewSubmitScreen() {
             role: p.designation || 'Not specified',
             department: p.department || '',
             location: p.location || '',
+            employeeId: p.employeeId || '',
           })),
           evidence: evidenceUrls,
         });
