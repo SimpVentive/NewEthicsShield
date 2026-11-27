@@ -31,7 +31,8 @@ export const listAllCasesProcedure = protectedProcedure
         c.reporter_name,
         c.is_anonymous,
         c.tracking_id,
-        c.harassment_type as sub_category,
+        c.categories,
+        '' as sub_category,
         c.incident_location as location,
         i.inquiry_committee_members as member,
         'complaint' as case_type
@@ -53,6 +54,7 @@ export const listAllCasesProcedure = protectedProcedure
         sr.reporter_name,
         sr.is_anonymous,
         sr.tracking_id,
+        sr.categories,
         sr.categories as sub_category,
         sr.location,
         sr.assigned_investigator_id as member,
@@ -154,10 +156,27 @@ export const listAllCasesProcedure = protectedProcedure
           }
         }
 
+        let categories = [];
+
+        if (caseItem.case_type === 'safety') {
+          categories = Array.isArray(caseItem.categories)
+            ? caseItem.categories
+            : [];
+        }
+        
+        if (caseItem.case_type === 'complaint') {
+          categories = Array.isArray(caseItem.categories)
+            ? caseItem.categories
+            : [];
+        }
+
+        //console.log(caseItem);
         return {
           id: caseItem.case_id,
           complaintId: caseItem.case_id,
-          category: caseItem.case_type === 'complaint' ? 'POSH Complaint' : 'Safety Report',
+          category: caseItem.case_type === 'safety' 
+            ? (categories.length > 0 ? categories.map((c: any) => c.name).join(', ') : 'Safety Report')
+            : (categories.length > 0 ? categories.map((c: any) => c.name).join(', ') : 'POSH Complaint'),
           subCategory: caseItem.sub_category,
           title: caseItem.title,
           status: caseItem.status,

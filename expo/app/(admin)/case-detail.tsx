@@ -447,6 +447,12 @@ const assignCommitteeMutation = trpc.admin.cases.assignCommittee.useMutation({
             <View key={index} style={styles.partyCard}>
               <Text style={styles.partyName}>{person.name}</Text>
               <View style={styles.partyDetails}>
+                {person.employeeId && (
+                  <View style={styles.partyDetail}>
+                    <Building2 size={14} color="#6b7280" />
+                    <Text style={styles.partyDetailText}>{person.employeeId}</Text>
+                  </View>
+                )}
                 {person.department && (
                   <View style={styles.partyDetail}>
                     <Building2 size={14} color="#6b7280" />

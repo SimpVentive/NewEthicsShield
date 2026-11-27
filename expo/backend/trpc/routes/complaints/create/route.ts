@@ -25,7 +25,7 @@ const createComplaintSchema = z.object({
       role: z.string(),
       department: z.string().optional(),
       location: z.string().optional(),
-      employeeId: z.string().regex(/^[1-9]\d{0,3}$/, 'Employee ID must be a number from 1 to 9999').optional(),
+      employeeId: z.string().regex(/^[1-9]\d{0,5}$/, 'Employee ID must be a number from 1 to 9999').optional(),
     })
   ),
   evidence: z.array(
@@ -38,11 +38,11 @@ const createComplaintSchema = z.object({
   ).optional(),
 });
 
-// Reporters type only the number (20). It is stored as EMP + 4 digits (EMP0020).
+// Reporters type only the number (20). It is stored as EMP + 6 digits (EMP000020).
 function toStoredPeople<T extends { employeeId?: string }>(people: T[]) {
   return people.map((p) => ({
     ...p,
-    employeeId: p.employeeId ? `EMP${p.employeeId.padStart(4, '0')}` : undefined,
+    employeeId: p.employeeId ? `EMP${p.employeeId.padStart(6, '0')}` : undefined,
   }));
 }
 
@@ -156,6 +156,7 @@ const formatComplaintEmail = (complaint: any, referenceNumber: string) => {
                     ${complaint.people.map((person: any) => `
                         <li>
                             <strong>${person.name}</strong>
+                            ${person.employeeId ? `<br>Employee No: ${person.employeeId}` : ''}
                             ${person.role ? `<br>Role: ${person.role}` : ''}
                             ${person.department ? `<br>Department: ${person.department}` : ''}
                             ${person.location ? `<br>Location: ${person.location}` : ''}

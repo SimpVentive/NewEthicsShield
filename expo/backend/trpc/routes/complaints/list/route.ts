@@ -114,6 +114,7 @@ export const listComplaintsProcedure = publicProcedure
         incident_location as location,
         incident_date as date,
         incident_time as time,
+        categories,
         severity,
         status,
         filing_date as createdAt,
@@ -141,7 +142,15 @@ export const listComplaintsProcedure = publicProcedure
             console.error('[List Complaints] Error parsing JSON:', e);
           }
         }
-        console.log(report);
+        if (report.reportType === 'complaint') {
+          try {
+            categories = report.categories ? JSON.parse(report.categories) : [];
+          } catch (e) {
+            console.error('[List Complaints] Error parsing JSON:', e);
+          }
+        }
+        //console.log(report);
+        //console.log(categories);
         return {
           id: report.id,
           complaintId: report.complaintId,
@@ -150,7 +159,7 @@ export const listComplaintsProcedure = publicProcedure
           time: report.time || '',
           type: report.reportType === 'safety' 
             ? (categories.length > 0 ? categories.map((c: any) => c.name).join(', ') : 'Safety Report')
-            : 'POSH Complaint',
+            : (categories.length > 0 ? categories.map((c: any) => c.name).join(', ') : 'POSH Complaint'),
           title: report.title,
           description: report.description,
           location: report.location,
@@ -158,7 +167,7 @@ export const listComplaintsProcedure = publicProcedure
           evidence: `${evidenceCount} file${evidenceCount !== 1 ? 's' : ''}`,
           status: report.status,
           reportType: report.reportType,
-          categoryId: report.reportType === 'safety' && categories.length > 0 ? categories[0].id : '',
+          categoryId: categories.length > 0 ? categories[0].id : '',
           subCategoryId: '',
           createdAt: report.createdAt,
           updatedAt: report.updatedAt,
