@@ -56,8 +56,8 @@ export default function PeopleInvolvedScreen() {
     router.push('/evidence' as any);
   };
 
-  // Digits only, 1 to 9999. The backend stores it as EMP + 4 digits (20 becomes EMP0020).
-  const isEmployeeIdValid = (value: string | undefined) => /^[1-9]\d{0,3}$/.test((value ?? '').trim());
+  // Digits only, 1 to 999999. The backend stores it as EMP + 6 digits (20 becomes EMP000020).
+  const isEmployeeIdValid = (value: string | undefined) => /^[1-9]\d{0,5}$/.test((value ?? '').trim());
 
   const isFormValid = people.every(p =>
     p.name.trim() !== '' &&
@@ -154,11 +154,11 @@ export default function PeopleInvolvedScreen() {
                     value={person.employeeId}
                     onChangeText={(value) => handleUpdatePerson(person.id, 'employeeId', value.replace(/\D/g, ''))}
                     keyboardType="number-pad"
-                    maxLength={4}
+                    maxLength={6}
                     testID={`employee-id-input-${person.id}`}
                   />
                   {person.employeeId !== '' && !isEmployeeIdValid(person.employeeId) && (
-                    <Text style={styles.errorText}>Enter a number from 1 to 9999</Text>
+                    <Text style={styles.errorText}>Enter a number from 1 to 999999</Text>
                   )}
                 </View>
               )}

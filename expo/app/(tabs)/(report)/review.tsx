@@ -386,6 +386,11 @@ export default function ReviewSubmitScreen() {
                       <Text style={[styles.sectionValue, { color: theme.colors.foreground, fontWeight: fontWeight.semibold as any }]}>
                         {index + 1}. {person.name}
                       </Text>
+                      {person.employeeId && (
+                        <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
+                          • {person.employeeId}
+                        </Text>
+                      )}
                       {person.designation && (
                         <Text style={[styles.sectionValue, { color: theme.colors.mutedForeground, fontSize: fontSize.sm }]}>
                           • {person.designation}
