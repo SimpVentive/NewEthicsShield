@@ -8,6 +8,7 @@ export interface ComplaintPerson {
   department: string;
   designation: string;
   location: string;
+  employeeId: string;
 }
 
 export type ReportType = 'complaint' | 'safety';
