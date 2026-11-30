@@ -75,6 +75,7 @@ export const getComplaintProcedure = userProcedure
           updates: [],
         };
       } else {
+        const categories = safeJsonParse(reportData.categories);
         const evidence = safeJsonParse(reportData.evidence_files);
         const peopleInvolved = safeJsonParse(reportData.people_involved);
 
@@ -86,8 +87,8 @@ export const getComplaintProcedure = userProcedure
           reportType: 'complaint',
           date: reportData.incident_date,
           time: reportData.incident_time || '',
-          type: 'POSH Complaint',
-          categoryId: reportData.harassment_type,
+          type: categories.map((c: any) => c.name).join(', '),
+          categoryId: categories.length > 0 ? categories[0].id : '',
           subCategoryId: '',
           title: reportData.description.substring(0, 100),
           description: reportData.description,
