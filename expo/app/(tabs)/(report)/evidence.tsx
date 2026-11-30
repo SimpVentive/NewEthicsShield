@@ -240,7 +240,7 @@ export default function EvidenceScreen() {
           </View>
         )}
 
-        {evidenceRequired && (
+        {/* {evidenceRequired && (
           <Pressable
             onPress={() => setVerbalNoEvidence(prev => !prev)}
             style={styles.checkRow}
@@ -255,7 +255,7 @@ export default function EvidenceScreen() {
               No files: this is verbal harassment
             </Text>
           </Pressable>
-        )}
+        )} */}
       </ScrollView>
 
       <View
