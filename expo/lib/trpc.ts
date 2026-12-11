@@ -3,6 +3,7 @@ import { httpLink } from "@trpc/client";
 import type { AppRouter } from "@/types/trpc-router";
 import superjson from "superjson";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { notifyAuthExpired } from "@/lib/auth-session";
 
 export const trpc = createTRPCReact<AppRouter>();
 
@@ -76,6 +77,10 @@ export const trpcClient = trpc.createClient({
 
           const duration = Date.now() - startTime;
           console.log(`[tRPC] ✓ Response: ${response.status} (${duration}ms)`);
+
+          if (response.status === 401 && await AsyncStorage.getItem("token")) {
+            notifyAuthExpired();
+          }
 
           // Check if response is successful or if it's an error response
           if (!response.ok) {

@@ -2,10 +2,13 @@ import { trpc } from "@/lib/trpc";
 import { AuthState } from "@/types/auth";
 import createContextHook from "@nkzw/create-context-hook";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { resetAuthExpiration, setAuthExpiredHandler } from "@/lib/auth-session";
 
 
 export const [AuthContext, useAuth] = createContextHook(() => {
+  const router = useRouter();
   const [state, setState] = useState<AuthState & {
   loginIntent?: 'complaint' | 'awareness' | null;
 }>({
@@ -21,11 +24,14 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     
     const loadUser = async () => {
       try {
-        const userJson = await AsyncStorage.getItem('user');
+        const [userJson, token] = await Promise.all([
+          AsyncStorage.getItem('user'),
+          AsyncStorage.getItem('token'),
+        ]);
         const savedIntent = await AsyncStorage.getItem('loginIntent'); // ✅ NEW
         if (!isMounted) return;
         
-        if (userJson) {
+        if (userJson && token) {
           const user = JSON.parse(userJson);
           setState(prev => ({
             ...prev, // ✅ keep loginIntent
@@ -36,6 +42,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
             loginIntent: savedIntent as 'complaint' | 'awareness' | null, // ✅ RESTORE
           }));
         } else {
+          await AsyncStorage.multiRemove(['user', 'token']);
           setState({
             user: null,
             isAuthenticated: false,
@@ -62,16 +69,10 @@ export const [AuthContext, useAuth] = createContextHook(() => {
       isMounted = false;
     };
   }, []);
-  const setLoginIntent = (intent: 'complaint' | 'awareness' | null) => {
-    setState(prev => ({ ...prev, loginIntent: intent }));
-    AsyncStorage.setItem('loginIntent', intent);
-  };
-  const logout = async () => {
+  const logout = useCallback(async () => {
     setState(prevState => ({ ...prevState, isLoading: true }));
     try {
-      await AsyncStorage.removeItem('user');
-      await AsyncStorage.removeItem('token');
-      await AsyncStorage.removeItem('loginIntent');
+      await AsyncStorage.multiRemove(['user', 'token', 'loginIntent']);
       setState({
         user: null,
         isAuthenticated: false,
@@ -86,6 +87,15 @@ export const [AuthContext, useAuth] = createContextHook(() => {
         error: error instanceof Error ? error.message : 'Logout failed',
       }));
     }
+  }, []);
+
+  useEffect(() => setAuthExpiredHandler(() => {
+    void logout().finally(() => router.replace('/'));
+  }), [logout, router]);
+
+  const setLoginIntent = (intent: 'complaint' | 'awareness' | null) => {
+    setState(prev => ({ ...prev, loginIntent: intent }));
+    AsyncStorage.setItem('loginIntent', intent);
   };
   const roleData = async (data:any) => {
     setState(prevState => ({ ...prevState, isLoading: true }));
@@ -93,6 +103,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     const intent = state.loginIntent;
     await AsyncStorage.setItem('user', JSON.stringify(data.user));
     await AsyncStorage.setItem('token', data.token);
+    resetAuthExpiration();
     if (intent) {
       await AsyncStorage.setItem('loginIntent', intent);
     }
@@ -112,6 +123,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
         console.log('2FA verification successful:', data);
         await AsyncStorage.setItem('user', JSON.stringify(data.user));
         await AsyncStorage.setItem('token', data.token);
+        resetAuthExpiration();
         setState(prev => ({
           ...prev, // ✅ keep loginIntent
           user: {

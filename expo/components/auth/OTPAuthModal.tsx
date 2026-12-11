@@ -118,7 +118,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle, action }: OTPA
         //console.log('OTP verification successful:', data);
         //await AsyncStorage.setItem('user', JSON.stringify(data.user));
         //await AsyncStorage.setItem('token', data.token);
-        roleData(data);
+        await roleData(data);
         setIsLoading(false);
         setStep('success');
       },
