@@ -192,6 +192,7 @@ export function OTPAuthModal({ visible, onClose, role, roleTitle, action }: OTPA
     createSendOTPMutation.mutate({
       countryCode,
       phoneNumber,
+      employeeId,
       role,
     });
   }

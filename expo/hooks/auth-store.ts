@@ -95,7 +95,11 @@ export const [AuthContext, useAuth] = createContextHook(() => {
 
   const setLoginIntent = (intent: 'complaint' | 'awareness' | null) => {
     setState(prev => ({ ...prev, loginIntent: intent }));
-    AsyncStorage.setItem('loginIntent', intent);
+    if (intent) {
+      AsyncStorage.setItem('loginIntent', intent);
+    } else {
+      AsyncStorage.removeItem('loginIntent');
+    }
   };
   const roleData = async (data:any) => {
     setState(prevState => ({ ...prevState, isLoading: true }));

@@ -74,9 +74,10 @@ export default function ComplaintDetailsScreen() {
     }
   };
 
-  const setAnonymous = () => {
-    setIsAnonymous(!isAnonymous);
-    if (isAnonymous) {
+  const setAnonymous = (value?: boolean) => {
+    const next = value ?? !isAnonymous;
+    setIsAnonymous(next);
+    if (isAnonymous && !next) {
       if (user?.user_type === 'employee') {
         setEmployeeId(user.employee_number || '');
         setEmail(user.email || '');
@@ -865,6 +866,22 @@ const styles = StyleSheet.create({
   },
   field: {
     gap: spacing.xs,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  voiceButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  voiceText: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.medium as any,
   },
   label: {
     fontSize: fontSize.base,
