@@ -2,6 +2,31 @@ import { publicProcedure } from '../../../create-context';
 import { getMySQL } from '../../../../db/mysql-client';
 import z from 'zod';
 
+type DashboardStatus = 'pending' | 'investigating' | 'resolved' | 'closed';
+
+const DASHBOARD_STATUS: Record<string, DashboardStatus> = {
+  pending: 'pending',
+  submitted: 'pending',
+  acknowledged: 'pending',
+  triggered: 'pending',
+  under_investigation: 'investigating',
+  under_inquiry: 'investigating',
+  conciliation_requested: 'investigating',
+  inquiry_completed: 'investigating',
+  action_recommended: 'investigating',
+  in_progress: 'investigating',
+  resolved: 'resolved',
+  action_taken: 'resolved',
+  contained: 'resolved',
+  closed: 'closed',
+  dismissed: 'closed',
+  withdrawn: 'closed',
+};
+
+function toDashboardStatus(status: string | null | undefined): DashboardStatus {
+  return DASHBOARD_STATUS[status ?? ''] ?? 'pending';
+}
+
 /*
 export const listComplaintsProcedure = publicProcedure
   .input(z.object({
@@ -165,7 +190,7 @@ export const listComplaintsProcedure = publicProcedure
           location: report.location,
           severity: report.severity,
           evidence: `${evidenceCount} file${evidenceCount !== 1 ? 's' : ''}`,
-          status: report.status,
+          status: toDashboardStatus(report.status),
           reportType: report.reportType,
           categoryId: categories.length > 0 ? categories[0].id : '',
           subCategoryId: '',
@@ -179,6 +204,6 @@ export const listComplaintsProcedure = publicProcedure
     return allReports;
   } catch (error) {
     console.error('[List Complaints] Database error:', error);
-    return [];
+    throw new Error('Could not load your complaints. Please try again.');
   }
 });

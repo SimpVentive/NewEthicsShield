@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Pressable, Modal, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Clock, CheckCircle, AlertCircle, XCircle, Calendar, Tag, Eye, X, MapPin } from 'lucide-react-native';
@@ -7,7 +7,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/auth-store';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 
 interface Complaint {
   id: string;
@@ -40,6 +40,15 @@ export default function DashboardScreen() {
     { enabled: !!selectedComplaint }
   );
 
+  // The dashboard tab stays mounted, so refresh the list each time it comes into view.
+  // Otherwise a complaint raised in another tab doesn't show until the app restarts.
+  const refetchComplaints = complaintsQuery.refetch;
+  useFocusEffect(
+    useCallback(() => {
+      if (userId) refetchComplaints();
+    }, [userId, refetchComplaints])
+  );
+
   // redirect hook
   useEffect(() => {
     if (isLoading) return;
@@ -69,7 +78,7 @@ export default function DashboardScreen() {
 
   const groupedComplaints = {
     pending: complaints.filter(c => c.status === "pending"),
-    investigating: complaints.filter(c => c.status === "under_investigation"),
+    investigating: complaints.filter(c => c.status === "investigating"),
     resolved: complaints.filter(c => c.status === "resolved"),
     closed: complaints.filter(c => c.status === "closed"),
   };

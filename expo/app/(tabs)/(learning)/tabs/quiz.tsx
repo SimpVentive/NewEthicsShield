@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Alert } from 'react-native';
+import * as ScreenCapture from 'expo-screen-capture';
 import { useTheme } from '@/contexts/ThemeContext';
 import { fontSize, fontWeight, spacing } from '@/theme';
 import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle, ChevronRight, Award } from 'lucide-react-native';
@@ -74,7 +75,15 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
 
   const submitQuizMutation = trpc.learning.submitQuiz.useMutation();
 
-  const passThreshold = 80;
+  // Pass % and attempts come from the admin's Quiz settings for this policy
+  const ruleQuery = trpc.learning.getMyQuizRule.useQuery(
+    { trainingType },
+    { enabled: !!trainingType }
+  );
+  const passThreshold = ruleQuery.data?.passThreshold ?? 80;
+  const attemptsLeft = ruleQuery.data?.attemptsLeft;
+  const maxAttempts = ruleQuery.data?.maxAttempts;
+  const noAttemptsLeft = attemptsLeft !== undefined && attemptsLeft <= 0;
 
   const safetyQuestions: Question[] = [
     {
@@ -251,6 +260,8 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
     }, {
       onSuccess: (data) => {
         console.log('[Quiz] Submission result:', data);
+        // Refresh attempts left so the start screen is up to date
+        ruleQuery.refetch();
         setSubmissionResult({
           policyName: data.policyName,
           nextPolicyId: data.nextPolicyId,
@@ -285,6 +296,18 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
   }, [quizState, timeRemaining, handleSubmitQuiz]);
 
   useEffect(() => {
+    if (Platform.OS === 'web') return undefined;
+    ScreenCapture.preventScreenCaptureAsync();
+    const sub = ScreenCapture.addScreenshotListener(() => {
+      Alert.alert('Screenshot not allowed', 'Quiz questions and answers cannot be captured.');
+    });
+    return () => {
+      ScreenCapture.allowScreenCaptureAsync();
+      sub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     setQuizState('start');
     setCurrentQuestionIndex(0);
     setSelectedAnswers({});
@@ -309,10 +332,19 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
     }));
   };
 
+  const answeredCount = Object.keys(selectedAnswers).length;
+  const allAnswered = answeredCount === questions.length;
+
   const handleNext = () => {
+    if (selectedAnswers[currentQuestionIndex] === undefined) return;
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
     }
+  };
+
+  const handleExitReview = () => {
+    setQuizState('completed');
+    setCurrentQuestionIndex(0);
   };
 
   const handlePrevious = () => {
@@ -368,18 +400,35 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
               <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>Pass Score</Text>
               <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>{passThreshold}%</Text>
             </View>
+            <View style={[styles.detailItem, { backgroundColor: theme.colors.muted }]}>
+              <Text style={[styles.detailLabel, { color: theme.colors.mutedForeground }]}>Attempts Left</Text>
+              <Text style={[styles.detailValue, { color: theme.colors.foreground }]}>
+                {attemptsLeft ?? '-'} of {maxAttempts ?? '-'}
+              </Text>
+            </View>
           </View>
 
           <View style={[styles.instructions, { backgroundColor: theme.colors.muted }]}>
             <Text style={[styles.instructionsTitle, { color: theme.colors.foreground }]}>Instructions:</Text>
             <Text style={[styles.instructionsText, { color: theme.colors.mutedForeground }]}>
-              {'• Read each question carefully\n• Select the best answer\n• You can navigate between questions\n• Submit when you\'re ready or when time runs out\n• You need 80% or higher to pass\n• After passing, you will proceed to the next policy'}
+              {`• Read each question carefully\n• Select the best answer\n• You can navigate between questions\n• Submit when you're ready or when time runs out\n• You need ${passThreshold}% or higher to pass\n• After passing, you will proceed to the next policy`}
             </Text>
           </View>
 
+          {noAttemptsLeft && (
+            <Text style={[styles.instructionsText, { color: theme.colors.destructive, textAlign: 'center' }]}>
+              You have used all {maxAttempts} attempt(s) for this policy. Please contact your administrator.
+            </Text>
+          )}
+
           <TouchableOpacity
-            style={[styles.startButton, { backgroundColor: theme.colors.primary }]}
+            style={[
+              styles.startButton,
+              { backgroundColor: theme.colors.primary },
+              noAttemptsLeft && { opacity: 0.5 },
+            ]}
             onPress={startQuiz}
+            disabled={noAttemptsLeft}
           >
             <Text style={styles.startButtonText}>Start Quiz</Text>
           </TouchableOpacity>
@@ -528,7 +577,7 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
 
       <ScrollView style={styles.questionContainer} contentContainerStyle={styles.questionContent}>
         <Text style={[styles.questionText, { color: theme.colors.foreground }]}>
-          {currentQuestion.question}
+          {currentQuestion.question.replace(/^\s*\d+[.)]\s+/, '')}
         </Text>
 
         <View style={styles.optionsContainer}>
@@ -600,23 +649,65 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
           </TouchableOpacity>
 
           {currentQuestionIndex === questions.length - 1 ? (
-            !isReviewMode && (
+            isReviewMode ? (
               <TouchableOpacity
                 style={[styles.submitButton, { backgroundColor: theme.colors.primary }]}
+                onPress={handleExitReview}
+              >
+                <Text style={styles.submitButtonText}>Exit Review</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={[
+                  styles.submitButton,
+                  { backgroundColor: theme.colors.primary },
+                  !allAnswered && { opacity: 0.5 },
+                ]}
                 onPress={handleSubmitQuiz}
+                disabled={!allAnswered}
               >
                 <Text style={styles.submitButtonText}>Submit Quiz</Text>
               </TouchableOpacity>
             )
           ) : (
             <TouchableOpacity
-              style={[styles.navButton, { backgroundColor: theme.colors.primary }]}
-              onPress={handleNext}
+              style={[
+                styles.navButton,
+                { backgroundColor: theme.colors.primary },
+                !isReviewMode && selectedAnswer === undefined && { opacity: 0.5 },
+              ]}
+              onPress={isReviewMode ? () => setCurrentQuestionIndex((prev) => prev + 1) : handleNext}
+              disabled={!isReviewMode && selectedAnswer === undefined}
             >
               <Text style={[styles.navButtonText, { color: '#FFFFFF' }]}>Next</Text>
             </TouchableOpacity>
           )}
         </View>
+
+        {isReviewMode && (
+          <View style={styles.reviewActions}>
+            <TouchableOpacity
+              style={[styles.navButton, { borderColor: theme.colors.border, borderWidth: 1 }]}
+              onPress={handleExitReview}
+            >
+              <Text style={[styles.navButtonText, { color: theme.colors.foreground }]}>Exit Review</Text>
+            </TouchableOpacity>
+            {score < passThreshold && !noAttemptsLeft && (
+              <TouchableOpacity
+                style={[styles.navButton, { backgroundColor: theme.colors.primary }]}
+                onPress={startQuiz}
+              >
+                <Text style={[styles.navButtonText, { color: '#FFFFFF' }]}>Retry Quiz</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
+        {!isReviewMode && !allAnswered && (
+          <Text style={[styles.answerHint, { color: theme.colors.mutedForeground }]}>
+            Answer all questions to submit ({answeredCount}/{questions.length} answered)
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -803,6 +894,15 @@ const styles = StyleSheet.create({
   quizFooter: {
     padding: spacing.lg,
     borderTopWidth: 1,
+    gap: spacing.sm,
+  },
+  reviewActions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  answerHint: {
+    fontSize: fontSize.sm,
+    textAlign: 'center',
   },
   navigationButtons: {
     flexDirection: 'row',

@@ -1,8 +1,10 @@
 import { userProcedure } from "../../../create-context";
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { getMySQL } from "@/backend/db/mysql-client";
 import { randomUUID } from "crypto";
 import { POLICY_SEQUENCE, POLICY_LABELS } from "../get-policy-progress/route";
+import { getQuizRule } from "../quiz-rules/route";
 
 export const submitQuizProcedure = userProcedure
   .input(
@@ -19,7 +21,21 @@ export const submitQuizProcedure = userProcedure
     console.log("Submitting quiz for user:", ctx.user?.id, "Training Type:", input.trainingType);
     const mysql = getMySQL();
     const userId = ctx.user.id;
-    const passed = input.score >= 80;
+
+    // Admin-set rules for this policy: pass percentage and number of attempts
+    const rule = await getQuizRule(input.trainingType);
+    const usedRow = await mysql.queryOne<{ used: number }>(
+      `SELECT COUNT(*) AS used FROM quiz_attempts WHERE user_id = ? AND training_type = ?`,
+      [userId, input.trainingType]
+    );
+    if (Number(usedRow?.used ?? 0) >= rule.maxAttempts) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: `You have used all ${rule.maxAttempts} attempt(s) for this policy. Please contact your administrator.`,
+      });
+    }
+
+    const passed = input.score >= rule.passThreshold;
 
     const id = randomUUID();
 
@@ -117,6 +133,6 @@ export const submitQuizProcedure = userProcedure
       nextPolicyId: null,
       nextPolicyLabel: null,
       allPoliciesPassed: false,
-      message: `You scored ${input.score}% on the ${currentPolicyLabel} quiz. You need at least 80% to pass. Please review the material and try again.`,
+      message: `You scored ${input.score}% on the ${currentPolicyLabel} quiz. You need at least ${rule.passThreshold}% to pass. Please review the material and try again.`,
     };
   });

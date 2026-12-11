@@ -12,6 +12,51 @@ interface PolicyTabProps {
   trainingType: string;
 }
 
+function renderInline(text: string, color: string, keyPrefix: string) {
+  return text
+    .split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g)
+    .filter(Boolean)
+    .map((part, i) => {
+      const key = `${keyPrefix}-${i}`;
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return <Text key={key} style={{ fontWeight: '700', color }}>{part.slice(2, -2)}</Text>;
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        return <Text key={key} style={{ fontStyle: 'italic', color }}>{part.slice(1, -1)}</Text>;
+      }
+      return <Text key={key} style={{ color }}>{part}</Text>;
+    });
+}
+
+function MarkdownContent({ content, color, mutedColor, borderColor }: { content: string; color: string; mutedColor: string; borderColor: string }) {
+  const blocks = content.replace(/\r\n/g, '\n').split('\n').flatMap((raw, index): React.ReactNode[] => {
+    const line = raw.trim();
+    const key = `md-${index}`;
+    if (!line) return [];
+    if (/^-{3,}$/.test(line)) return [<View key={key} style={[styles.mdRule, { backgroundColor: borderColor }]} />];
+
+    const heading = line.match(/^(#{1,3})\s+(.*)$/);
+    if (heading) {
+      const headingStyle = heading[1].length === 1 ? styles.mdH1 : heading[1].length === 2 ? styles.mdH2 : styles.mdH3;
+      return [<Text key={key} style={[headingStyle, { color }]}>{renderInline(heading[2], color, key)}</Text>];
+    }
+
+    const bullet = line.match(/^[-*]\s+(.*)$/);
+    if (bullet) {
+      return [
+        <View key={key} style={styles.mdBulletRow}>
+          <Text style={[styles.mdBullet, { color: mutedColor }]}>•</Text>
+          <Text style={[styles.mdText, { color, flex: 1 }]}>{renderInline(bullet[1], color, key)}</Text>
+        </View>,
+      ];
+    }
+
+    return [<Text key={key} style={[styles.mdText, { color }]}>{renderInline(line, color, key)}</Text>];
+  });
+
+  return <View style={styles.mdWrap}>{blocks}</View>;
+}
+
 export default function PolicyTab({ trainingType }: PolicyTabProps) {
   const { theme } = useTheme();
   const { isAuthenticated, user: authUser } = useAuth();
@@ -1142,15 +1187,20 @@ For questions or concerns, use the Aparna EthicsShield App or contact aparna.omb
       </View>
 
       <View style={[styles.policyContent, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]} >
-        <Text style={[styles.markdown, { color: theme.colors.foreground }]}>
-          {trainingType === 'code-of-conduct' 
-            ? codeOfConductContent 
-            : trainingType === 'gifts-hospitality'
-            ? giftsHospitalityContent
-            : trainingType === 'whistle-blower'
-            ? whistleBlowerContent
-            : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))}
-        </Text>
+        <MarkdownContent
+          content={
+            trainingType === 'code-of-conduct'
+              ? codeOfConductContent
+              : trainingType === 'gifts-hospitality'
+              ? giftsHospitalityContent
+              : trainingType === 'whistle-blower'
+              ? whistleBlowerContent
+              : (policyQuery.data?.content || (trainingType === 'safety' ? safetyPolicyContent : dummyPolicyContent))
+          }
+          color={theme.colors.foreground}
+          mutedColor={theme.colors.mutedForeground}
+          borderColor={theme.colors.border}
+        />
       </View>
       {isAuthenticated ? null : (
       <View style={[styles.footer, { backgroundColor: theme.colors.muted }]}>
@@ -1217,9 +1267,41 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },
-  markdown: {
+  mdWrap: {
+    gap: spacing.sm,
+  },
+  mdH1: {
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold as any,
+    marginTop: spacing.sm,
+  },
+  mdH2: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.bold as any,
+    marginTop: spacing.md,
+  },
+  mdH3: {
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold as any,
+    marginTop: spacing.sm,
+  },
+  mdText: {
     fontSize: fontSize.base,
     lineHeight: 24,
+    textAlign: 'left',
+  },
+  mdBulletRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingLeft: spacing.sm,
+  },
+  mdBullet: {
+    fontSize: fontSize.base,
+    lineHeight: 24,
+  },
+  mdRule: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: spacing.md,
   },
   footer: {
     borderRadius: 8,
