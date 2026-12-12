@@ -74,6 +74,13 @@ export const adminLoginProcedure = publicProcedure
       );
 
       const token = crypto.randomBytes(32).toString('hex');
+      if (!user.two_factor_enabled) {
+        await mysql.execute(
+          `INSERT INTO auth_tokens (user_id, token, expires_at)
+           VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))`,
+          [user.id, token]
+        );
+      }
       const otp = '123456';
       
       console.log("[Auth] Admin login successful for user:", user.email, "Role:", user.role);

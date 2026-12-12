@@ -1,10 +1,11 @@
-import { trpc } from "@/lib/trpc";
+import { trpc, trpcClient } from "@/lib/trpc";
 import { AuthState } from "@/types/auth";
 import createContextHook from "@nkzw/create-context-hook";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { resetAuthExpiration, setAuthExpiredHandler } from "@/lib/auth-session";
+import { TRPCClientError } from "@trpc/client";
 
 
 export const [AuthContext, useAuth] = createContextHook(() => {
@@ -32,6 +33,18 @@ export const [AuthContext, useAuth] = createContextHook(() => {
         if (!isMounted) return;
         
         if (userJson && token) {
+          try {
+            await trpcClient.auth.validateSession.query();
+          } catch (error) {
+            if (
+              error instanceof TRPCClientError &&
+              error.data?.code === "UNAUTHORIZED"
+            ) {
+              throw error;
+            }
+            console.error("[Auth] Could not validate saved session:", error);
+          }
+          if (!isMounted) return;
           const user = JSON.parse(userJson);
           setState(prev => ({
             ...prev, // ✅ keep loginIntent
@@ -51,13 +64,19 @@ export const [AuthContext, useAuth] = createContextHook(() => {
             loginIntent: null,
           });
         }
-      } catch {
+      } catch (error) {
         if (!isMounted) return;
+        const isExpiredSession =
+          error instanceof TRPCClientError && error.data?.code === "UNAUTHORIZED";
+        if (isExpiredSession) {
+          await AsyncStorage.multiRemove(['user', 'token', 'loginIntent']);
+          router.replace('/');
+        }
         setState({
           user: null,
           isAuthenticated: false,
           isLoading: false,
-          error: 'Failed to load user data',
+          error: isExpiredSession ? null : 'Failed to load user data',
           loginIntent: null,
         });
       }
@@ -68,7 +87,7 @@ export const [AuthContext, useAuth] = createContextHook(() => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [router]);
   const logout = useCallback(async () => {
     setState(prevState => ({ ...prevState, isLoading: true }));
     try {

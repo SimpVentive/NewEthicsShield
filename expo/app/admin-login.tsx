@@ -19,6 +19,7 @@ import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/auth-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { resetAuthExpiration } from '@/lib/auth-session';
 
 export default function AdminLoginScreen() {
   const { theme } = useTheme();
@@ -46,6 +47,7 @@ export default function AdminLoginScreen() {
         if (data.user && data.token) {
           await AsyncStorage.setItem('user', JSON.stringify(data.user));
           await AsyncStorage.setItem('token', data.token);
+          resetAuthExpiration();
         }
         router.replace('/(admin)/admin-dashboard' as any);
       }
@@ -126,6 +128,7 @@ export default function AdminLoginScreen() {
           if (data.user) {
             await AsyncStorage.setItem('user', JSON.stringify(data.user));
             await AsyncStorage.setItem('token', data.token);
+            resetAuthExpiration();
           }
           router.replace('/(admin)/admin-dashboard' as any);
         },

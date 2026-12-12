@@ -6,6 +6,7 @@ import { verify2FAProcedure } from "./routes/auth/verify-2fa/route";
 import { sendOTPProcedure } from "./routes/auth/send-otp/route";
 import { verifyOTPProcedure } from "./routes/auth/verify-otp/route";
 import { forgotPasswordProcedure } from "./routes/auth/forgot-password/route";
+import { validateSessionProcedure } from "./routes/auth/validate-session/route";
 import { createComplaintProcedure } from "./routes/complaints/create/route";
 import { listComplaintsProcedure } from "./routes/complaints/list/route";
 import { getComplaintProcedure } from "./routes/complaints/get/route";
@@ -135,6 +136,7 @@ export const appRouter = createTRPCRouter({
     sendOTP: sendOTPProcedure,
     verifyOTP: verifyOTPProcedure,
     forgotPassword: forgotPasswordProcedure,
+    validateSession: validateSessionProcedure,
   }),
   complaints: createTRPCRouter({
     create: createComplaintProcedure,

@@ -10,6 +10,7 @@ import { fontSize, fontWeight, spacing, borderRadius } from '@/theme';
 import { trpc } from '@/lib/trpc';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@/hooks/auth-store';
+import { resetAuthExpiration } from '@/lib/auth-session';
 
 type LoginMethod = 'employeeId' | 'mobile';
 
@@ -71,6 +72,7 @@ export function EmployeeAuthModal({ visible, onClose, action }: EmployeeAuthModa
         if (data.user && data.token) {
           await AsyncStorage.setItem('user', JSON.stringify(data.user));
           await AsyncStorage.setItem('token', data.token);
+          resetAuthExpiration();
         }
         onClose();
         console.log("action "+action);
@@ -147,6 +149,7 @@ export function EmployeeAuthModal({ visible, onClose, action }: EmployeeAuthModa
         if (result.user) {
           await AsyncStorage.setItem('user', JSON.stringify(result.user));
           await AsyncStorage.setItem('token', result.token);
+          resetAuthExpiration();
         }
         console.log('2FA verification successful');
         onClose();
