@@ -447,9 +447,17 @@ export default function CertificationTab({ trainingType }: CertificationTabProps
           </Text>
           <View style={[styles.mockCert, { backgroundColor: '#ffffff', borderColor: '#1e3a8a' }]}>
             <View style={styles.certHeader}>
-              {certSettings.includeLogo && certSettings.logoUrl ? (
-                <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
-              ) : null}
+              <View style={styles.logoRow}>
+                {certSettings.includeWpLogo && certSettings.logoWpUrl ? (
+                  <Image source={{ uri: certSettings.logoWpUrl }} style={styles.certLogo2} resizeMode="contain" />
+                ) : null}
+                {certSettings.includeLogo && certSettings.logoUrl ? (
+                  <Image source={{ uri: certSettings.logoUrl }} style={styles.certLogo} resizeMode="contain" />
+                ) : null}
+                {certSettings.includeComLogo && certSettings.logoComUrl ? (
+                  <Image source={{ uri: certSettings.logoComUrl }} style={styles.certLogo} resizeMode="contain" />
+                ) : null}
+              </View>
               <Text style={[styles.certCompany, { color: '#1e3a8a' }]}>
                 {certSettings.companyName || 'ETHICSSHIELD'}
               </Text>
