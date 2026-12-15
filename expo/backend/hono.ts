@@ -24,6 +24,7 @@ app.use(
       "Authorization",
       "Cache-Control",
       "X-Requested-With",
+      "ngrok-skip-browser-warning",
     ],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     exposeHeaders: ["Content-Length"],
@@ -31,8 +32,6 @@ app.use(
     credentials: false // change to true only if using cookies/tokens
   })
 );
-// Enable CORS for all routes
-app.use("*", cors());
 console.log('='.repeat(60));
 console.log('[Backend] Starting backend server...');
 console.log('[Backend] Environment:', process.env.NODE_ENV || 'development');
@@ -61,12 +60,6 @@ databaseInitPromise = initializeDatabase()
     databaseStatus = 'error';
     databaseError = error.message || String(error);
   });
-
-app.use("*", cors({
-  origin: '*',
-  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization'],
-}));
 
 app.get("/", (c) => {
   console.log('[Backend] Health check called');

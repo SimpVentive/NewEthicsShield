@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS training_policies (
     training_type ENUM('posh', 'safety') NOT NULL,
     title VARCHAR(500) NOT NULL,
     content LONGTEXT NOT NULL,
+    language VARCHAR(2) NOT NULL DEFAULT 'en',
     version VARCHAR(50) NOT NULL,
     effective_date DATE NOT NULL,
     last_updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -16,7 +17,8 @@ CREATE TABLE IF NOT EXISTS training_policies (
     
     INDEX idx_policies_type (training_type),
     INDEX idx_policies_active (is_active),
-    INDEX idx_policies_version (version)
+    INDEX idx_policies_version (version),
+    INDEX idx_policies_language (language)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Training Videos
@@ -40,6 +42,7 @@ CREATE TABLE IF NOT EXISTS training_videos (
 CREATE TABLE IF NOT EXISTS quiz_questions (
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     training_type ENUM('posh', 'safety') NOT NULL,
+    language VARCHAR(2) NOT NULL DEFAULT 'en',
     question TEXT NOT NULL,
     options JSON NOT NULL COMMENT 'Array of option strings',
     correct_answer INT NOT NULL COMMENT 'Index of correct answer (0-based)',
@@ -51,7 +54,8 @@ CREATE TABLE IF NOT EXISTS quiz_questions (
     
     INDEX idx_questions_type (training_type),
     INDEX idx_questions_active (is_active),
-    INDEX idx_questions_difficulty (difficulty)
+    INDEX idx_questions_difficulty (difficulty),
+    INDEX idx_questions_language (language)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- User Video Progress

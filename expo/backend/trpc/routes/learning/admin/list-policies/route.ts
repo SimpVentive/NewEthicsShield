@@ -6,6 +6,7 @@ export const listPoliciesProcedure = publicProcedure
   .input(
     z.object({
       trainingType: z.string().optional(),
+      language: z.enum(["en", "hi", "te"]).optional(),
       includeInactive: z.boolean().default(false),
     }).optional()
   )
@@ -14,7 +15,7 @@ export const listPoliciesProcedure = publicProcedure
     const mysql = getMySQL();
 
     try {
-      let sql = `SELECT id, training_type, title, content, version, effective_date, last_updated, next_review_date, is_active
+      let sql = `SELECT id, training_type, title, content, language, version, effective_date, last_updated, next_review_date, is_active
                  FROM training_policies`;
       const params: any[] = [];
 
@@ -23,6 +24,11 @@ export const listPoliciesProcedure = publicProcedure
       if (input?.trainingType) {
         conditions.push(`training_type = ?`);
         params.push(input.trainingType);
+      }
+
+      if (input?.language) {
+        conditions.push(`language = ?`);
+        params.push(input.language);
       }
 
       if (!input?.includeInactive) {
@@ -40,6 +46,7 @@ export const listPoliciesProcedure = publicProcedure
         training_type: string;
         title: string;
         content: string;
+        language: string;
         version: string;
         effective_date: string;
         last_updated: string;
@@ -55,6 +62,7 @@ export const listPoliciesProcedure = publicProcedure
           trainingType: p.training_type,
           title: p.title,
           content: p.content,
+          language: p.language,
           version: p.version,
           effectiveDate: p.effective_date,
           lastUpdated: p.last_updated,

@@ -7,6 +7,7 @@ import { ClipboardList, Clock, CheckCircle, XCircle, AlertCircle, ChevronRight, 
 import { trpc } from '@/lib/trpc';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks/auth-store';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Question {
   id: string;
@@ -36,6 +37,7 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
   const { isAuthenticated, user, isLoading } = useAuth();
   const router = useRouter();
   const { theme } = useTheme();
+  const { language } = useLanguage();
   const [quizState, setQuizState] = useState<QuizState>('start');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
@@ -57,7 +59,7 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
   }, [isLoading, isAuthenticated, user, router]);
 
   const questionsQuery = trpc.learning.getQuizQuestions.useQuery(
-    { trainingType },
+    { trainingType, language },
     {
       enabled: true,
       retry: 2,
@@ -314,7 +316,7 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
     setTimeRemaining(600);
     setScore(0);
     setSubmissionResult(null);
-  }, [trainingType]);
+  }, [trainingType, language]);
 
   const startQuiz = () => {
     setQuizState('in-progress');
@@ -383,6 +385,11 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
           <Text style={[styles.startTitle, { color: theme.colors.foreground }]}>
             {policyLabel} Certification Quiz
           </Text>
+          {questionsQuery.data && questionsQuery.data.language !== language && (
+            <Text style={[styles.startDescription, { color: theme.colors.mutedForeground }]}>
+              This quiz is not available in the selected language yet. Showing English questions.
+            </Text>
+          )}
           <Text style={[styles.startDescription, { color: theme.colors.mutedForeground }]}>
             Test your understanding of the {policyLabel}. You must score at least {passThreshold}% to pass and proceed to the next policy.
           </Text>
@@ -541,6 +548,11 @@ export default function QuizTab({ trainingType, onNavigateToPolicy, onRefreshPro
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      {questionsQuery.data && questionsQuery.data.language !== language && (
+        <Text style={[styles.startDescription, { color: theme.colors.mutedForeground, padding: spacing.md }]}>
+          This quiz is not available in the selected language yet. Showing English questions.
+        </Text>
+      )}
       <View style={[styles.quizHeader, { backgroundColor: theme.colors.card, borderBottomColor: theme.colors.border }]}>
         <View style={styles.quizProgress}>
           <Text style={[styles.questionNumber, { color: theme.colors.foreground }]}>

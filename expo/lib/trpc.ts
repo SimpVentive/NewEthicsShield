@@ -27,6 +27,9 @@ const getBaseUrl = () => {
 };
 
 export const baseUrl = getBaseUrl();
+const ngrokHeaders: Record<string, string> = baseUrl.includes('ngrok')
+  ? { 'ngrok-skip-browser-warning': 'true' }
+  : {};
 const trpcUrl = `${baseUrl}/api/trpc`;
 
 console.log('[tRPC] Initializing tRPC client');
@@ -68,6 +71,7 @@ export const trpcClient = trpc.createClient({
             signal: controller.signal,
             headers: {
               ...options?.headers,
+              ...ngrokHeaders,
               "Content-Type": "application/json",
               Accept: "application/json",
             },

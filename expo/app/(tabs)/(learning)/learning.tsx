@@ -7,6 +7,7 @@ import { FileText, Video, ClipboardList, Award, ShieldAlert, HardHat, BookOpen, 
 import { Stack } from 'expo-router';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/auth-store';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 
 import PolicyTab from './tabs/policy';
 import LearningTab from './tabs/learning-video';
@@ -226,6 +227,10 @@ export default function LearningScreen() {
         </ScrollView>
       </View>
 
+      <View style={[styles.languageSelector, { borderBottomColor: theme.colors.border }]}>
+        <LanguageSwitcher />
+      </View>
+
       <View style={styles.content}>
         {activeTab === 'policy' && <PolicyTab trainingType={trainingType} />}
         {activeTab === 'learning' && <LearningTab trainingType={trainingType} />}
@@ -285,6 +290,10 @@ const styles = StyleSheet.create({
   typeSelectorWrapper: {
     borderBottomWidth: 1,
     paddingVertical: spacing.sm,
+  },
+  languageSelector: {
+    paddingHorizontal: spacing.md,
+    borderBottomWidth: 1,
   },
   typeSelectorContent: {
     paddingHorizontal: spacing.sm,

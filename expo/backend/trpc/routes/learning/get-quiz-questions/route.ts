@@ -129,6 +129,7 @@ export const getQuizQuestionsProcedure = publicProcedure
   .input(
     z.object({
       trainingType: z.string().default("posh"),
+      language: z.enum(["en", "hi", "te"]).default("en"),
     })
   )
   .query(async ({ input }) => {
@@ -137,26 +138,44 @@ export const getQuizQuestionsProcedure = publicProcedure
 
       console.log('[getQuizQuestions] Fetching questions for trainingType:', input.trainingType);
 
-      const questions = await mysql.query<{
+      let questions = await mysql.query<{
         id: string;
         question: string;
         options: string;
         correct_answer: number;
         explanation: string;
         difficulty: string;
+        language: string;
       }>(
-        `SELECT id, question, options, correct_answer, explanation, difficulty
+        `SELECT id, question, options, correct_answer, explanation, difficulty, language
          FROM quiz_questions
-         WHERE training_type = ? AND is_active = TRUE`,
-        [input.trainingType]
+         WHERE training_type = ? AND language = ? AND is_active = TRUE`,
+        [input.trainingType, input.language]
       );
 
       console.log('[getQuizQuestions] DB returned', questions?.length ?? 0, 'questions');
 
+      if ((!questions || questions.length === 0) && input.language !== 'en') {
+        questions = await mysql.query<{
+          id: string;
+          question: string;
+          options: string;
+          correct_answer: number;
+          explanation: string;
+          difficulty: string;
+          language: string;
+        }>(
+          `SELECT id, question, options, correct_answer, explanation, difficulty, language
+           FROM quiz_questions
+           WHERE training_type = ? AND language = 'en' AND is_active = TRUE`,
+          [input.trainingType]
+        );
+      }
+
       if (!questions || questions.length === 0) {
         console.log('[getQuizQuestions] No questions in DB, using fallback questions');
         const shuffled = [...fallbackQuestions].sort(() => Math.random() - 0.5);
-        return { questions: shuffled, source: 'fallback' as const };
+        return { questions: shuffled, source: 'fallback' as const, language: 'en' as const };
       }
 
       const parsedQuestions = questions.map((q) => ({
@@ -169,11 +188,11 @@ export const getQuizQuestionsProcedure = publicProcedure
       }));
 
       const shuffled = [...parsedQuestions].sort(() => Math.random() - 0.5);
-      return { questions: shuffled, source: 'database' as const };
+      return { questions: shuffled, source: 'database' as const, language: questions[0].language as 'en' | 'hi' | 'te' };
     } catch (error: any) {
       console.error('[getQuizQuestions] Error fetching from DB:', error?.message || error);
       console.error('[getQuizQuestions] Falling back to hardcoded questions');
       const shuffled = [...fallbackQuestions].sort(() => Math.random() - 0.5);
-      return { questions: shuffled, source: 'fallback' as const };
+      return { questions: shuffled, source: 'fallback' as const, language: 'en' as const };
     }
   });

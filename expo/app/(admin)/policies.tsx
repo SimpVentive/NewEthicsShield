@@ -37,12 +37,14 @@ import {
   Tag,
 } from 'lucide-react-native';
 import { trpc } from '@/lib/trpc';
+import type { Language } from '@/constants/translations';
 
 interface PolicyItem {
   id: string;
   trainingType: string;
   title: string;
   content: string;
+  language: Language;
   version: string;
   effectiveDate: string;
   lastUpdated: string;
@@ -63,6 +65,7 @@ interface VideoItem {
 interface QuestionItem {
   id: string;
   trainingType: string;
+  language: Language;
   question: string;
   options: string[];
   correctAnswer: number;
@@ -84,6 +87,63 @@ const ICON_MAP: Record<string, any> = {
 
 function getIcon(iconName: string) {
   return ICON_MAP[iconName] ?? FileText;
+}
+
+function ContentLanguageSelector({ value, onChange }: { value: Language; onChange: (language: Language) => void }) {
+  const languages: { code: Language; label: string }[] = [
+    { code: 'en', label: 'English' },
+    { code: 'hi', label: 'हिन्दी' },
+    { code: 'te', label: 'తెలుగు' },
+  ];
+
+  return (
+    <View style={styles.filterRow}>
+      {languages.map((language) => (
+        <TouchableOpacity
+          key={language.code}
+          style={[styles.filterChip, value === language.code && styles.filterChipActive]}
+          onPress={() => onChange(language.code)}
+          activeOpacity={0.7}
+        >
+          <Text style={[styles.filterChipText, value === language.code && styles.filterChipTextActive]}>
+            {language.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+function LanguageFilter({ value, onChange }: { value: Language | null; onChange: (language: Language | null) => void }) {
+  const languages: { code: Language; label: string }[] = [
+    { code: 'en', label: 'English' },
+    { code: 'hi', label: 'हिन्दी' },
+    { code: 'te', label: 'తెలుగు' },
+  ];
+
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+      <TouchableOpacity
+        style={[styles.filterChip, value === null && styles.filterChipActive]}
+        onPress={() => onChange(null)}
+        activeOpacity={0.7}
+      >
+        <Text style={[styles.filterChipText, value === null && styles.filterChipTextActive]}>All languages</Text>
+      </TouchableOpacity>
+      {languages.map((language) => (
+        <TouchableOpacity
+          key={language.code}
+          style={[styles.filterChip, value === language.code && styles.filterChipActive]}
+          onPress={() => onChange(language.code)}
+          activeOpacity={0.7}
+        >
+          <Text style={[styles.filterChipText, value === language.code && styles.filterChipTextActive]}>
+            {language.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
 }
 
 export default function AdminPoliciesScreen() {
@@ -175,11 +235,13 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<string | null>(null);
+  const [filterLanguage, setFilterLanguage] = useState<Language | null>(null);
   const [showInactive, setShowInactive] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const [formTitle, setFormTitle] = useState('');
   const [formContent, setFormContent] = useState('');
+  const [formLanguage, setFormLanguage] = useState<Language>('en');
   const [formVersion, setFormVersion] = useState('1.0');
   const [formEffectiveDate, setFormEffectiveDate] = useState('');
   const [formNextReviewDate, setFormNextReviewDate] = useState('');
@@ -192,7 +254,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
   const utils = trpc.useUtils();
 
   const policiesQuery = trpc.learning.admin.listPolicies.useQuery(
-    { includeInactive: showInactive },
+    { includeInactive: showInactive, language: filterLanguage ?? undefined },
     { refetchOnWindowFocus: true }
   );
 
@@ -229,6 +291,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
   const resetForm = useCallback(() => {
     setFormTitle('');
     setFormContent('');
+    setFormLanguage('en');
     setFormVersion('1.0');
     setFormEffectiveDate(new Date().toISOString().split('T')[0]);
     setFormNextReviewDate('');
@@ -251,6 +314,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
     setEditingPolicy(policy);
     setFormTitle(policy.title);
     setFormContent(policy.content);
+    setFormLanguage(policy.language);
     setFormVersion(policy.version);
     setFormEffectiveDate(policy.effectiveDate ? new Date(policy.effectiveDate).toISOString().split('T')[0] : '');
     setFormNextReviewDate(policy.nextReviewDate ? new Date(policy.nextReviewDate).toISOString().split('T')[0] : '');
@@ -273,6 +337,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
         trainingType: selectedType,
         title: formTitle.trim(),
         content: formContent.trim(),
+        language: formLanguage,
         version: formVersion.trim(),
         effectiveDate: formEffectiveDate.trim(),
         nextReviewDate: formNextReviewDate.trim() || undefined,
@@ -280,13 +345,14 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
     } else if (editingPolicy) {
       updateMutation.mutate({
         trainingType: editingPolicy.trainingType,
+        language: formLanguage,
         title: formTitle.trim(),
         content: formContent.trim(),
         version: formVersion.trim(),
         effectiveDate: formEffectiveDate.trim(),
       });
     }
-  }, [formMode, formTitle, formContent, formVersion, formEffectiveDate, formNextReviewDate, formTrainingType, editingPolicy, createMutation, updateMutation, showCustomTypeInput, customTypeId]);
+  }, [formMode, formTitle, formContent, formLanguage, formVersion, formEffectiveDate, formNextReviewDate, formTrainingType, editingPolicy, createMutation, updateMutation, showCustomTypeInput, customTypeId]);
 
   const handleDelete = useCallback((id: string) => {
     deleteMutation.mutate({ id, hardDelete: false });
@@ -295,6 +361,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
   const policies = (policiesQuery.data?.policies ?? []) as PolicyItem[];
   const filteredPolicies = policies.filter((p) => {
     if (filterType && p.trainingType !== filterType) return false;
+    if (filterLanguage && p.language !== filterLanguage) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       return p.title.toLowerCase().includes(q) || p.trainingType.toLowerCase().includes(q) || p.content.toLowerCase().includes(q);
@@ -336,6 +403,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
             );
           })}
         </ScrollView>
+        <LanguageFilter value={filterLanguage} onChange={setFilterLanguage} />
         <TouchableOpacity style={styles.toggleInactive} onPress={() => setShowInactive(!showInactive)} activeOpacity={0.7}>
           {showInactive ? <Eye size={16} color="#6b7280" /> : <EyeOff size={16} color="#6b7280" />}
           <Text style={styles.toggleInactiveText}>{showInactive ? 'Showing inactive' : 'Hiding inactive'}</Text>
@@ -351,7 +419,7 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
         <View style={styles.emptyContainer}>
           <FileText size={48} color="#d1d5db" />
           <Text style={styles.emptyTitle}>No policies found</Text>
-          <Text style={styles.emptySubtitle}>{searchQuery || filterType ? 'Try adjusting your filters' : 'Tap &quot;Add&quot; to create your first policy'}</Text>
+          <Text style={styles.emptySubtitle}>{searchQuery || filterType || filterLanguage ? 'Try adjusting your filters' : 'Tap &quot;Add&quot; to create your first policy'}</Text>
         </View>
       ) : (
         <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
@@ -370,6 +438,9 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
                     <View style={styles.cardMeta}>
                       <View style={[styles.typeBadge, { backgroundColor: typeColor + '18' }]}>
                         <Text style={[styles.typeBadgeText, { color: typeColor }]}>{getTypeLabel(policy.trainingType)}</Text>
+                      </View>
+                      <View style={styles.typeBadge}>
+                        <Text style={styles.typeBadgeText}>{policy.language.toUpperCase()}</Text>
                       </View>
                       <Text style={styles.versionText}>v{policy.version}</Text>
                       {!policy.isActive && <View style={styles.inactiveBadge}><Text style={styles.inactiveBadgeText}>Inactive</Text></View>}
@@ -479,6 +550,10 @@ function PolicySection({ policyTypes, getTypeLabel, getTypeColor, getTypeIcon }:
                 <View style={styles.readonlyField}><Text style={styles.readonlyFieldText}>{getTypeLabel(formTrainingType)}</Text></View>
               </View>
             )}
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>Content Language *</Text>
+              <ContentLanguageSelector value={formLanguage} onChange={setFormLanguage} />
+            </View>
             <View style={styles.formGroup}>
               <Text style={styles.formLabel}>Title *</Text>
               <TextInput style={styles.formInput} value={formTitle} onChangeText={setFormTitle} placeholder="Enter policy title" placeholderTextColor="#9ca3af" />
@@ -697,9 +772,11 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
   const [modalVisible, setModalVisible] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<string | null>(null);
+  const [filterLanguage, setFilterLanguage] = useState<Language | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const [formQuestion, setFormQuestion] = useState('');
+  const [formLanguage, setFormLanguage] = useState<Language>('en');
   const [formOptions, setFormOptions] = useState<string[]>(['', '', '', '']);
   const [formCorrectAnswer, setFormCorrectAnswer] = useState<number>(0);
   const [formExplanation, setFormExplanation] = useState('');
@@ -708,9 +785,10 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
   const [showTypePicker, setShowTypePicker] = useState(false);
 
   const utils = trpc.useUtils();
-  const questionsQuery = trpc.learning.admin.getQuestionBank.useQuery(
-    filterType ? { trainingType: filterType } : undefined
-  );
+  const questionsQuery = trpc.learning.admin.getQuestionBank.useQuery({
+    trainingType: filterType ?? undefined,
+    language: filterLanguage ?? undefined,
+  });
   const questions = (questionsQuery.data?.questions ?? []) as QuestionItem[];
 
   const addMutation = trpc.learning.admin.addQuestion.useMutation({
@@ -734,6 +812,7 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
 
   const resetQuizForm = useCallback(() => {
     setFormQuestion('');
+    setFormLanguage('en');
     setFormOptions(['', '', '', '']);
     setFormCorrectAnswer(0);
     setFormExplanation('');
@@ -769,13 +848,14 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
     if (formCorrectAnswer >= validOptions.length) { Alert.alert('Validation', 'Please select a valid correct answer'); return; }
     addMutation.mutate({
       trainingType: formTrainingType,
+      language: formLanguage,
       question: formQuestion.trim(),
       options: validOptions,
       correctAnswer: formCorrectAnswer,
       explanation: formExplanation.trim() || undefined,
       difficulty: formDifficulty,
     });
-  }, [formQuestion, formOptions, formCorrectAnswer, formExplanation, formDifficulty, formTrainingType, addMutation]);
+  }, [formQuestion, formLanguage, formOptions, formCorrectAnswer, formExplanation, formDifficulty, formTrainingType, addMutation]);
 
   const difficultyColors: Record<string, string> = { easy: '#10b981', medium: '#f59e0b', hard: '#ef4444' };
 
@@ -803,6 +883,7 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
             </TouchableOpacity>
           ))}
         </ScrollView>
+        <LanguageFilter value={filterLanguage} onChange={setFilterLanguage} />
       </View>
 
       {questionsQuery.isLoading ? (
@@ -811,7 +892,11 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
         <View style={styles.emptyContainer}>
           <ClipboardList size={48} color="#d1d5db" />
           <Text style={styles.emptyTitle}>No questions found</Text>
-          <Text style={styles.emptySubtitle}>Tap &quot;Add Question&quot; to create quiz questions</Text>
+          <Text style={styles.emptySubtitle}>
+            {filterType || filterLanguage
+              ? 'Try adjusting your filters'
+              : 'Tap "Add Question" to create quiz questions'}
+          </Text>
         </View>
       ) : (
         <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
@@ -829,6 +914,9 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
                     <View style={styles.cardMeta}>
                       <View style={[styles.typeBadge, { backgroundColor: typeColor + '18' }]}>
                         <Text style={[styles.typeBadgeText, { color: typeColor }]}>{getTypeLabel(q.trainingType)}</Text>
+                      </View>
+                      <View style={styles.typeBadge}>
+                        <Text style={styles.typeBadgeText}>{q.language.toUpperCase()}</Text>
                       </View>
                       <View style={[styles.typeBadge, { backgroundColor: (difficultyColors[q.difficulty] || '#6b7280') + '18' }]}>
                         <Text style={[styles.typeBadgeText, { color: difficultyColors[q.difficulty] || '#6b7280' }]}>{q.difficulty}</Text>
@@ -901,6 +989,10 @@ function QuizSection({ policyTypes, getTypeLabel, getTypeColor }: SectionProps) 
                   ))}
                 </View>
               )}
+            </View>
+            <View style={styles.formGroup}>
+              <Text style={styles.formLabel}>Content Language *</Text>
+              <ContentLanguageSelector value={formLanguage} onChange={setFormLanguage} />
             </View>
             <View style={styles.formGroup}>
               <Text style={styles.formLabel}>Question *</Text>

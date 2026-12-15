@@ -6,6 +6,7 @@ export const addQuestionProcedure = publicProcedure
   .input(
     z.object({
       trainingType: z.string(),
+      language: z.enum(['en', 'hi', 'te']).default('en'),
       question: z.string(),
       options: z.array(z.string()),
       correctAnswer: z.number(),
@@ -19,9 +20,9 @@ export const addQuestionProcedure = publicProcedure
       const id = mysql.generateUUID();
       console.log('[addQuestion] Adding question for:', input.trainingType);
       await mysql.execute(
-        `INSERT INTO quiz_questions (id, training_type, question, options, correct_answer, explanation, difficulty, is_active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)`,
-        [id, input.trainingType, input.question, JSON.stringify(input.options), input.correctAnswer, input.explanation || null, input.difficulty]
+        `INSERT INTO quiz_questions (id, training_type, language, question, options, correct_answer, explanation, difficulty, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
+        [id, input.trainingType, input.language, input.question, JSON.stringify(input.options), input.correctAnswer, input.explanation || null, input.difficulty]
       );
       console.log('[addQuestion] Created question:', id);
       return { success: true, questionId: id, message: 'Question added successfully' };
@@ -87,22 +88,32 @@ export const deleteQuestionProcedure = publicProcedure
   });
 
 export const getQuestionBankProcedure = publicProcedure
-  .input(z.object({ trainingType: z.string().optional() }).optional())
+  .input(
+    z.object({
+      trainingType: z.string().optional(),
+      language: z.enum(['en', 'hi', 'te']).optional(),
+    }).optional()
+  )
   .query(async ({ input }) => {
     try {
       const mysql = getMySQL();
-      let sql = `SELECT id, training_type, question, options, correct_answer, explanation, difficulty
+      let sql = `SELECT id, training_type, language, question, options, correct_answer, explanation, difficulty
                  FROM quiz_questions WHERE is_active = TRUE`;
       const params: any[] = [];
       if (input?.trainingType) {
         sql += ` AND training_type = ?`;
         params.push(input.trainingType);
       }
+      if (input?.language) {
+        sql += ` AND language = ?`;
+        params.push(input.language);
+      }
       sql += ` ORDER BY created_at DESC`;
 
       const questions = await mysql.query<{
         id: string;
         training_type: string;
+        language: string;
         question: string;
         options: string;
         correct_answer: number;
@@ -115,6 +126,7 @@ export const getQuestionBankProcedure = publicProcedure
         questions: questions.map((q) => ({
           id: q.id,
           trainingType: q.training_type,
+          language: q.language,
           question: q.question,
           options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
           correctAnswer: q.correct_answer,

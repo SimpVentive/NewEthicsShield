@@ -8,6 +8,7 @@ export const createPolicyProcedure = publicProcedure
       trainingType: z.string(),
       title: z.string(),
       content: z.string(),
+      language: z.enum(["en", "hi", "te"]).default("en"),
       version: z.string(),
       effectiveDate: z.string(),
       nextReviewDate: z.string().optional(),
@@ -20,9 +21,9 @@ export const createPolicyProcedure = publicProcedure
     try {
       const id = mysql.generateUUID();
       await mysql.execute(
-        `INSERT INTO training_policies (id, training_type, title, content, version, effective_date, next_review_date, is_active, last_updated)
-         VALUES (?, ?, ?, ?, ?, ?, ?, TRUE, NOW())`,
-        [id, input.trainingType, input.title, input.content, input.version, input.effectiveDate, input.nextReviewDate || null]
+        `INSERT INTO training_policies (id, training_type, title, content, language, version, effective_date, next_review_date, is_active, last_updated)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, NOW())`,
+        [id, input.trainingType, input.title, input.content, input.language, input.version, input.effectiveDate, input.nextReviewDate || null]
       );
 
       console.log("[createPolicy] Created policy:", id);

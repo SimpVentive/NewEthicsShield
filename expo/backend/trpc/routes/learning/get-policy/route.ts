@@ -7,6 +7,7 @@ export const getPolicyProcedure = publicProcedure
     z.object({
       trainingType: z.string().default("posh"),
       version: z.string().optional(),
+      language: z.enum(["en", "hi", "te"]).default("en"),
     })
   )
   .query(async ({ input }) => {
@@ -16,30 +17,38 @@ export const getPolicyProcedure = publicProcedure
       id: string;
       title: string;
       content: string;
+      language: string;
       version: string;
       effective_date: string;
       last_updated: string;
       next_review_date: string;
     }>(
-      `SELECT id, title, content, version, effective_date, last_updated, next_review_date
+      `SELECT id, title, content, language, version, effective_date, last_updated, next_review_date
        FROM training_policies 
-       WHERE training_type = ? AND is_active = TRUE
-       ORDER BY last_updated DESC
+       WHERE training_type = ? AND language IN (?, 'en') AND is_active = TRUE
+       ORDER BY (language = ?) DESC, last_updated DESC
        LIMIT 1`,
-      [input.trainingType]
+      [input.trainingType, input.language, input.language]
     );
 
     if (!policy) {
       return {
-        content: "# Policy not found\n\nNo policy is currently available for this training type.",
-        version: "0.0",
-        effectiveDate: new Date().toISOString().split('T')[0],
-        lastUpdated: new Date().toISOString().split('T')[0],
+        found: false,
+        title: "",
+        content: "",
+        language: input.language,
+        version: "",
+        effectiveDate: "",
+        lastUpdated: "",
+        nextReview: null,
       };
     }
 
     return {
+      found: true,
+      title: policy.title,
       content: policy.content,
+      language: policy.language,
       version: policy.version,
       effectiveDate: policy.effective_date,
       lastUpdated: policy.last_updated,

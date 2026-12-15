@@ -6,6 +6,7 @@ export const updatePolicyProcedure = publicProcedure
   .input(
     z.object({
       trainingType: z.string().default("posh"),
+      language: z.enum(["en", "hi", "te"]).default("en"),
       title: z.string().optional(),
       content: z.string(),
       version: z.string(),
@@ -19,8 +20,8 @@ export const updatePolicyProcedure = publicProcedure
       const mysql = getMySQL();
 
       const existing = await mysql.queryOne<{ id: string }>(
-        `SELECT id FROM training_policies WHERE training_type = ? AND is_active = TRUE ORDER BY last_updated DESC LIMIT 1`,
-        [input.trainingType]
+        `SELECT id FROM training_policies WHERE training_type = ? AND language = ? AND is_active = TRUE ORDER BY last_updated DESC LIMIT 1`,
+        [input.trainingType, input.language]
       );
 
       if (existing) {
@@ -33,8 +34,8 @@ export const updatePolicyProcedure = publicProcedure
         const id = mysql.generateUUID();
         const title = input.title || input.trainingType;
         await mysql.execute(
-          `INSERT INTO training_policies (id, training_type, title, content, version, effective_date, is_active) VALUES (?, ?, ?, ?, ?, ?, TRUE)`,
-          [id, input.trainingType, title, input.content, input.version, input.effectiveDate]
+          `INSERT INTO training_policies (id, training_type, title, content, language, version, effective_date, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)`,
+          [id, input.trainingType, title, input.content, input.language, input.version, input.effectiveDate]
         );
         console.log("[updatePolicy] Inserted new policy:", id);
       }
@@ -46,10 +47,6 @@ export const updatePolicyProcedure = publicProcedure
       };
     } catch (error) {
       console.error("[updatePolicy] Error:", error);
-      return {
-        success: true,
-        message: "Policy updated successfully (local only - DB may need schema update for code_of_conduct type)",
-        version: input.version,
-      };
+      throw new Error("Failed to update policy");
     }
   });
